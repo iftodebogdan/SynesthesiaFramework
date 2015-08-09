@@ -1,62 +1,83 @@
 #include "stdafx.h"
 
-#include "RenderResource.h"
+#include "RenderResourceTemplate.h"
 using namespace GITechDemoApp;
 
 #include "ResourceManager.h"
 #include "Texture.h"
 
 vector<RenderResource*> RenderResource::arrResources;
-LibRendererDll::ResourceManager* RenderResource::ResMgr;
+LibRendererDll::ResourceManager* RenderResource::ResMgr = nullptr;
 
 RenderResource::RenderResource(const char* filePath, ResourceType resType)
 	: nId((unsigned int)arrResources.size())
-	, szFile(filePath)
+	, szDesc(filePath)
 	, eResType(resType)
-{ arrResources.push_back(this); }
+	, bInitialized(false)
+{
+	arrResources.push_back(this);
+}
 
-void RenderResource::InitAllResources(LibRendererDll::ResourceManager* const resMgr)
+const char* const ResourceTypeMap[RenderResource::RES_MAX] = {
+	"",
+	"Model",
+	"Shader",
+	"Shader constant",
+	"Texture",
+	"Render target",
+};
+
+void RenderResource::Init()
+{
+	cout << ResourceTypeMap[eResType] << ": \"" << szDesc.c_str() << "\"" << endl;
+	bInitialized = true;
+}
+
+void RenderResource::SetResourceManager(LibRendererDll::ResourceManager* const resMgr)
 {
 	ResMgr = resMgr;
+}
 
+void RenderResource::InitAllResources()
+{
+	cout << "Start initializing resources" << endl;
+	cout << endl;
+	InitAllModels();
+	cout << endl;
+	InitAllTextures();
+	cout << endl;
+	InitAllShaders();
+	cout << endl;
+	InitAllRenderTargets();
+	cout << endl;
+	cout << "Done initializing resources" << endl;
+}
+
+void RenderResource::InitAllModels()
+{
 	for (unsigned int i = 0; i < arrResources.size(); i++)
-		if (!arrResources[i]->bInitialized)
+		if (arrResources[i]->eResType == RES_MODEL)
 			arrResources[i]->Init();
 }
 
-void RenderResource::InitAllModels(LibRendererDll::ResourceManager* const resMgr)
+void RenderResource::InitAllTextures()
 {
-	ResMgr = resMgr;
-
 	for (unsigned int i = 0; i < arrResources.size(); i++)
-		if (!arrResources[i]->bInitialized && arrResources[i]->eResType == RES_MODEL)
+		if (arrResources[i]->eResType == RES_TEXTURE)
 			arrResources[i]->Init();
 }
 
-void RenderResource::InitAllTextures(LibRendererDll::ResourceManager* const resMgr)
+void RenderResource::InitAllShaders()
 {
-	ResMgr = resMgr;
-
 	for (unsigned int i = 0; i < arrResources.size(); i++)
-		if (!arrResources[i]->bInitialized && arrResources[i]->eResType == RES_TEXTURE)
+		if (arrResources[i]->eResType == RES_SHADER)
 			arrResources[i]->Init();
 }
 
-void RenderResource::InitAllShaders(LibRendererDll::ResourceManager* const resMgr)
+void RenderResource::InitAllRenderTargets()
 {
-	ResMgr = resMgr;
-
 	for (unsigned int i = 0; i < arrResources.size(); i++)
-		if (!arrResources[i]->bInitialized && arrResources[i]->eResType == RES_SHADER)
-			arrResources[i]->Init();
-}
-
-void RenderResource::InitAllRenderTargets(LibRendererDll::ResourceManager* const resMgr)
-{
-	ResMgr = resMgr;
-	
-	for (unsigned int i = 0; i < arrResources.size(); i++)
-		if (!arrResources[i]->bInitialized && arrResources[i]->eResType == RES_RENDERTARGET)
+		if (arrResources[i]->eResType == RES_RENDERTARGET)
 			arrResources[i]->Init();
 }
 
@@ -72,10 +93,13 @@ Shader::Shader(const char* filePath)
 
 void Shader::Init()
 {
-	bInitialized = true;
+	if (!ResMgr || bInitialized)
+		return;
 
-	pVertexShaderProg = ResMgr->GetShaderProgram(ResMgr->CreateShaderProgram(szFile.c_str(), LibRendererDll::SPT_VERTEX));
-	pPixelShaderProg = ResMgr->GetShaderProgram(ResMgr->CreateShaderProgram(szFile.c_str(), LibRendererDll::SPT_PIXEL));
+	RenderResource::Init();
+
+	pVertexShaderProg = ResMgr->GetShaderProgram(ResMgr->CreateShaderProgram(szDesc.c_str(), LibRendererDll::SPT_VERTEX));
+	pPixelShaderProg = ResMgr->GetShaderProgram(ResMgr->CreateShaderProgram(szDesc.c_str(), LibRendererDll::SPT_PIXEL));
 
 	pVertexShaderTemplate = ResMgr->GetShaderTemplate(ResMgr->CreateShaderTemplate(pVertexShaderProg));
 	pPixelShaderTemplate = ResMgr->GetShaderTemplate(ResMgr->CreateShaderTemplate(pPixelShaderProg));
@@ -83,6 +107,46 @@ void Shader::Init()
 	pVertexShaderInput = ResMgr->GetShaderInput(ResMgr->CreateShaderInput(pVertexShaderTemplate));
 	pPixelShaderInput = ResMgr->GetShaderInput(ResMgr->CreateShaderInput(pPixelShaderTemplate));
 
+	for (int spt = LibRendererDll::SPT_NONE; spt < LibRendererDll::SPT_MAX; spt++)
+	{
+		const LibRendererDll::ShaderInput* shdInput = nullptr;
+
+		switch (spt)
+		{
+		case LibRendererDll::SPT_VERTEX:
+			shdInput = pVertexShaderInput;
+			break;
+		case LibRendererDll::SPT_PIXEL:
+			shdInput = pPixelShaderInput;
+			break;
+		default:
+			continue;
+		}
+
+		for (unsigned int i = 0; i < shdInput->GetInputCount(); i++)
+		{
+			const LibRendererDll::ShaderInputDesc& desc = shdInput->GetInputDesc(i);
+
+			for (unsigned int j = 0; j < arrResources.size(); j++)
+			{
+				if (arrResources[j]->GetResourceType() == RES_SHADER_CONSTANT &&
+					desc.szName == ((ShaderConstantTemplate<void*>*)arrResources[j])->GetName())
+				{
+					ShaderConstantInstance constInst;
+					constInst.pShaderConstantTemplate = arrResources[j];
+					constInst.nShaderConstantHandle = i;
+					constInst.eShaderType = (LibRendererDll::ShaderProgramType)spt;
+					constInst.eConstantType = desc.eInputType;
+					constInst.nNumRows = desc.nRows;
+					constInst.nNumColumns = desc.nColumns;
+					constInst.nNumArrayElem = desc.nArrayElements;
+
+					arrConstantList.push_back(constInst);
+				}
+			}
+		}
+	}
+	/*
 	for (unsigned int i = 0; i < arrResources.size(); i++)
 	{
 		if (arrResources[i]->GetResourceType() == RES_SHADER_CONSTANT)
@@ -123,7 +187,7 @@ void Shader::Init()
 				}
 			}
 		}
-	}
+	}*/
 }
 
 template<typename T, unsigned int ROWS>
@@ -154,6 +218,8 @@ void SetMatrixHelper(
 
 void Shader::Enable()
 {
+	PUSH_PROFILE_MARKER(szDesc.c_str());
+
 	for (unsigned int i = 0; i < arrConstantList.size(); i++)
 	{
 		LibRendererDll::ShaderInput* shdInput = nullptr;
@@ -392,6 +458,8 @@ void Shader::Disable()
 {
 	pVertexShaderTemplate->Disable();
 	pPixelShaderTemplate->Disable();
+
+	POP_PROFILE_MARKER();
 }
 
 Model::Model(const char* filePath)
@@ -412,9 +480,12 @@ Model::~Model()
 
 void Model::Init()
 {
-	bInitialized = true;
+	if (!ResMgr || bInitialized)
+		return;
 
-	pModel = ResMgr->GetModel(ResMgr->CreateModel(szFile.c_str()));
+	RenderResource::Init();
+
+	pModel = ResMgr->GetModel(ResMgr->CreateModel(szDesc.c_str()));
 
 	for (unsigned int tt = LibRendererDll::Model::TextureDesc::TT_NONE; tt < LibRendererDll::Model::TextureDesc::TT_UNKNOWN; tt++)
 		TextureLUT[tt].resize(pModel->arrMaterial.size(), -1);
@@ -423,8 +494,8 @@ void Model::Init()
 	{
 		for (unsigned int j = 0; j < pModel->arrMaterial[i]->arrTexture.size(); j++)
 		{
-			size_t found = szFile.find_last_of("/\\");
-			string filePath = szFile.substr(0, found) + "\\" + pModel->arrMaterial[i]->arrTexture[j]->szFilePath;
+			size_t found = szDesc.find_last_of("/\\");
+			string filePath = (found ? szDesc.substr(0, found + 1) : "") + pModel->arrMaterial[i]->arrTexture[j]->szFilePath;
 
 			const unsigned int offset = (unsigned int)filePath.rfind('.');
 			if (offset != string::npos)
@@ -439,20 +510,37 @@ void Model::Init()
 				texIdx = TextureList.back()->GetTextureIndex();
 				LibRendererDll::Texture* tex = TextureList.back()->GetTexture();
 
-				// Set the sampling filter to linearly interpolate between texels and mips
-				// and set the maximum anisotropy level for maximum quality
+				// Diffuse albedo texture
 				if (pModel->arrMaterial[i]->arrTexture[j]->eTexType == LibRendererDll::Model::TextureDesc::TT_DIFFUSE)
 				{
 					tex->SetAnisotropy(/*MAX_ANISOTROPY*/ 1.f);
 					tex->SetFilter(LibRendererDll::SF_MIN_MAG_LINEAR_MIP_LINEAR);
 					tex->SetSRGBEnabled(true);
 				}
+
+				// Specular power texture
 				if (pModel->arrMaterial[i]->arrTexture[j]->eTexType == LibRendererDll::Model::TextureDesc::TT_SPECULAR)
 				{
 					tex->SetAnisotropy(1.f);
 					tex->SetFilter(LibRendererDll::SF_MIN_MAG_LINEAR_MIP_LINEAR);
 				}
+
+				// Normal map
 				if (pModel->arrMaterial[i]->arrTexture[j]->eTexType == LibRendererDll::Model::TextureDesc::TT_HEIGHT)
+				{
+					tex->SetAnisotropy(1.f);
+					tex->SetFilter(LibRendererDll::SF_MIN_MAG_LINEAR_MIP_LINEAR);
+				}
+
+				// Material type map (dielectric/metallic)
+				if (pModel->arrMaterial[i]->arrTexture[j]->eTexType == LibRendererDll::Model::TextureDesc::TT_AMBIENT)
+				{
+					tex->SetAnisotropy(1.f);
+					tex->SetFilter(LibRendererDll::SF_MIN_MAG_LINEAR_MIP_LINEAR);
+				}
+
+				// Roughness map
+				if (pModel->arrMaterial[i]->arrTexture[j]->eTexType == LibRendererDll::Model::TextureDesc::TT_SHININESS)
 				{
 					tex->SetAnisotropy(1.f);
 					tex->SetFilter(LibRendererDll::SF_MIN_MAG_LINEAR_MIP_LINEAR);
@@ -477,18 +565,22 @@ Texture::Texture(const char* filePath)
 
 void Texture::Init()
 {
-	bInitialized = true;
+	if (!ResMgr || bInitialized)
+		return;
 
-	nTexIdx = ResMgr->CreateTexture(szFile.c_str());
-	pTexture = ResMgr->GetTexture(nTexIdx);
+	RenderResource::Init();
+
+	nTexIdx = ResMgr->CreateTexture(szDesc.c_str());
+	if(nTexIdx != ~0u)
+		pTexture = ResMgr->GetTexture(nTexIdx);
 }
 
-RenderTarget::RenderTarget(const unsigned int targetCount,
+RenderTarget::RenderTarget(const char* name, const unsigned int targetCount,
 	LibRendererDll::PixelFormat pixelFormatRT0, LibRendererDll::PixelFormat pixelFormatRT1,
 	LibRendererDll::PixelFormat pixelFormatRT2, LibRendererDll::PixelFormat pixelFormatRT3,
 	const float widthRatio, const float heightRatio,
 	LibRendererDll::PixelFormat depthStencilFormat)
-	: RenderResource("", RES_RENDERTARGET)
+	: RenderResource(name, RES_RENDERTARGET)
 	, pRenderTarget(nullptr)
 	, nTargetCount(targetCount)
 	, ePixelFormatRT0(pixelFormatRT0)
@@ -503,12 +595,12 @@ RenderTarget::RenderTarget(const unsigned int targetCount,
 	, bIsDynamic(true)
 {}
 
-RenderTarget::RenderTarget(const unsigned int targetCount,
+RenderTarget::RenderTarget(const char* name, const unsigned int targetCount,
 	LibRendererDll::PixelFormat pixelFormatRT0, LibRendererDll::PixelFormat pixelFormatRT1,
 	LibRendererDll::PixelFormat pixelFormatRT2, LibRendererDll::PixelFormat pixelFormatRT3,
 	const unsigned int width, const unsigned int height,
 	LibRendererDll::PixelFormat depthStencilFormat)
-	: RenderResource("", RES_RENDERTARGET)
+	: RenderResource(name, RES_RENDERTARGET)
 	, pRenderTarget(nullptr)
 	, nTargetCount(targetCount)
 	, ePixelFormatRT0(pixelFormatRT0)
@@ -525,6 +617,11 @@ RenderTarget::RenderTarget(const unsigned int targetCount,
 
 void RenderTarget::Init()
 {
+	if (!ResMgr || bInitialized)
+		return;
+
+	RenderResource::Init();
+
 	if (bIsDynamic)
 	{
 		const unsigned int rt = ResMgr->CreateRenderTarget(nTargetCount,

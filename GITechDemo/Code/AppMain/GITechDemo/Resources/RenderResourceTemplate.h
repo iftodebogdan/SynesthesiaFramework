@@ -1,9 +1,10 @@
-#ifndef RENDER_RESOURCE_H_
-#define RENDER_RESOURCE_H_
+#ifndef RENDER_RESOURCE_TEMPLATE_H_
+#define RENDER_RESOURCE_TEMPLATE_H_
 
 #include <string>
 using namespace std;
 
+#include "Renderer.h"
 #include "ShaderTemplate.h"
 #include "ShaderInput.h"
 #include "RenderTarget.h"
@@ -27,27 +28,30 @@ namespace GITechDemoApp
 			RES_MAX
 		};
 
-		static void InitAllResources(LibRendererDll::ResourceManager* const resMgr);
-		static void InitAllModels(LibRendererDll::ResourceManager* const resMgr);
-		static void InitAllTextures(LibRendererDll::ResourceManager* const resMgr);
-		static void InitAllShaders(LibRendererDll::ResourceManager* const resMgr);
-		static void InitAllRenderTargets(LibRendererDll::ResourceManager* const resMgr);
+		static void SetResourceManager(LibRendererDll::ResourceManager* const resMgr);
+
+		static void InitAllResources();
+		static void InitAllModels();
+		static void InitAllTextures();
+		static void InitAllShaders();
+		static void InitAllRenderTargets();
 
 		const ResourceType GetResourceType() { return eResType; }
+		const bool IsInitialized() { return bInitialized; }
 
 	protected:
 		RenderResource(const char* filePath, ResourceType resType);
 		virtual ~RenderResource() {}
 
-		virtual void Init() = 0;
+		virtual void Init();
 
 		unsigned int	nId;
-		string			szFile;
+		string			szDesc;
 		ResourceType	eResType;
 		bool			bInitialized;
 
-		static vector<RenderResource*>	arrResources;
-		static LibRendererDll::ResourceManager*		ResMgr;
+		static vector<RenderResource*> arrResources;
+		static LibRendererDll::ResourceManager* ResMgr;
 	};
 
 	class Texture;
@@ -67,7 +71,7 @@ namespace GITechDemoApp
 		LibRendererDll::Model*	pModel;
 
 		// A lookup table for textures (faster than searching everytime by its file name when setting materials)
-		// Usage: TextureLUT[TextureType][MaterialIndex] = TextureIndex
+		// Usage: TextureIndex = TextureLUT[TextureType][MaterialIndex]
 		vector<unsigned int>	TextureLUT[LibRendererDll::Model::TextureDesc::TT_UNKNOWN];
 		vector<Texture*>		TextureList;
 	};
@@ -94,31 +98,58 @@ namespace GITechDemoApp
 	{
 	public:
 		ShaderConstantTemplate(const char* name, T defaultVal)
-			: RenderResource("", RES_SHADER_CONSTANT)
+			: RenderResource(name, RES_SHADER_CONSTANT)
 		{
-			szName = name;
 			currentValue = defaultVal;
-			bInitialized = true;
 		}
 
 		ShaderConstantTemplate(const char* name)
-			: RenderResource("", RES_SHADER_CONSTANT)
+			: RenderResource(name, RES_SHADER_CONSTANT)
 		{
-			szName = name;
-			bInitialized = true;
+
 		}
 
-		const char* GetName() { return szName.c_str(); }
+		const char* GetName() { return szDesc.c_str(); }
 
 		T& GetCurrentValue() { return currentValue; }
 
 		void operator=(const T& value) { currentValue = value; }
-	protected:
-		void Init() { bInitialized = true; }
 
-		string	szName;
+		operator T&() { return currentValue; }
+
+		template<class T>
+		T& operator [] (const int idx) { return currentValue[idx]; }
+
+		template<class DATA_TYPE, unsigned SIZE>
+		Vec<DATA_TYPE, SIZE> operator * (const Vec<DATA_TYPE, SIZE>& rhs) { return currentValue * rhs; }
+
+	protected:
 		T		currentValue;
+
+		template<class T>
+		friend T operator * (const T lhs, const ShaderConstantTemplate<T> rhs);
+
+		template<class T>
+		friend T operator * (const ShaderConstantTemplate<T> lhs, const T rhs);
+
+		template<class T, class U>
+		friend T operator * (const ShaderConstantTemplate<T> lhs, const ShaderConstantTemplate<U> rhs);
+
+		template<class DATA_TYPE, unsigned SIZE>
+		friend Vec<DATA_TYPE, SIZE> operator * (const Vec<DATA_TYPE, SIZE> lhs, ShaderConstantTemplate<T> rhs);
 	};
+
+	template<class T>
+	T operator * (const T lhs, const ShaderConstantTemplate<T> rhs) { return lhs * rhs.currentValue; }
+
+	template<class T>
+	T operator * (const ShaderConstantTemplate<T> lhs, const T rhs) { return lhs.currentValue * rhs; }
+
+	template<class T, class U>
+	T operator * (const ShaderConstantTemplate<T> lhs, const ShaderConstantTemplate<U> rhs) { return lhs.currentValue * rhs.currentValue; }
+
+	template<class DATA_TYPE, unsigned SIZE, class T>
+	Vec<DATA_TYPE, SIZE> operator * (const Vec<DATA_TYPE, SIZE> lhs, ShaderConstantTemplate<T> rhs) { return lhs * rhs.currentValue; }
 
 	class Shader : public RenderResource
 	{
@@ -157,19 +188,28 @@ namespace GITechDemoApp
 	class RenderTarget : public RenderResource
 	{
 	public:
-		RenderTarget(const unsigned int targetCount,
+		RenderTarget(const char* name, const unsigned int targetCount,
 			LibRendererDll::PixelFormat pixelFormatRT0, LibRendererDll::PixelFormat pixelFormatRT1,
 			LibRendererDll::PixelFormat pixelFormatRT2, LibRendererDll::PixelFormat pixelFormatRT3,
 			const float widthRatio, const float heightRatio,
 			LibRendererDll::PixelFormat depthStencilFormat);
-		RenderTarget(const unsigned int targetCount,
+		RenderTarget(const char* name, const unsigned int targetCount,
 			LibRendererDll::PixelFormat pixelFormatRT0, LibRendererDll::PixelFormat pixelFormatRT1,
 			LibRendererDll::PixelFormat pixelFormatRT2, LibRendererDll::PixelFormat pixelFormatRT3,
 			const unsigned int width, const unsigned int height,
 			LibRendererDll::PixelFormat depthStencilFormat);
 
-		void Enable() { pRenderTarget->Enable(); }
-		void Disable() { pRenderTarget->Disable(); }
+		void Enable()
+		{
+			PUSH_PROFILE_MARKER(("Render Target: " + szDesc).c_str());
+			pRenderTarget->Enable();
+		}
+		void Disable()
+		{
+			pRenderTarget->Disable();
+			POP_PROFILE_MARKER();
+		}
+
 
 		LibRendererDll::RenderTarget* const GetRenderTarget() { return pRenderTarget; }
 
