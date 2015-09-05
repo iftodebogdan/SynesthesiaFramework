@@ -1,16 +1,21 @@
-#ifndef RENDER_RESOURCE_TEMPLATE_H_
-#define RENDER_RESOURCE_TEMPLATE_H_
+#ifndef RENDER_RESOURCE_H_
+#define RENDER_RESOURCE_H_
 
 #include <string>
 using namespace std;
 
-#include "Renderer.h"
-#include "ShaderTemplate.h"
-#include "ShaderInput.h"
-#include "RenderTarget.h"
-
 #include <gmtl\gmtl.h>
 using namespace gmtl;
+
+#include <ResourceData.h>
+namespace LibRendererDll
+{
+	class ShaderProgram;
+	class ShaderTemplate;
+	class ShaderInput;
+	class Texture;
+	class RenderTarget;
+}
 
 namespace GITechDemoApp
 {
@@ -199,17 +204,8 @@ namespace GITechDemoApp
 			const unsigned int width, const unsigned int height,
 			LibRendererDll::PixelFormat depthStencilFormat);
 
-		void Enable()
-		{
-			PUSH_PROFILE_MARKER(("Render Target: " + szDesc).c_str());
-			pRenderTarget->Enable();
-		}
-		void Disable()
-		{
-			pRenderTarget->Disable();
-			POP_PROFILE_MARKER();
-		}
-
+		void Enable();
+		void Disable();
 
 		LibRendererDll::RenderTarget* const GetRenderTarget() { return pRenderTarget; }
 

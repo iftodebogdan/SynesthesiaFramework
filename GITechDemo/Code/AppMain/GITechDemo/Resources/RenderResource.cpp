@@ -1,10 +1,14 @@
 #include "stdafx.h"
 
-#include "RenderResourceTemplate.h"
+#include "RenderResource.h"
 using namespace GITechDemoApp;
 
-#include "ResourceManager.h"
-#include "Texture.h"
+#include <Renderer.h>
+#include <ShaderTemplate.h>
+#include <ShaderInput.h>
+#include <RenderTarget.h>
+#include <ResourceManager.h>
+#include <Texture.h>
 
 vector<RenderResource*> RenderResource::arrResources;
 LibRendererDll::ResourceManager* RenderResource::ResMgr = nullptr;
@@ -636,4 +640,16 @@ void RenderTarget::Init()
 			nWidth, nHeight, false, eDepthStencilFormat != LibRendererDll::PF_NONE, eDepthStencilFormat);
 		pRenderTarget = ResMgr->GetRenderTarget(rt);
 	}
+}
+
+void RenderTarget::Enable()
+{
+	PUSH_PROFILE_MARKER(("Render Target: " + szDesc).c_str());
+	pRenderTarget->Enable();
+}
+
+void RenderTarget::Disable()
+{
+	pRenderTarget->Disable();
+	POP_PROFILE_MARKER();
 }
