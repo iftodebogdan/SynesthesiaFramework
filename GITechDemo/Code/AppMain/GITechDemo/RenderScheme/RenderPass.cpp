@@ -22,6 +22,7 @@
 #include "stdafx.h"
 
 #include <Renderer.h>
+#include <Profiler.h>
 using namespace Synesthesia3D;
 
 #include "GITechDemo.h"
@@ -46,7 +47,9 @@ void RenderPass::AddChildPass(RenderPass* const childPass)
 
 void RenderPass::Draw()
 {
+	PUSH_PROFILE_MARKER_WITH_GPU_QUERY(GetPassName());
 	DrawChildren();
+	POP_PROFILE_MARKER();
 }
 
 void RenderPass::DrawChildren()
@@ -55,7 +58,7 @@ void RenderPass::DrawChildren()
 	{
 		if (m_arrChildList[child] != nullptr)
 		{
-			PUSH_PROFILE_MARKER(m_arrChildList[child]->GetPassName());
+			PUSH_PROFILE_MARKER_WITH_GPU_QUERY(m_arrChildList[child]->GetPassName());
 			m_arrChildList[child]->Update(((GITechDemo*)AppMain)->GetDeltaTime());
 			m_arrChildList[child]->Draw();
 			POP_PROFILE_MARKER();
