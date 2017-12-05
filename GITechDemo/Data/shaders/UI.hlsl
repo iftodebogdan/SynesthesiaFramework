@@ -2,7 +2,7 @@
  * This file is part of the "GITechDemo" application
  * Copyright (C) Iftode Bogdan-Marius <iftode.bogdan@gmail.com>
  *
- *      File:   HUDText.hlsl
+ *      File:   UI.hlsl
  *      Author: Bogdan Iftode
  *
  * This program is free software: you can redistribute it and/or modify
@@ -19,37 +19,29 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
 =============================================================================*/
 
-#include "PostProcessingUtils.hlsli"
-
 // Vertex shader /////////////////////////////////////////////////
-const float2 f2HalfTexelOffset;
+const float4x4 f44UIProjMat;
 
 struct VSOut
 {
     float4  f4Position  :   SV_POSITION;
     float2  f2TexCoord  :   TEXCOORD0;
+    float4  f4Color     :   COLOR;
 };
 
-void vsmain(float4 f4Position : POSITION, float2 f2TexCoord : TEXCOORD, out VSOut output)
+void vsmain(float2 f4Position : POSITION, float4 f4Color : COLOR, float2 f2TexCoord : TEXCOORD, out VSOut output)
 {
-    output.f4Position = f4Position;
-    output.f2TexCoord = f4Position.xy * float2(0.5f, -0.5f) + float2(0.5f, 0.5f) + f2HalfTexelOffset;
+    output.f4Position = mul(f44UIProjMat, float4(f4Position, 0.f, 1.f));
+    output.f2TexCoord = f2TexCoord;
+    output.f4Color = f4Color;
 }
 ////////////////////////////////////////////////////////////////////
 
 // Pixel shader ///////////////////////////////////////////////////
-const sampler2D texSource;      // The texture to be copied
-const float3    f3TextColor;    // The color of the rendered text
+const sampler2D texFont;    // Font texture
 
 void psmain(VSOut input, out float4 f4Color : SV_TARGET)
 {
-    // Simple color texture copy onto a color render target
-    f4Color = float4(tex2D(texSource, input.f2TexCoord).rgb, 1.f);
-    
-    // Clip this pixel if it is black
-    clip(-!any(f4Color.rgb));
-
-    // Color the text
-    f4Color.rgb *= f3TextColor;
+    f4Color = tex2D(texFont, input.f2TexCoord) * input.f4Color;
 }
 ////////////////////////////////////////////////////////////////////
