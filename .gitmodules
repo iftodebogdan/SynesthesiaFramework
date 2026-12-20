@@ -1,0 +1,3 @@
+[submodule "external/Synesthesia3D"]
+	path = external/Synesthesia3D
+	url = https://github.com/iftodebogdan/Synesthesia3D.git
