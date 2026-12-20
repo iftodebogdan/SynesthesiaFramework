@@ -28,6 +28,10 @@ import datetime
 import sys
 import subprocess
 
+# This file lives in <framework>/scripts, and the framework folder is in the client's root
+FRAMEWORK_DIR = os.path.abspath(os.path.join(os.path.dirname(os.path.realpath(__file__)), ".."))
+ROOT_DIR = os.path.dirname(FRAMEWORK_DIR)
+
 #####################
 # Utility functions #
 #####################
@@ -89,7 +93,7 @@ def GetScriptAbsolutePath():
 
 def FindBuildEnvironment():
     proc = subprocess.Popen( \
-        "..\\Tools\\vswhere\\vswhere.exe", \
+        [os.path.join(FRAMEWORK_DIR, "tools", "vswhere", "vswhere.exe")], \
         stdout = subprocess.PIPE, \
         stderr = subprocess.STDOUT)
     for line in iter(proc.stdout.readline, ""):
@@ -99,7 +103,7 @@ def FindBuildEnvironment():
     return ""
 
 
-def BuildSLN(slnName, pathToTools, platform, buildConfig, forceRebuild):
+def BuildSLN(slnPath, pathToTools, platform, buildConfig, forceRebuild):
     os.environ["PATH"] += os.pathsep + pathToTools
     cmd = \
         "VsDevCmd.bat" + \
@@ -109,8 +113,7 @@ def BuildSLN(slnName, pathToTools, platform, buildConfig, forceRebuild):
         cmd += " /t:rebuild "
     else:
         cmd += " "
-    cmd += "\"" + os.path.realpath(GetScriptAbsolutePath() + "/../Code/") + "/"
-    cmd += slnName + ".sln\""
+    cmd += "\"" + os.path.realpath(slnPath) + "\""
     
     proc = subprocess.Popen( \
         cmd, \
@@ -124,7 +127,7 @@ def BuildSLN(slnName, pathToTools, platform, buildConfig, forceRebuild):
 
 
 def SetupLogging(logName):
-    logDirPath = GetScriptAbsolutePath() + "/Logs/"
+    logDirPath = ROOT_DIR + "/build/logs/"
     MakeDir(logDirPath)
     logging.basicConfig( \
         filename = logDirPath + logName + "_" + \

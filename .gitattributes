@@ -65,3 +65,5 @@
 *.c                 linguist-language=C++
 *.h                 linguist-language=C++
 *.inl               linguist-language=C++
+tools/**       linguist-vendored
+external/**    linguist-vendored

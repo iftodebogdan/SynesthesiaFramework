@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Build rules shared by every client. Import after Microsoft.Cpp.targets.
+
+  A client lists its shaders as <AppShader Include="..." /> items and keeps them
+  in a "shaders" folder next to its project. Each one is compiled with fxc to
+  catch errors at build time (the app compiles them again at run time), and the
+  client's and the framework's shaders are copied to the run folder.
+-->
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <FrameworkRoot>$(MSBuildThisFileDirectory)</FrameworkRoot>
+    <ClientShaderDir>$(MSBuildProjectDirectory)\shaders\</ClientShaderDir>
+    <ShaderListingDir>$(SolutionDir)build\msvc\obj\$(ProjectName)\shaders\</ShaderListingDir>
+    <ShaderRunDir>$(SolutionDir)build\run\shaders\</ShaderRunDir>
+    <ShaderCompiler>$(S3DRoot)external\d3d9\bin\$(PlatformTarget)\fxc.exe</ShaderCompiler>
+    <!-- Visual Studio doesn't know about AppShader items, so it has to ask MSBuild -->
+    <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AvailableItemName Include="AppShader" />
+    <AppShaderInclude Include="$(ClientShaderDir)**\*.hlsli;$(FrameworkRoot)shaders\**\*.hlsli" />
+  </ItemGroup>
+
+  <Target Name="CompileAppShaders" BeforeTargets="ClCompile"
+          Inputs="%(AppShader.FullPath);@(AppShaderInclude);$(MSBuildThisFileFullPath)"
+          Outputs="$(ShaderListingDir)%(AppShader.Filename).vsasm;$(ShaderListingDir)%(AppShader.Filename).psasm">
+    <MakeDir Directories="$(ShaderListingDir)" />
+    <Message Importance="high" Text="Compiling shader &quot;%(AppShader.Filename)%(AppShader.Extension)&quot;" />
+    <Exec Command="&quot;$(ShaderCompiler)&quot; /T vs_3_0 /E vsmain /O3 /D HLSL /D VERTEX /I &quot;$(FrameworkRoot)shaders&quot; /nologo /Fc &quot;$(ShaderListingDir)%(AppShader.Filename).vsasm&quot; &quot;%(AppShader.FullPath)&quot;" />
+    <Exec Command="&quot;$(ShaderCompiler)&quot; /T ps_3_0 /E psmain /O3 /D HLSL /D PIXEL /I &quot;$(FrameworkRoot)shaders&quot; /nologo /Fc &quot;$(ShaderListingDir)%(AppShader.Filename).psasm&quot; &quot;%(AppShader.FullPath)&quot;" />
+  </Target>
+
+  <Target Name="StageAppShaders" BeforeTargets="ClCompile">
+    <ItemGroup>
+      <StagedShader Include="$(ClientShaderDir)**\*.*;$(FrameworkRoot)shaders\**\*.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(StagedShader)" DestinationFiles="@(StagedShader->'$(ShaderRunDir)%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+</Project>
