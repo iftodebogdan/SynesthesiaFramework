@@ -23,7 +23,7 @@
 
 #include "stdafx.h"
 
-#include "GaussianFilter.h"
+#include <AppFramework/GaussianFilter.h>
 
 #include <iostream>
 #include <cmath>

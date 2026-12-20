@@ -26,13 +26,10 @@
 #include <Synesthesia3D/utils/Hash.h>
 using namespace Synesthesia3D;
 
-#include "Framework.h"
+#include <AppFramework/App.h>
+#include <AppFramework/Framework.h>
+#include <AppFramework/RenderPass.h>
 using namespace AppFramework;
-
-#include "GITechDemo.h"
-
-#include "RenderPass.h"
-using namespace GITechDemoApp;
 
 #if ENABLE_PROFILE_MARKERS
 #define SCOPED_CPU_TIMER(ticks) RenderPass::ScopedCPUTimer scopedCPUTimer(ticks)
@@ -47,7 +44,7 @@ RenderPass::RenderPass(const char* const passName, RenderPass* const parentPass)
 {
     if (parentPass)
     {
-        parentPass->AddChildPass(this);
+        parentPass->AddSubpass(this);
 
         assert(m_nPassNameHash != parentPass->GetPassNameHash());
         m_nPassNameHash ^= parentPass->GetPassNameHash();
@@ -57,9 +54,9 @@ RenderPass::RenderPass(const char* const passName, RenderPass* const parentPass)
 RenderPass::~RenderPass()
 {}
 
-void RenderPass::AddChildPass(RenderPass* const childPass)
+void RenderPass::AddSubpass(RenderPass* const subpass)
 {
-    m_arrChildList.push_back(childPass);
+    m_arrSubpassList.push_back(subpass);
 }
 
 void RenderPass::Draw()
@@ -67,21 +64,21 @@ void RenderPass::Draw()
     SCOPED_CPU_TIMER(m_nCPUTicks);
 
     PUSH_PROFILE_MARKER_WITH_GPU_QUERY(GetPassName());
-    DrawChildren();
+    DrawSubpasses();
     POP_PROFILE_MARKER();
 }
 
-void RenderPass::DrawChildren()
+void RenderPass::DrawSubpasses()
 {
-    for (unsigned int child = 0; child < m_arrChildList.size(); child++)
+    for (unsigned int subpass = 0; subpass < m_arrSubpassList.size(); subpass++)
     {
-        if (m_arrChildList[child] != nullptr)
+        if (m_arrSubpassList[subpass] != nullptr)
         {
-            SCOPED_CPU_TIMER(m_arrChildList[child]->m_nCPUTicks);
+            SCOPED_CPU_TIMER(m_arrSubpassList[subpass]->m_nCPUTicks);
 
-            PUSH_PROFILE_MARKER_WITH_GPU_QUERY(m_arrChildList[child]->GetPassName());
-            m_arrChildList[child]->Update(((GITechDemo*)AppMain)->GetDeltaTime());
-            m_arrChildList[child]->Draw();
+            PUSH_PROFILE_MARKER_WITH_GPU_QUERY(m_arrSubpassList[subpass]->GetPassName());
+            m_arrSubpassList[subpass]->Update(AppMain->GetDeltaTime());
+            m_arrSubpassList[subpass]->Draw();
             POP_PROFILE_MARKER();
         }
     }
@@ -89,34 +86,34 @@ void RenderPass::DrawChildren()
 
 void RenderPass::AllocateResources()
 {
-    AllocateChildrenResources();
+    AllocateSubpassResources();
 }
 
 void RenderPass::ReleaseResources()
 {
-    ReleaseChildrenResources();
+    ReleaseSubpassResources();
 }
 
-void RenderPass::AllocateChildrenResources()
+void RenderPass::AllocateSubpassResources()
 {
-    for (unsigned int child = 0; child < m_arrChildList.size(); child++)
+    for (unsigned int subpass = 0; subpass < m_arrSubpassList.size(); subpass++)
     {
-        if (m_arrChildList[child] != nullptr)
+        if (m_arrSubpassList[subpass] != nullptr)
         {
-            m_arrChildList[child]->AllocateResources();
-            m_arrChildList[child]->AllocateChildrenResources();
+            m_arrSubpassList[subpass]->AllocateResources();
+            m_arrSubpassList[subpass]->AllocateSubpassResources();
         }
     }
 }
 
-void RenderPass::ReleaseChildrenResources()
+void RenderPass::ReleaseSubpassResources()
 {
-    for (unsigned int child = 0; child < m_arrChildList.size(); child++)
+    for (unsigned int subpass = 0; subpass < m_arrSubpassList.size(); subpass++)
     {
-        if (m_arrChildList[child] != nullptr)
+        if (m_arrSubpassList[subpass] != nullptr)
         {
-            m_arrChildList[child]->ReleaseResources();
-            m_arrChildList[child]->ReleaseChildrenResources();
+            m_arrSubpassList[subpass]->ReleaseResources();
+            m_arrSubpassList[subpass]->ReleaseSubpassResources();
         }
     }
 }
@@ -128,7 +125,7 @@ RenderPass::ScopedCPUTimer::ScopedCPUTimer(unsigned int& ticks)
 
 }
 
-GITechDemoApp::RenderPass::ScopedCPUTimer::~ScopedCPUTimer()
+RenderPass::ScopedCPUTimer::~ScopedCPUTimer()
 {
     m_nTicks = Framework::GetInstance()->GetTicks() - m_nStartTicks;
 }

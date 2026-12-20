@@ -1,0 +1,50 @@
+/*=============================================================================
+ * This file is part of the "GITechDemo" application
+ * Copyright (C) Iftode Bogdan-Marius <iftode.bogdan@gmail.com>
+ *
+ *      File:   ResourceDeclarations.h
+ *      Author: Bogdan Iftode
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <http://www.gnu.org/licenses/>.
+=============================================================================*/
+
+#ifndef RESOURCE_DECLARATIONS_H_
+#define RESOURCE_DECLARATIONS_H_
+
+// Macros for declaring render resources in a header, so that they can be used from
+// any translation unit. The matching macros in ResourceDefinitions.h create the
+// actual objects, in exactly one translation unit of the application.
+
+#include <AppFramework/RenderResource.h>
+
+#define CREATE_MODEL_HANDLE(NAME) extern AppFramework::Model NAME
+#define CREATE_TEXTURE_HANDLE(NAME) extern AppFramework::Texture NAME
+#define CREATE_SHADER_HANDLE(NAME) extern AppFramework::Shader NAME
+#define CREATE_SHADER_CONSTANT_HANDLE(NAME, TYPE) extern AppFramework::ShaderConstantTemplate<TYPE> NAME;
+#define CREATE_RENDER_TARGET_HANDLE(NAME) extern AppFramework::RenderTarget NAME
+#define SWAP_RENDER_TARGET_HANDLES(RT1, RT2) { AppFramework::RenderTarget* const TEMP = RT1; RT1 = RT2; RT2 = TEMP; }
+
+// These are also what the shaders use to declare their textures and constant buffers
+#define TEXTURE_1D_RESOURCE(TEX_NAME) CREATE_SHADER_CONSTANT_HANDLE(TEX_NAME, Synesthesia3D::s3dSampler1D)
+#define TEXTURE_2D_RESOURCE(TEX_NAME) CREATE_SHADER_CONSTANT_HANDLE(TEX_NAME, Synesthesia3D::s3dSampler2D)
+#define TEXTURE_3D_RESOURCE(TEX_NAME) CREATE_SHADER_CONSTANT_HANDLE(TEX_NAME, Synesthesia3D::s3dSampler3D)
+#define TEXTURE_CUBE_RESOURCE(TEX_NAME) CREATE_SHADER_CONSTANT_HANDLE(TEX_NAME, Synesthesia3D::s3dSamplerCUBE)
+#define CBUFFER_RESOURCE(CBUFFER_NAME, CBUFFER_BODY) \
+struct CBUFFER_NAME##ConstantTable \
+{ \
+    CBUFFER_BODY \
+}; \
+CREATE_SHADER_CONSTANT_HANDLE(CBUFFER_NAME##Params, CBUFFER_NAME##ConstantTable)
+
+#endif // RESOURCE_DECLARATIONS_H_

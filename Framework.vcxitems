@@ -1,0 +1,46 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- The platform independent part of the framework. Platform specific files are listed in the platform's own project. -->
+  <PropertyGroup Label="Globals">
+    <MSBuildAllProjects>$(MSBuildAllProjects);$(MSBuildThisFileFullPath)</MSBuildAllProjects>
+    <HasSharedItems>true</HasSharedItems>
+    <ItemsProjectGuid>{b7c2f4d1-3e9a-4a6b-8c15-2d9e7f0a4b63}</ItemsProjectGuid>
+    <ItemsProjectName>Framework_Shared</ItemsProjectName>
+    <ItemsRootNamespace>Framework</ItemsRootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectCapability Include="SourceItemsFromImports" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\render\ArtistParameter.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\render\FrameworkResources.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\render\RenderPass.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\render\RenderResource.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\utils\GaussianFilter.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\utils\PerlinNoise.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\utils\Poisson.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\App.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\ArtistParameter.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\Framework.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\FrameworkResource.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\GaussianFilter.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\PerlinNoise.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\Poisson.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\RenderPass.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\RenderResource.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\ResourceDeclarations.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\ResourceDefinitions.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\Timestamp.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)src\render\FrameworkResources.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)Framework.props" />
+    <None Include="$(MSBuildThisFileDirectory)Framework.targets" />
+    <None Include="$(MSBuildThisFileDirectory)scripts\build_tools.py" />
+    <None Include="$(MSBuildThisFileDirectory)scripts\utils.py" />
+    <None Include="$(MSBuildThisFileDirectory)shaders\AppFramework\Common.hlsli" />
+    <None Include="$(MSBuildThisFileDirectory)shaders\AppFramework\RenderTarget.hlsli" />
+  </ItemGroup>
+</Project>

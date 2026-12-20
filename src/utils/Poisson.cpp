@@ -41,7 +41,7 @@
 #include <fstream>
 #include <memory.h>
 
-#include "Poisson.h"
+#include <AppFramework/Poisson.h>
 
 ///////////////// User selectable parameters ///////////////////////////////
 

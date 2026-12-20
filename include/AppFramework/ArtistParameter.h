@@ -22,11 +22,12 @@
 #ifndef ARTIST_PARAMETER_H_
 #define ARTIST_PARAMETER_H_
 
+#include <assert.h>
 #include <string>
 #include <vector>
 using namespace std;
 
-namespace GITechDemoApp
+namespace AppFramework
 {
     class ArtistParameter
     {
@@ -73,7 +74,8 @@ namespace GITechDemoApp
                     float               GetDefaultValue() const { return m_fDefaultValue; }
 
         static ArtistParameter* const   GetParameterByIdx(const unsigned int idx);
-        static const unsigned int       GetParameterCount() { return (unsigned int)ms_arrParams.size(); }
+        static const unsigned long long GetDropdownTypeHash();
+        static const unsigned int       GetParameterCount() { return (unsigned int)GetParameterList().size(); }
 
     protected:
         string m_szName;
@@ -85,8 +87,10 @@ namespace GITechDemoApp
         unsigned long long m_nTypeHash;
         float m_fDefaultValue;
 
-        static vector<ArtistParameter*> ms_arrParams;
-        static const unsigned long long ms_TypeHash[APDT_MAX];
+        // These are function-local statics, so that they are ready to use no matter in what order
+        // the parameter objects of the application and the framework get constructed
+        static vector<ArtistParameter*>&    GetParameterList();
+        static const unsigned long long*    GetTypeHashes();
     };
 }
 

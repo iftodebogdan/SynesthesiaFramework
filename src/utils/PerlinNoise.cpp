@@ -25,7 +25,7 @@
 #include <stdio.h>
 #include <math.h>
 
-#include "PerlinNoise.h"
+#include <AppFramework/PerlinNoise.h>
 
 #define B SAMPLE_SIZE
 #define BM (SAMPLE_SIZE-1)

@@ -22,6 +22,7 @@
 #ifndef RENDER_PASS_H_
 #define RENDER_PASS_H_
 
+#include <string>
 #include <vector>
 
 #define IMPLEMENT_RENDER_PASS(Class) \
@@ -34,7 +35,7 @@
     void AllocateResources(); \
     void ReleaseResources();
 
-namespace GITechDemoApp
+namespace AppFramework
 {
     class RenderPass
     {
@@ -42,22 +43,25 @@ namespace GITechDemoApp
         RenderPass(const char* const passName, RenderPass* const parentPass);
         ~RenderPass();
 
-        void AddChildPass(RenderPass* const childPass);
+        void AddSubpass(RenderPass* const subpass);
+
         const char* const GetPassName() const { return m_szPassName.c_str(); }
         const unsigned int GetPassNameHash() const { return m_nPassNameHash; }
 
-        const std::vector<RenderPass*>&     GetChildren() const { return m_arrChildList; }
+        const std::vector<RenderPass*>&     GetSubpasses() const { return m_arrSubpassList; }
 
         const float GetLastCPUTimeMs() const { return (float)m_nCPUTicks / 1000.f; }
 
-    protected:
-        virtual void Update(const float fDeltaTime) {}
+        // Public, so that the owner of the root pass can drive the whole pass hierarchy.
+        // The overrides declared by IMPLEMENT_RENDER_PASS are protected again.
         virtual void Draw();
-
         virtual void AllocateResources();
         virtual void ReleaseResources();
 
-        void DrawChildren();
+    protected:
+        virtual void Update(const float fDeltaTime) {}
+
+        void DrawSubpasses();
 
     private:
         // Disallow some member functions
@@ -65,12 +69,12 @@ namespace GITechDemoApp
         RenderPass(const RenderPass&);
         void operator=(const RenderPass&) {}
 
-        void AllocateChildrenResources();
-        void ReleaseChildrenResources();
+        void AllocateSubpassResources();
+        void ReleaseSubpassResources();
 
         std::string                 m_szPassName;
         unsigned int                m_nPassNameHash;
-        std::vector<RenderPass*>    m_arrChildList;
+        std::vector<RenderPass*>    m_arrSubpassList;
 
         struct ScopedCPUTimer
         {
@@ -83,7 +87,6 @@ namespace GITechDemoApp
 
         unsigned int    m_nCPUTicks;
 
-        friend class RenderScheme;
     };
 }
 

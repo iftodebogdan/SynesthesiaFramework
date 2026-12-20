@@ -1,0 +1,106 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="include">
+      <UniqueIdentifier>{1ded6cc8-c54a-5c8c-9ff6-8d9025060c2e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="include\AppFramework">
+      <UniqueIdentifier>{2ce11995-accb-5090-912a-a2dda52ec1ef}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="scripts">
+      <UniqueIdentifier>{8f19e597-a0af-5c82-9672-0b8b6067fbb8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="shaders">
+      <UniqueIdentifier>{815f2cf1-6016-5566-9d01-fb3d80bd64f3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="shaders\AppFramework">
+      <UniqueIdentifier>{8d272e17-7b26-5145-92ba-0efece568e4f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src">
+      <UniqueIdentifier>{06c55876-0e66-5c28-a2f9-af93621868ca}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\render">
+      <UniqueIdentifier>{0b414b92-ee60-53c7-a047-0e0b556523fc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\utils">
+      <UniqueIdentifier>{8943cea7-4059-52c5-af13-cd7ac2b28d77}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\render\ArtistParameter.cpp">
+      <Filter>src\render</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\render\FrameworkResources.cpp">
+      <Filter>src\render</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\render\RenderPass.cpp">
+      <Filter>src\render</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\render\RenderResource.cpp">
+      <Filter>src\render</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\utils\GaussianFilter.cpp">
+      <Filter>src\utils</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\utils\PerlinNoise.cpp">
+      <Filter>src\utils</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\utils\Poisson.cpp">
+      <Filter>src\utils</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\App.h">
+      <Filter>include\AppFramework</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\ArtistParameter.h">
+      <Filter>include\AppFramework</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\Framework.h">
+      <Filter>include\AppFramework</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\GaussianFilter.h">
+      <Filter>include\AppFramework</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\PerlinNoise.h">
+      <Filter>include\AppFramework</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\Poisson.h">
+      <Filter>include\AppFramework</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\RenderPass.h">
+      <Filter>include\AppFramework</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\RenderResource.h">
+      <Filter>include\AppFramework</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\ResourceDeclarations.h">
+      <Filter>include\AppFramework</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\ResourceDefinitions.h">
+      <Filter>include\AppFramework</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\Timestamp.h">
+      <Filter>include\AppFramework</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)src\render\FrameworkResources.h">
+      <Filter>src\render</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)Framework.props" />
+    <None Include="$(MSBuildThisFileDirectory)Framework.targets" />
+    <None Include="$(MSBuildThisFileDirectory)scripts\build_tools.py">
+      <Filter>scripts</Filter>
+    </None>
+    <None Include="$(MSBuildThisFileDirectory)scripts\utils.py">
+      <Filter>scripts</Filter>
+    </None>
+    <None Include="$(MSBuildThisFileDirectory)shaders\AppFramework\Common.hlsli">
+      <Filter>shaders\AppFramework</Filter>
+    </None>
+    <None Include="$(MSBuildThisFileDirectory)shaders\AppFramework\RenderTarget.hlsli">
+      <Filter>shaders\AppFramework</Filter>
+    </None>
+  </ItemGroup>
+</Project>

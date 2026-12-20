@@ -32,30 +32,35 @@ using namespace Synesthesia3D;
 
 #include <Synesthesia3D/utils/Hash.h>
 
-#include "Framework.h"
+#include <AppFramework/Framework.h>
+#include <AppFramework/RenderResource.h>
 using namespace AppFramework;
 
-#include "RenderResource.h"
-using namespace GITechDemoApp;
+#include "FrameworkResources.h"
 
-#include "AppResources.h"
-
-// Moved to AppResources.cpp until the issue with the static initialization fiasco is resolved
-//vector<RenderResource*> RenderResource::ms_arrResources;
-
-namespace GITechDemoApp
+namespace AppFramework
 {
     std::vector<Vec2i> RenderTarget::ms_vActiveRenderTargetSizeInv;
 
-    const char* const RenderResource::ms_ResourceTypeMap[] = {
-        "",
-        "Model",
-        "Shader",
-        "Shader constant",
-        "Texture",
-        "Render target",
-        "PBR material"
-    };
+    ThreadSafeList<RenderResource*>& RenderResource::GetResourceList()
+    {
+        static ThreadSafeList<RenderResource*> arrResources;
+        return arrResources;
+    }
+
+    const char* RenderResource::GetResourceTypeName() const
+    {
+        static const char* const arrTypeName[] = {
+            "",
+            "Model",
+            "Shader",
+            "Shader constant",
+            "Texture",
+            "Render target"
+        };
+
+        return eResType < RES_CLIENT_BEGIN ? arrTypeName[eResType] : "";
+    }
 
     RenderResource::RenderResource(const char* filePath, ResourceType resType)
         : szDesc(filePath)
@@ -140,11 +145,6 @@ namespace GITechDemoApp
     void RenderResource::InitAllRenderTargets()
     {
         InitAllResourcesOfType(RES_RENDERTARGET);
-    }
-
-    void RenderResource::InitAllPBRMaterials()
-    {
-        InitAllResourcesOfType(RES_PBR_MATERIAL);
     }
 
     void RenderResource::FreeAll()
@@ -999,7 +999,7 @@ namespace GITechDemoApp
         PUSH_PROFILE_MARKER(("Render Target: " + szDesc).c_str());
         pRenderTarget->Enable();
         ms_vActiveRenderTargetSizeInv.push_back(pRenderTarget->GetSize());
-        HLSL::UtilsParams->RenderTargetInvSize = Vec2f(1.f / ms_vActiveRenderTargetSizeInv.back()[0], 1.f / ms_vActiveRenderTargetSizeInv.back()[1]);
+        HLSL::RenderTargetParams->RenderTargetInvSize = Vec2f(1.f / ms_vActiveRenderTargetSizeInv.back()[0], 1.f / ms_vActiveRenderTargetSizeInv.back()[1]);
     }
 
     void RenderTarget::Disable()
@@ -1007,64 +1007,7 @@ namespace GITechDemoApp
         pRenderTarget->Disable();
         ms_vActiveRenderTargetSizeInv.pop_back();
         Vec2i rtRes = ms_vActiveRenderTargetSizeInv.size() > 0 ? ms_vActiveRenderTargetSizeInv.back() : Renderer::GetInstance()->GetDisplayResolution();
-        HLSL::UtilsParams->RenderTargetInvSize = Vec2f(1.f / rtRes[0], 1.f / rtRes[1]);
+        HLSL::RenderTargetParams->RenderTargetInvSize = Vec2f(1.f / rtRes[0], 1.f / rtRes[1]);
         POP_PROFILE_MARKER();
-    }
-
-    PBRMaterial::PBRMaterial(const char* const folderName)
-        : RenderResource(folderName, RES_PBR_MATERIAL)
-    {
-        for (unsigned int i = 0; i < PBRTT_MAX; i++)
-        {
-            arrTexture[i] = nullptr;
-        }
-    }
-
-    PBRMaterial::~PBRMaterial()
-    {
-        Free();
-    }
-
-    const bool PBRMaterial::Init()
-    {
-        Renderer* RenderContext = Renderer::GetInstance();
-        ResourceManager* ResMgr = RenderContext ? RenderContext->GetResourceManager() : nullptr;
-
-        if (!RenderContext || !ResMgr)
-            return false;
-
-        if (RenderResource::Init())
-        {
-            arrTexture[PBRTT_ALBEDO]     = new Texture(("models/pbr-test/textures/" + szDesc + "/albedo.s3dtex").c_str());
-            arrTexture[PBRTT_NORMAL]     = new Texture(("models/pbr-test/textures/" + szDesc + "/normal.s3dtex").c_str());
-            arrTexture[PBRTT_ROUGHNESS]  = new Texture(("models/pbr-test/textures/" + szDesc + "/roughness.s3dtex").c_str());
-            arrTexture[PBRTT_MATERIAL]   = new Texture(("models/pbr-test/textures/" + szDesc + "/metallic.s3dtex").c_str());
-
-            // Other free threads might pick up the above textures for
-            // initialization before we get a chance to do it from here.
-            for (unsigned int i = 0; i < PBRTT_MAX; i++)
-            {
-                arrTexture[i]->Init();
-            }
-
-            bIsInitialized = true;
-            return true;
-        }
-
-        return false;
-    }
-
-    void PBRMaterial::Free()
-    {
-        if (!bIsInitialized)
-            return;
-
-        RenderResource::Free();
-
-        for (unsigned int i = 0; i < PBRTT_MAX; i++)
-        {
-            arrTexture[i]->Free();
-            arrTexture[i] = nullptr;
-        }
     }
 }

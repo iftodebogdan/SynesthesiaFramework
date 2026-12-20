@@ -21,21 +21,45 @@
 
 #include "stdafx.h"
 
+#include <typeinfo>
 #include <gainput/gainput.h>
+#include <gmtl/gmtl.h>
+#include <Synesthesia3D/utils/Hash.h>
 
-#include "ArtistParameter.h"
-using namespace GITechDemoApp;
+#include <AppFramework/ArtistParameter.h>
+using namespace AppFramework;
 
-// Moved to AppResources.cpp until the issue with the static initialization fiasco is resolved
-//vector<ArtistParameter*> ArtistParameter::ms_arrParams;
-//const unsigned long long ArtistParameter::ms_TypeHash[ArtistParameter::ArtistParameterDataType::APDT_MAX];
+vector<ArtistParameter*>& ArtistParameter::GetParameterList()
+{
+    static vector<ArtistParameter*> arrParams;
+    return arrParams;
+}
 
-#define PARAM_IS_FLOAT()    (m_nTypeHash == ms_TypeHash[APDT_FLOAT] || m_nTypeHash == ms_TypeHash[APDT_GPU_FLOAT])
-#define PARAM_IS_INT()      (m_nTypeHash == ms_TypeHash[APDT_INT])
-//#define PARAM_IS_UINT()     (m_nTypeHash == ms_TypeHash[APDT_UINT])
-#define PARAM_IS_BOOL()     (m_nTypeHash == ms_TypeHash[APDT_BOOL])
-#define PARAM_IS_DROPDOWN() (m_nTypeHash == ms_TypeHash[APDT_DROPDOWN])
-#define PARAM_IS(APDT_TYPE) (m_nTypeHash == ms_TypeHash[APDT_TYPE])
+const unsigned long long ArtistParameter::GetDropdownTypeHash()
+{
+    return S3DHASH("DROPDOWN");
+}
+
+const unsigned long long* ArtistParameter::GetTypeHashes()
+{
+    static const unsigned long long arrTypeHash[APDT_MAX] =
+    {
+        typeid(float).hash_code(),
+        typeid(int).hash_code(),
+        //typeid(unsigned int).hash_code(),
+        typeid(bool).hash_code(),
+        typeid(gmtl::Vec4f).hash_code(),
+        GetDropdownTypeHash()
+    };
+    return arrTypeHash;
+}
+
+#define PARAM_IS_FLOAT()    (m_nTypeHash == GetTypeHashes()[APDT_FLOAT] || m_nTypeHash == GetTypeHashes()[APDT_GPU_FLOAT])
+#define PARAM_IS_INT()      (m_nTypeHash == GetTypeHashes()[APDT_INT])
+//#define PARAM_IS_UINT()     (m_nTypeHash == GetTypeHashes()[APDT_UINT])
+#define PARAM_IS_BOOL()     (m_nTypeHash == GetTypeHashes()[APDT_BOOL])
+#define PARAM_IS_DROPDOWN() (m_nTypeHash == GetTypeHashes()[APDT_DROPDOWN])
+#define PARAM_IS(APDT_TYPE) (m_nTypeHash == GetTypeHashes()[APDT_TYPE])
 
 ArtistParameter::ArtistParameter(
     const char* const name,
@@ -55,7 +79,7 @@ ArtistParameter::ArtistParameter(
     , m_nTypeHash(typeHash)
     , m_fDefaultValue(defaultValue)
 {
-    ms_arrParams.push_back(this);
+    GetParameterList().push_back(this);
 
     if (PARAM_IS_FLOAT())
     {
@@ -81,11 +105,11 @@ ArtistParameter::ArtistParameter(
 
 ArtistParameter::~ArtistParameter()
 {
-    for (unsigned int i = 0; i < ms_arrParams.size(); i++)
+    for (unsigned int i = 0; i < GetParameterList().size(); i++)
     {
-        if (ms_arrParams[i] == this)
+        if (GetParameterList()[i] == this)
         {
-            ms_arrParams.erase(ms_arrParams.begin() + i);
+            GetParameterList().erase(GetParameterList().begin() + i);
             break;
         }
     }
@@ -135,9 +159,9 @@ const bool ArtistParameter::IsDataType(const ArtistParameter::ArtistParameterDat
 
 ArtistParameter* const ArtistParameter::GetParameterByIdx(const unsigned int idx)
 {
-    if (idx < ms_arrParams.size())
+    if (idx < GetParameterList().size())
     {
-        return ms_arrParams[idx];
+        return GetParameterList()[idx];
     }
     else
     {

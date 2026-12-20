@@ -23,6 +23,10 @@
 #define RENDER_RESOURCE_H_
 
 #include <string>
+#include <vector>
+#include <atomic>
+#include <thread>
+#include <assert.h>
 using namespace std;
 
 #include <gmtl/gmtl.h>
@@ -42,12 +46,11 @@ namespace Synesthesia3D
 
 #include <Synesthesia3D/utils/ThreadSafeList.h>
 
-namespace GITechDemoApp
+namespace AppFramework
 {
     using namespace Synesthesia3D;
 
     class Texture;
-    class PBRMaterial;
 
     class RenderResource
     {
@@ -60,8 +63,10 @@ namespace GITechDemoApp
             RES_SHADER_CONSTANT,
             RES_TEXTURE,
             RES_RENDERTARGET,
-            RES_PBR_MATERIAL,
-            RES_MAX
+
+            // Clients can define their own resource types, starting from this value.
+            // They also override GetResourceTypeName() to describe them.
+            RES_CLIENT_BEGIN
         };
 
         static const unsigned int GetResourceCountByType(const ResourceType type);
@@ -72,12 +77,12 @@ namespace GITechDemoApp
         static void InitAllTextures();
         static void InitAllShaders();
         static void InitAllRenderTargets();
-        static void InitAllPBRMaterials();
 
         static void FreeAll();
 
         const char* GetDesc() const { return szDesc.c_str(); }
         const ResourceType GetResourceType() { return eResType; }
+        virtual const char* GetResourceTypeName() const;
 
         const bool IsInitialized() { return bIsInitialized; }
         const bool HasStartedInitialization() { return bHasStartedInitialization; }
@@ -85,9 +90,10 @@ namespace GITechDemoApp
         virtual const bool Init();
         virtual void Free();
 
-        static const char* const RenderResource::ms_ResourceTypeMap[RenderResource::RES_MAX];
 
-        static ThreadSafeList<RenderResource*>& GetResourceList() { return ms_arrResources; }
+        // A function-local static, so that it is ready to use no matter in what order the
+        // resource objects of the application and the framework get constructed
+        static ThreadSafeList<RenderResource*>& GetResourceList();
 
     protected:
         RenderResource(const char* filePath, ResourceType resType);
@@ -101,9 +107,6 @@ namespace GITechDemoApp
 
         std::atomic<bool>   bHasStartedInitialization{ false };
         std::atomic<bool>   bIsInitialized{ false };
-
-    private:
-        static ThreadSafeList<RenderResource*> ms_arrResources;
     };
 
     class Model : public RenderResource
@@ -135,22 +138,22 @@ namespace GITechDemoApp
     public:
         Texture(const char* filePath);
 
+        // Resources that own textures (e.g. models or materials) initialize and free them directly
+        const bool Init();
+        void Free();
+
         Synesthesia3D::Texture* const       GetTexture() { return pTexture; }
         const unsigned int  GetTextureIndex() const { return nTexIdx; }
 
         const char* GetFilePath() { return szDesc.c_str(); }
 
     protected:
-        const bool Init();
-        void Free();
-
         void operator= (const Texture& lhs) { assert(0); }
 
         Synesthesia3D::Texture* pTexture;
         unsigned int nTexIdx;
 
         friend class Model;
-        friend class PBRMaterial;
     };
 
     template<class T>
@@ -210,7 +213,7 @@ namespace GITechDemoApp
     };
 
     template<>
-    void ShaderConstantTemplate<s3dSampler>::operator=(const Synesthesia3D::Texture* tex)
+    inline void ShaderConstantTemplate<s3dSampler>::operator=(const Synesthesia3D::Texture* tex)
     {
         const Synesthesia3D::ResourceManager* const resMan = Synesthesia3D::Renderer::GetInstance()->GetResourceManager();
         const unsigned int texCount = resMan->GetTextureCount();
@@ -226,19 +229,19 @@ namespace GITechDemoApp
     }
 
     template<>
-    void ShaderConstantTemplate<s3dSampler>::operator=(const Synesthesia3D::Texture& tex)
+    inline void ShaderConstantTemplate<s3dSampler>::operator=(const Synesthesia3D::Texture& tex)
     {
         operator=(&tex);
     }
 
     template<>
-    void ShaderConstantTemplate<s3dSampler>::operator=(const Texture* tex)
+    inline void ShaderConstantTemplate<s3dSampler>::operator=(const Texture* tex)
     {
         currentValue = tex ? tex->GetTextureIndex() : ~0u;
     }
 
     template<>
-    void ShaderConstantTemplate<s3dSampler>::operator=(const Texture& tex)
+    inline void ShaderConstantTemplate<s3dSampler>::operator=(const Texture& tex)
     {
         operator=(&tex);
     }
@@ -335,34 +338,8 @@ namespace GITechDemoApp
         PixelFormat eDepthStencilFormat;
         bool bIsDynamic;
 
-        static std::vector<Vec2i> RenderTarget::ms_vActiveRenderTargetSizeInv;
+        static std::vector<Vec2i> ms_vActiveRenderTargetSizeInv;
     };
 
-    class PBRMaterial : public RenderResource
-    {
-    public:
-        enum PBRTextureType
-        {
-            PBRTT_ALBEDO = 0,
-            PBRTT_NORMAL,
-            PBRTT_ROUGHNESS,
-            PBRTT_MATERIAL,
-            PBRTT_MAX
-        };
-
-        PBRMaterial(const char* const folderName);
-        ~PBRMaterial();
-
-        Synesthesia3D::Texture* const GetTexture(const PBRTextureType type) const { assert(type < PBRTT_MAX); return arrTexture[type]->GetTexture(); }
-        const unsigned int GetTextureIndex(const PBRTextureType type) const { assert(type < PBRTT_MAX); return arrTexture[type]->GetTextureIndex(); }
-
-    protected:
-        const bool Init();
-        void Free();
-
-        void operator= (const PBRMaterial& lhs) { assert(0); }
-
-        Texture*        arrTexture[PBRTT_MAX];
-    };
 }
 #endif

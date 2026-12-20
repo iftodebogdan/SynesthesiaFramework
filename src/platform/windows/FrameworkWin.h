@@ -22,7 +22,7 @@
 #ifndef FRAMEWORK_WIN_H_
 #define FRAMEWORK_WIN_H_
 
-#include "Framework.h"
+#include <AppFramework/Framework.h>
 
 #define MAX_LOADSTRING 100
 

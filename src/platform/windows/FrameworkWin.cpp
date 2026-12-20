@@ -21,11 +21,11 @@
 
 #include "stdafx.h"
 
-#include "Resource.h"
+#include <AppFramework/FrameworkResource.h>
 
-#include "App.h"
+#include <AppFramework/App.h>
 #include "FrameworkWin.h"
-#include "Timestamp.h"
+#include <AppFramework/Timestamp.h>
 using namespace AppFramework;
 
 #include <stdio.h>
@@ -213,7 +213,7 @@ int FrameworkWin::Run()
             CalculateDeltaTime();
 
             // Calculate delta time and update app
-            AppMain->Update(IsUpdatePaused() ? 0.f : GetDeltaTime());
+            AppMain->Tick(IsUpdatePaused() ? 0.f : GetDeltaTime());
 
             // Draw scene
             if (!IsRenderingPaused())

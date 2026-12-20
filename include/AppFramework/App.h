@@ -50,7 +50,7 @@ namespace AppFramework
     class App
     {
     public:
-        App() { m_pInputManager = new gainput::InputManager(); }
+        App() : m_fDeltaTime(0.f) { m_pInputManager = new gainput::InputManager(); }
         virtual ~App() { if (m_pInputManager) delete m_pInputManager; }
 
         virtual bool Init(void* hWnd) = 0;
@@ -59,10 +59,17 @@ namespace AppFramework
         virtual void Update(const float fDeltaTime) = 0;
         virtual void Draw() = 0;
 
+        // Called by the framework once per frame; remembers the delta time and then calls Update()
+        void Tick(const float fDeltaTime) { m_fDeltaTime = fDeltaTime; Update(fDeltaTime); }
+
         gainput::InputManager* GetInputManager() { return m_pInputManager; }
+
+        // The delta time passed to the last Update() call, in seconds
+        float GetDeltaTime() const { return m_fDeltaTime; }
 
     protected:
         gainput::InputManager* m_pInputManager;
+        float m_fDeltaTime;
     };
 
     extern App* AppMain;
