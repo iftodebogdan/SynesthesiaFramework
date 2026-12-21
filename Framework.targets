@@ -10,9 +10,9 @@
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
     <FrameworkRoot>$(MSBuildThisFileDirectory)</FrameworkRoot>
-    <ClientShaderDir>$(MSBuildProjectDirectory)\shaders\</ClientShaderDir>
-    <ShaderListingDir>$(SolutionDir)build\msvc\obj\$(ProjectName)\shaders\</ShaderListingDir>
-    <ShaderRunDir>$(SolutionDir)build\run\shaders\</ShaderRunDir>
+    <ClientShaderDir>$(ProjectDir)shaders\</ClientShaderDir>
+    <ShaderListingDir>$(ProjectDir)build\msvc\obj\$(ProjectName)\shaders\</ShaderListingDir>
+    <ShaderRunDir>$(ProjectDir)build\run\shaders\</ShaderRunDir>
     <ShaderCompiler>$(S3DRoot)external\d3d9\bin\$(PlatformTarget)\fxc.exe</ShaderCompiler>
   </PropertyGroup>
 
