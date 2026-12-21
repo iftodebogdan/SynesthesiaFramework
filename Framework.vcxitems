@@ -22,7 +22,6 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)src\utils\Poisson.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\Time.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\App.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\ArtistParameter.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\Framework.h" />
@@ -34,6 +33,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\RenderResource.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\ResourceDeclarations.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\ResourceDefinitions.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\Time.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="$(MSBuildThisFileDirectory)Framework.props" />

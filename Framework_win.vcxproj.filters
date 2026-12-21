@@ -32,9 +32,6 @@
     <ClInclude Include="src\platform\windows\FrameworkWin.h">
       <Filter>src\platform\windows</Filter>
     </ClInclude>
-    <ClInclude Include="src\platform\windows\Resource.h">
-      <Filter>src\platform\windows</Filter>
-    </ClInclude>
     <ClInclude Include="src\platform\windows\stdafx.h">
       <Filter>Precompiled Headers</Filter>
     </ClInclude>

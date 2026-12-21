@@ -56,9 +56,6 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\Time.h">
-      <Filter>include\AppFramework</Filter>
-    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\App.h">
       <Filter>include\AppFramework</Filter>
     </ClInclude>
@@ -66,6 +63,9 @@
       <Filter>include\AppFramework</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\Framework.h">
+      <Filter>include\AppFramework</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\FrameworkResource.h">
       <Filter>include\AppFramework</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\GaussianFilter.h">
@@ -87,6 +87,9 @@
       <Filter>include\AppFramework</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\ResourceDefinitions.h">
+      <Filter>include\AppFramework</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\Time.h">
       <Filter>include\AppFramework</Filter>
     </ClInclude>
   </ItemGroup>
