@@ -14,14 +14,32 @@
     <ShaderListingDir>$(SolutionDir)build\msvc\obj\$(ProjectName)\shaders\</ShaderListingDir>
     <ShaderRunDir>$(SolutionDir)build\run\shaders\</ShaderRunDir>
     <ShaderCompiler>$(S3DRoot)external\d3d9\bin\$(PlatformTarget)\fxc.exe</ShaderCompiler>
-    <!-- Visual Studio doesn't know about AppShader items, so it has to ask MSBuild -->
-    <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
   </PropertyGroup>
 
   <ItemGroup>
     <AvailableItemName Include="AppShader" />
     <AppShaderInclude Include="$(ClientShaderDir)**\*.hlsli;$(FrameworkRoot)shaders\**\*.hlsli" />
+    <StagedShader Include="$(ClientShaderDir)**\*.*;$(FrameworkRoot)shaders\**\*.*" />
   </ItemGroup>
+
+  <!--
+    Visual Studio's up-to-date check only reads the .tlog files of a build, so these list what the
+    two targets below read and write. Without them, editing a shader wouldn't trigger a build.
+    Format: a line starting with ^ names a source, the lines after it its inputs or outputs.
+  -->
+  <Target Name="WriteAppShaderTlogs" BeforeTargets="ClCompile">
+    <ItemGroup>
+      <_AppShaderReadTlog Include="^%(AppShader.FullPath);%(AppShader.FullPath);@(AppShaderInclude->'%(FullPath)');$(MSBuildThisFileFullPath)" />
+      <_AppShaderWriteTlog Include="^%(AppShader.FullPath);$(ShaderListingDir)%(AppShader.Filename).vsasm;$(ShaderListingDir)%(AppShader.Filename).psasm" />
+      <_StagedShaderReadTlog Include="^%(StagedShader.FullPath);%(StagedShader.FullPath)" />
+      <_StagedShaderWriteTlog Include="^%(StagedShader.FullPath);$(ShaderRunDir)%(StagedShader.RecursiveDir)%(StagedShader.Filename)%(StagedShader.Extension)" />
+    </ItemGroup>
+    <MakeDir Directories="$(TLogLocation)" />
+    <WriteLinesToFile File="$(TLogLocation)AppShader.read.1u.tlog" Lines="@(_AppShaderReadTlog->MetaData('Identity')->ToUpperInvariant())" Overwrite="true" Encoding="Unicode" />
+    <WriteLinesToFile File="$(TLogLocation)AppShader.write.1u.tlog" Lines="@(_AppShaderWriteTlog->MetaData('Identity')->ToUpperInvariant())" Overwrite="true" Encoding="Unicode" />
+    <WriteLinesToFile File="$(TLogLocation)StagedShader.read.1u.tlog" Lines="@(_StagedShaderReadTlog->MetaData('Identity')->ToUpperInvariant())" Overwrite="true" Encoding="Unicode" />
+    <WriteLinesToFile File="$(TLogLocation)StagedShader.write.1u.tlog" Lines="@(_StagedShaderWriteTlog->MetaData('Identity')->ToUpperInvariant())" Overwrite="true" Encoding="Unicode" />
+  </Target>
 
   <Target Name="CompileAppShaders" BeforeTargets="ClCompile"
           Inputs="%(AppShader.FullPath);@(AppShaderInclude);$(MSBuildThisFileFullPath)"
@@ -33,9 +51,6 @@
   </Target>
 
   <Target Name="StageAppShaders" BeforeTargets="ClCompile">
-    <ItemGroup>
-      <StagedShader Include="$(ClientShaderDir)**\*.*;$(FrameworkRoot)shaders\**\*.*" />
-    </ItemGroup>
     <Copy SourceFiles="@(StagedShader)" DestinationFiles="@(StagedShader->'$(ShaderRunDir)%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
   </Target>
 </Project>
