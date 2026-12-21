@@ -21,6 +21,8 @@
 
 #include "stdafx.h"
 
+#include <algorithm>
+
 #include <Synesthesia3D/Renderer.h>
 #include <Synesthesia3D/ShaderProgram.h>
 #include <Synesthesia3D/ShaderInput.h>
@@ -66,13 +68,14 @@ namespace AppFramework
     {
         ThreadSafeList<RenderResource*>::Writer tRenderResourceListWriter = RenderResource::GetResourceList().GetWriter();
         vector<RenderResource*>& arrRenderResourceList = tRenderResourceListWriter.GetList();
-        nId = (unsigned int)arrRenderResourceList.size();
         arrRenderResourceList.push_back(this);
     }
 
     RenderResource::~RenderResource()
     {
-
+        ThreadSafeList<RenderResource*>::Writer tRenderResourceListWriter = RenderResource::GetResourceList().GetWriter();
+        vector<RenderResource*>& arrRenderResourceList = tRenderResourceListWriter.GetList();
+        arrRenderResourceList.erase(std::remove(arrRenderResourceList.begin(), arrRenderResourceList.end(), this), arrRenderResourceList.end());
     }
 
     const bool RenderResource::Init()
@@ -89,6 +92,7 @@ namespace AppFramework
     void RenderResource::Free()
     {
         bIsInitialized = false;
+        bHasStartedInitialization = false;
     }
 
     void RenderResource::InitAllResources()
@@ -158,9 +162,9 @@ namespace AppFramework
                     arrFreeList.push_back(arrRenderResourceList[i]);
         }
 
-        for (unsigned int i = 0; i < arrFreeList.size(); i++)
+        for (auto it = arrFreeList.rbegin(); it != arrFreeList.rend(); ++it)
         {
-            arrFreeList[i]->Free();
+            (*it)->Free();
         }
     }
 
@@ -318,7 +322,7 @@ namespace AppFramework
         Renderer* RenderContext = Renderer::GetInstance();
         ResourceManager* ResMgr = RenderContext ? RenderContext->GetResourceManager() : nullptr;
 
-        if (!RenderContext || !ResMgr)
+        if (!RenderContext || !ResMgr || !bIsInitialized)
             return;
 
         RenderResource::Free();
@@ -648,15 +652,7 @@ namespace AppFramework
 
     Model::~Model()
     {
-        for (unsigned int i = 0; i < TextureList.size(); i++)
-        {
-            ThreadSafeList<RenderResource*>::Writer tRenderResourceListWriter = GetResourceList().GetWriter();
-            vector<RenderResource*>& arrRenderResourceList = tRenderResourceListWriter.GetList();
-            arrRenderResourceList[TextureList[i]->nId] = nullptr;
-            delete TextureList[i];
-        }
-
-        TextureList.clear();
+        Free();
     }
 
     const bool Model::Init()
@@ -799,13 +795,15 @@ namespace AppFramework
 
     void Model::Free()
     {
-        Renderer* RenderContext = Renderer::GetInstance();
-        ResourceManager* ResMgr = RenderContext ? RenderContext->GetResourceManager() : nullptr;
-
-        if (!RenderContext || !ResMgr || !bIsInitialized)
+        if (!bIsInitialized)
             return;
 
         RenderResource::Free();
+
+        // The renderer may already be gone (when the model is destroyed at exit),
+        // but the textures are still ours to delete
+        Renderer* RenderContext = Renderer::GetInstance();
+        ResourceManager* ResMgr = RenderContext ? RenderContext->GetResourceManager() : nullptr;
 
         if (ResMgr)
             ResMgr->ReleaseModel(nModelIdx);
@@ -815,14 +813,8 @@ namespace AppFramework
 
         for (unsigned int i = 0; i < TextureList.size(); i++)
         {
-            ThreadSafeList<RenderResource*>::Writer tRenderResourceListWriter = GetResourceList().GetWriter();
-            vector<RenderResource*>& arrRenderResourceList = tRenderResourceListWriter.GetList();
-            for (unsigned int j = 0; j < arrRenderResourceList.size(); j++)
-                if (TextureList[i] == arrRenderResourceList[j])
-                {
-                    arrRenderResourceList.erase(arrRenderResourceList.begin() + j);
-                    j--;
-                }
+            TextureList[i]->Free();
+            delete TextureList[i];
         }
 
         TextureList.clear();

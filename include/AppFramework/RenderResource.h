@@ -100,7 +100,6 @@ namespace AppFramework
 
         virtual void operator= (const RenderResource& lhs) { assert(0); }
 
-        unsigned int    nId;
         string          szDesc;
         ResourceType    eResType;
 
@@ -129,6 +128,8 @@ namespace AppFramework
         // A lookup table for textures (faster than searching everytime by its file name when setting materials)
         // Usage: TextureIndex = TextureLUT[TextureType][MaterialIndex]
         vector<unsigned int>    TextureLUT[Synesthesia3D::Model::TextureDesc::TT_UNKNOWN];
+
+        // The model's own textures, created by Init() and deleted by Free()
         vector<Texture*>        TextureList;
     };
 
@@ -151,8 +152,6 @@ namespace AppFramework
 
         Synesthesia3D::Texture* pTexture;
         unsigned int nTexIdx;
-
-        friend class Model;
     };
 
     template<class T>
