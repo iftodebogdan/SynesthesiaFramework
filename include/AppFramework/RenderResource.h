@@ -118,10 +118,10 @@ namespace AppFramework
         Synesthesia3D::Model* const     GetModel() { return pModel; }
         const unsigned int  GetTexture(const Synesthesia3D::Model::TextureDesc::TextureType texType, const unsigned int nMatIdx) { return TextureLUT[texType][nMatIdx]; }
 
-    protected:
         const bool Init();
         void Free();
 
+    protected:
         void operator= (const Model& lhs) { assert(0); }
 
         Synesthesia3D::Model*   pModel;
@@ -267,6 +267,9 @@ namespace AppFramework
         void Disable();
         void CommitShaderInputs();
 
+        const bool Init();
+        void Free();
+
     protected:
         struct ShaderConstantInstance
         {
@@ -278,9 +281,6 @@ namespace AppFramework
             unsigned int        nNumColumns;
             unsigned int        nNumArrayElem;
         };
-
-        const bool Init();
-        void Free();
 
         void CommitShaderInputsInternal();
 
@@ -316,12 +316,17 @@ namespace AppFramework
         void Enable();
         void Disable();
 
+        // Optional notification that Enable() or Disable() has changed the active render target.
+        // A null pointer stands for the back buffer.
+        typedef void (*OnChangeActiveRTFn)(RenderTarget* const pNewTarget, RenderTarget* const pOldTarget);
+        static void SetOnChangeActiveRenderTarget(const OnChangeActiveRTFn pfnCallback) { ms_pfnOnChangeActiveRT = pfnCallback; }
+
         Synesthesia3D::RenderTarget* const GetRenderTarget() { return pRenderTarget; }
 
-    protected:
         const bool Init();
         void Free();
-        
+
+    protected:
         void operator= (const RenderTarget& lhs) { assert(0); }
 
         Synesthesia3D::RenderTarget*    pRenderTarget;
@@ -338,7 +343,10 @@ namespace AppFramework
         PixelFormat eDepthStencilFormat;
         bool bIsDynamic;
 
-        static std::vector<Vec2i> ms_vActiveRenderTargetSizeInv;
+        // Mirrors the engine's own stack of active render targets, holding the framework's objects
+        static std::vector<RenderTarget*> ms_vActiveRenderTargets;
+        static RenderTarget* const GetActiveRenderTarget() { return ms_vActiveRenderTargets.empty() ? nullptr : ms_vActiveRenderTargets.back(); }
+        static OnChangeActiveRTFn ms_pfnOnChangeActiveRT;
     };
 
 }

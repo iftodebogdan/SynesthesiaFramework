@@ -26,7 +26,7 @@
 #include <Synesthesia3D/utils/Hash.h>
 using namespace Synesthesia3D;
 
-#include <AppFramework/App.h>
+#include <AppFramework/Time.h>
 #include <AppFramework/Framework.h>
 #include <AppFramework/RenderPass.h>
 using namespace AppFramework;
@@ -77,7 +77,7 @@ void RenderPass::DrawSubpasses()
             SCOPED_CPU_TIMER(m_arrSubpassList[subpass]->m_nCPUTicks);
 
             PUSH_PROFILE_MARKER_WITH_GPU_QUERY(m_arrSubpassList[subpass]->GetPassName());
-            m_arrSubpassList[subpass]->Update(AppMain->GetDeltaTime());
+            m_arrSubpassList[subpass]->Update(Time::GetDeltaTime());
             m_arrSubpassList[subpass]->Draw();
             POP_PROFILE_MARKER();
         }
@@ -118,8 +118,8 @@ void RenderPass::ReleaseSubpassResources()
     }
 }
 
-RenderPass::ScopedCPUTimer::ScopedCPUTimer(unsigned int& ticks)
-    : m_nStartTicks(Framework::GetInstance()->GetTicks())
+RenderPass::ScopedCPUTimer::ScopedCPUTimer(unsigned long long& ticks)
+    : m_nStartTicks(Time::GetTicks())
     , m_nTicks(ticks)
 {
 
@@ -127,5 +127,5 @@ RenderPass::ScopedCPUTimer::ScopedCPUTimer(unsigned int& ticks)
 
 RenderPass::ScopedCPUTimer::~ScopedCPUTimer()
 {
-    m_nTicks = Framework::GetInstance()->GetTicks() - m_nStartTicks;
+    m_nTicks = Time::GetTicks() - m_nStartTicks;
 }

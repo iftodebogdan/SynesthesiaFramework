@@ -36,11 +36,10 @@ using namespace Synesthesia3D;
 #include <AppFramework/RenderResource.h>
 using namespace AppFramework;
 
-#include "FrameworkResources.h"
-
 namespace AppFramework
 {
-    std::vector<Vec2i> RenderTarget::ms_vActiveRenderTargetSizeInv;
+    std::vector<RenderTarget*> RenderTarget::ms_vActiveRenderTargets;
+    RenderTarget::OnChangeActiveRTFn RenderTarget::ms_pfnOnChangeActiveRT = nullptr;
 
     ThreadSafeList<RenderResource*>& RenderResource::GetResourceList()
     {
@@ -997,17 +996,28 @@ namespace AppFramework
     void RenderTarget::Enable()
     {
         PUSH_PROFILE_MARKER(("Render Target: " + szDesc).c_str());
+        RenderTarget* const pOldTarget = GetActiveRenderTarget();
         pRenderTarget->Enable();
-        ms_vActiveRenderTargetSizeInv.push_back(pRenderTarget->GetSize());
-        HLSL::RenderTargetParams->RenderTargetInvSize = Vec2f(1.f / ms_vActiveRenderTargetSizeInv.back()[0], 1.f / ms_vActiveRenderTargetSizeInv.back()[1]);
+        ms_vActiveRenderTargets.push_back(this);
+        // The engine keeps its own stack; both must agree on what is being rendered to
+        assert((GetActiveRenderTarget() ? GetActiveRenderTarget()->pRenderTarget : nullptr) == Synesthesia3D::RenderTarget::GetActiveRenderTarget());
+
+        if (ms_pfnOnChangeActiveRT)
+            ms_pfnOnChangeActiveRT(this, pOldTarget);
     }
 
     void RenderTarget::Disable()
     {
+        // Only the active render target can be disabled
+        assert(GetActiveRenderTarget() == this);
+
         pRenderTarget->Disable();
-        ms_vActiveRenderTargetSizeInv.pop_back();
-        Vec2i rtRes = ms_vActiveRenderTargetSizeInv.size() > 0 ? ms_vActiveRenderTargetSizeInv.back() : Renderer::GetInstance()->GetDisplayResolution();
-        HLSL::RenderTargetParams->RenderTargetInvSize = Vec2f(1.f / rtRes[0], 1.f / rtRes[1]);
+        ms_vActiveRenderTargets.pop_back();
+        // The engine keeps its own stack; both must agree on what is being rendered to
+        assert((GetActiveRenderTarget() ? GetActiveRenderTarget()->pRenderTarget : nullptr) == Synesthesia3D::RenderTarget::GetActiveRenderTarget());
+
+        if (ms_pfnOnChangeActiveRT)
+            ms_pfnOnChangeActiveRT(GetActiveRenderTarget(), this);
         POP_PROFILE_MARKER();
     }
 }

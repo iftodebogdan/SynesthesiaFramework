@@ -25,19 +25,19 @@
 
 #include <AppFramework/App.h>
 #include "FrameworkWin.h"
-#include <AppFramework/Timestamp.h>
+#include <AppFramework/Time.h>
 using namespace AppFramework;
 
 #include <stdio.h>
+#include <time.h>
 #include <io.h>
 #include <fcntl.h>
-#include <mmsystem.h>
 #include <strsafe.h>
 using namespace std;
 
 namespace AppFramework
 {
-    std::atomic<unsigned int> s_nTotalInitTicks{ 0 };
+    std::atomic<unsigned long long> s_nTotalInitTicks{ 0 };
 
     LRESULT CALLBACK WndProc_wrapper(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
     {
@@ -49,22 +49,31 @@ namespace AppFramework
         return ((FrameworkWin*)FrameworkWin::m_pInstance)->About(hDlg, message, wParam, lParam);
     }
 
+    // The linker records in the executable's header the time at which it produced the file
+    static string GetBuildTimestamp()
+    {
+        const BYTE* const pBase = (const BYTE*)GetModuleHandle(NULL);
+        const IMAGE_NT_HEADERS* const pHeaders = (const IMAGE_NT_HEADERS*)(pBase + ((const IMAGE_DOS_HEADER*)pBase)->e_lfanew);
+
+        const time_t linkTime = pHeaders->FileHeader.TimeDateStamp;
+        tm localTime;
+        char szTimestamp[32] = "";
+        if (localtime_s(&localTime, &linkTime) == 0)
+            strftime(szTimestamp, sizeof(szTimestamp), "%b %d %Y %H:%M:%S", &localTime);
+
+        return szTimestamp;
+    }
+
     DWORD WINAPI AppMainLoadResources_wrapper(LPVOID args)
     {
-        unsigned int elapsedTicks = 0;
-        Framework* const pFW = Framework::GetInstance();
-        if (pFW)
-            elapsedTicks = pFW->GetTicks();
+        const unsigned long long startTicks = Time::GetTicks();
 
         // 'args' is of type unsigned int[2] where:
         // args[0] = Thread ID
         // args[1] = Thread count
         AppMain->LoadResources(((unsigned int*)args)[0], ((unsigned int*)args)[1]);
 
-        if(pFW)
-            elapsedTicks = pFW->GetTicks() - elapsedTicks;
-
-        s_nTotalInitTicks.fetch_add(elapsedTicks);
+        s_nTotalInitTicks.fetch_add(Time::GetTicks() - startTicks);
 
         return 0;
     }
@@ -86,7 +95,7 @@ int FrameworkWin::Run()
 
     // Initialize global strings
     LoadString(m_hInstance, IDS_APP_TITLE, szTitle, MAX_LOADSTRING);
-    m_szTitle = string(szTitle) + " (" + _CONFIGURATION  + "|" + _PLATFORM + " - " + GetBuildDate() + " " + GetBuildTime() + ")";// szTitleSuffix;
+    m_szTitle = string(szTitle) + " (" + _CONFIGURATION  + "|" + _PLATFORM + " - " + GetBuildTimestamp() + ")";// szTitleSuffix;
 
     LoadString(m_hInstance, IDC_FRAMEWORK, m_szWindowClass, MAX_LOADSTRING);
     MyRegisterClass(m_hInstance);
@@ -115,7 +124,7 @@ int FrameworkWin::Run()
     bool bAppRdy = false;               // App can be updated
     PHANDLE hThread = nullptr;          // Array of thread handles
     unsigned int* nThArgs = nullptr;    // Array of thread arguments
-    unsigned int startLoadingTicks = 0; // Timestamp for timing resource loading
+    unsigned long long startLoadingTicks = 0; // Timestamp for timing resource loading
 
     // Acquire system information
     SYSTEM_INFO sysinfo;
@@ -136,7 +145,7 @@ int FrameworkWin::Run()
     if (AppMain->Init(m_hWnd))
     {
         cout << "Starting " << dwCPUCount << " threads for loading resources." << endl << endl;
-        startLoadingTicks = GetTicks();
+        startLoadingTicks = Time::GetTicks();
 
         // Create some threads for loading data. Applications can decide how to schedule
         // their tasks based on provided thread index and total thread count.
@@ -210,10 +219,7 @@ int FrameworkWin::Run()
 
         if (bAppRdy)
         {
-            CalculateDeltaTime();
-
-            // Calculate delta time and update app
-            AppMain->Tick(IsUpdatePaused() ? 0.f : GetDeltaTime());
+            UpdateApp();
 
             // Draw scene
             if (!IsRenderingPaused())
@@ -252,7 +258,7 @@ int FrameworkWin::Run()
                 // Restore thread priority after resources are loaded
                 if (bAppRdy)
                 {
-                    cout << endl << "Resources successfully loaded in " << (float)(GetTicks() - startLoadingTicks) / 1000000.f << " seconds. Total CPU time: " << (float)s_nTotalInitTicks / 1000000.f << " seconds." << endl;
+                    cout << endl << "Resources successfully loaded in " << (float)(Time::GetTicks() - startLoadingTicks) / 1000000.f << " seconds. Total CPU time: " << (float)s_nTotalInitTicks / 1000000.f << " seconds." << endl;
                     //SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_NORMAL);
                 #ifndef _DEBUG
                     Sleep(2000);
@@ -509,59 +515,6 @@ void FrameworkWin::GetWindowArea(int& left, int& top, int& right, int& bottom)
     top     = rc.top;
     right   = rc.right;
     bottom  = rc.bottom;
-}
-
-unsigned int FrameworkWin::GetTicks()
-{
-    DWORD now = 0;
-    LARGE_INTEGER hiresNow;
-
-    if (!m_bTicksStarted)
-    {
-        m_bTicksStarted = true;
-
-        /* Set first ticks value */
-        /* QueryPerformanceCounter has had problems in the past, but lots of games
-        use it, so we'll rely on it here.
-        */
-        if (QueryPerformanceFrequency(&m_bHiresTicksPerSecond) == TRUE)
-        {
-            m_bHiresTimerAvailable = TRUE;
-            QueryPerformanceCounter(&m_bHiresStartTicks);
-        }
-        else
-        {
-            m_bHiresTimerAvailable = FALSE;
-            m_nStartTicks = timeGetTime();
-        }
-    }
-
-    if (m_bHiresTimerAvailable)
-    {
-        QueryPerformanceCounter(&hiresNow);
-
-        hiresNow.QuadPart -= m_bHiresStartTicks.QuadPart;
-        hiresNow.QuadPart *= 1000000;
-        hiresNow.QuadPart /= m_bHiresTicksPerSecond.QuadPart;
-
-        return (DWORD)hiresNow.QuadPart;
-    }
-    else
-    {
-        now = timeGetTime();
-    }
-
-    return (now - m_nStartTicks) * 1000;
-}
-
-float FrameworkWin::CalculateDeltaTime()
-{
-    const unsigned int ticksNow = GetTicks();
-    if (m_nTicksPrev == 0) m_nTicksPrev = ticksNow;
-    const unsigned int deltaTicks = ticksNow - m_nTicksPrev;
-    m_nTicksPrev = ticksNow;
-    m_fDeltaTime = (float)deltaTicks / 1000000.f;
-    return m_fDeltaTime;
 }
 
 void FrameworkWin::Sleep(const unsigned int miliseconds)

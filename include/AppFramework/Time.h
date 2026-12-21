@@ -2,7 +2,7 @@
  * This file is part of the "GITechDemo" application
  * Copyright (C) Iftode Bogdan-Marius <iftode.bogdan@gmail.com>
  *
- *      File:   FrameworkResources.h
+ *      File:   Time.h
  *      Author: Bogdan Iftode
  *
  * This program is free software: you can redistribute it and/or modify
@@ -19,21 +19,35 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
 =============================================================================*/
 
-#ifndef FRAMEWORK_RESOURCES_H_
-#define FRAMEWORK_RESOURCES_H_
-
-// Declares the shader constants that the framework itself owns and keeps up to date
-
-#define APPFRAMEWORK_INTERNAL
-
-#include <AppFramework/ResourceDeclarations.h>
+#ifndef TIME_H_
+#define TIME_H_
 
 namespace AppFramework
 {
-    namespace HLSL
+    // The application's clock. The framework advances it once per frame, before updating the app.
+    class Time
     {
-        #include "AppFramework/RenderTarget.hlsli"
-    }
+    public:
+        // The time step of the application, in seconds: zero while updates are paused
+        static float GetDeltaTime() { return ms_fDeltaTime; }
+
+        // The real duration of the last frame, in seconds, paused or not
+        static float GetRealDeltaTime() { return ms_fRealDeltaTime; }
+
+        // The real time elapsed since the application started, in seconds
+        static double GetTimeSinceStart();
+
+        // The real time elapsed since the application started, in microseconds
+        static unsigned long long GetTicks();
+
+    private:
+        static void NewFrame(const bool bPaused);
+
+        static float ms_fDeltaTime;
+        static float ms_fRealDeltaTime;
+
+        friend class Framework;
+    };
 }
 
-#endif // FRAMEWORK_RESOURCES_H_
+#endif // TIME_H_

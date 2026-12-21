@@ -33,7 +33,6 @@ namespace AppFramework
             : m_bQuit(false)
             , m_bPauseRendering(false)
             , m_bPauseUpdate(false)
-            , m_fDeltaTime(0.f)
             , m_eWindowMode(WM_WINDOWED)
             , m_szTitle("PLACEHOLDER")
         { m_pInstance = this; };
@@ -56,8 +55,7 @@ namespace AppFramework
         virtual void GetClientArea(int& left, int& top, int& right, int& bottom) = 0;
         virtual void GetWindowArea(int& left, int& top, int& right, int& bottom) = 0;
 
-        virtual unsigned int    GetTicks() = 0; // in microseconds
-        virtual void            Sleep(const unsigned int miliseconds) = 0;
+        virtual void Sleep(const unsigned int miliseconds) = 0;
 
         virtual void OnSwitchToFullscreenMode() { m_eWindowMode = WM_FULLSCREEN; }
         virtual void OnSwitchToWindowedMode() { m_eWindowMode = WM_WINDOWED; }
@@ -69,9 +67,10 @@ namespace AppFramework
         void PauseRendering(const bool pauseEnable) { m_bPauseRendering = pauseEnable; }
         void PauseUpdate(const bool pauseEnable) { m_bPauseUpdate = pauseEnable; }
 
-        float GetDeltaTime() const { return m_fDeltaTime; } // in seconds
-
     protected:
+        // Advances the application's clock, then updates the application
+        void UpdateApp();
+
         enum WindowMode
         {
             WM_WINDOWED,
@@ -80,12 +79,9 @@ namespace AppFramework
             WM_MAX
         } m_eWindowMode;
 
-        virtual float CalculateDeltaTime() = 0; // in seconds
-
         bool m_bQuit;
         bool m_bPauseRendering; // Pause rendering when not in focus
         bool m_bPauseUpdate;
-        float m_fDeltaTime; // in seconds
         std::string m_szTitle;
         static Framework* m_pInstance;
     };

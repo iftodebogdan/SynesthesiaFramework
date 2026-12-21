@@ -12,8 +12,9 @@
     <ProjectCapability Include="SourceItemsFromImports" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\app\Framework.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\app\Time.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)src\render\ArtistParameter.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)src\render\FrameworkResources.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)src\render\RenderPass.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)src\render\RenderResource.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)src\utils\GaussianFilter.cpp" />
@@ -21,6 +22,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)src\utils\Poisson.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\Time.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\App.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\ArtistParameter.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\Framework.h" />
@@ -32,8 +34,6 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\RenderResource.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\ResourceDeclarations.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\ResourceDefinitions.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\Timestamp.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)src\render\FrameworkResources.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="$(MSBuildThisFileDirectory)Framework.props" />
@@ -41,6 +41,5 @@
     <None Include="$(MSBuildThisFileDirectory)scripts\build_tools.py" />
     <None Include="$(MSBuildThisFileDirectory)scripts\utils.py" />
     <None Include="$(MSBuildThisFileDirectory)shaders\AppFramework\Common.hlsli" />
-    <None Include="$(MSBuildThisFileDirectory)shaders\AppFramework\RenderTarget.hlsli" />
   </ItemGroup>
 </Project>

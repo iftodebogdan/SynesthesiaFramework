@@ -2,7 +2,7 @@
  * This file is part of the "GITechDemo" application
  * Copyright (C) Iftode Bogdan-Marius <iftode.bogdan@gmail.com>
  *
- *      File:   Timestamp.h
+ *      File:   Framework.cpp
  *      Author: Bogdan Iftode
  *
  * This program is free software: you can redistribute it and/or modify
@@ -19,13 +19,17 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
 =============================================================================*/
 
-#ifndef TIMESTAMP_H_
-#define TIMESTAMP_H_
+#include "stdafx.h"
+
+#include <AppFramework/Framework.h>
+#include <AppFramework/App.h>
+#include <AppFramework/Time.h>
 
 namespace AppFramework
 {
-    const char* const GetBuildDate();
-    const char* const GetBuildTime();
+    void Framework::UpdateApp()
+    {
+        Time::NewFrame(IsUpdatePaused());
+        AppMain->Update(Time::GetDeltaTime());
+    }
 }
-
-#endif // TIMESTAMP_H_

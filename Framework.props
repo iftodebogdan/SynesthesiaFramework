@@ -11,9 +11,6 @@
       FrameworkRoot             the folder containing this file
       the include paths         <AppFramework/...> headers, the engine's public headers,
                                 the input library and the shared shader headers
-      Timestamp.cpp             compiled into the client so that the build time it
-                                records is the client's, not that of the library
-      Winmm.lib                 required by the framework's Windows layer
   -->
   <Import Project="$(MSBuildThisFileDirectory)external\Synesthesia3D\Synesthesia3D.props" />
 
@@ -25,14 +22,5 @@
     <ClCompile>
       <AdditionalIncludeDirectories>$(FrameworkRoot)include;$(FrameworkRoot)shaders;$(S3DPublicIncludeDirs);$(FrameworkRoot)external\gainput\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
-    <Link>
-      <AdditionalDependencies>Winmm.lib;%(AdditionalDependencies)</AdditionalDependencies>
-    </Link>
   </ItemDefinitionGroup>
-
-  <ItemGroup Condition="'$(ConfigurationType)' == 'Application'">
-    <ClCompile Include="$(FrameworkRoot)src\app\Timestamp.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-  </ItemGroup>
 </Project>

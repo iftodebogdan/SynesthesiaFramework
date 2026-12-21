@@ -31,11 +31,7 @@ namespace AppFramework
     class FrameworkWin : public Framework
     {
     public:
-        FrameworkWin()
-            : m_nTicksPrev(0)
-            , m_bTicksStarted(false)
-            , m_bHiresTimerAvailable(false)
-        {};
+        FrameworkWin() {};
         ~FrameworkWin() {};
 
         void Init(HINSTANCE& hInstance, int& nCmdShow);
@@ -47,8 +43,7 @@ namespace AppFramework
         void GetClientArea(int& left, int& top, int& right, int& bottom);
         void GetWindowArea(int& left, int& top, int& right, int& bottom);
 
-        unsigned int    GetTicks(); // in microseconds
-        void            Sleep(const unsigned int miliseconds);
+        void Sleep(const unsigned int miliseconds);
 
         void OnSwitchToFullscreenMode();
         void OnSwitchToWindowedMode();
@@ -66,25 +61,11 @@ namespace AppFramework
         HWND        m_hWnd;
         int         m_nCmdShow;
 
-        float       CalculateDeltaTime(); // in seconds
-
         void OnSetFullscreenCursor();
         void OnSetWindowedCursor();
 
         // Error handling
         void ErrorExit(LPTSTR lpszFunction);
-
-        // High resolution timer, adapted from SDL
-        // The first (low-resolution) ticks value of the application
-        unsigned int    m_nStartTicks;
-        bool            m_bTicksStarted;
-        // Store if a high-resolution performance counter exists on the system
-        bool            m_bHiresTimerAvailable;
-        // The first high-resolution ticks value of the application
-        LARGE_INTEGER   m_bHiresStartTicks;
-        // The number of ticks per second of the high-resolution performance counter
-        LARGE_INTEGER   m_bHiresTicksPerSecond;
-        unsigned int    m_nTicksPrev;
 
         friend LRESULT CALLBACK WndProc_wrapper(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam);
         friend INT_PTR CALLBACK About_wrapper(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam);

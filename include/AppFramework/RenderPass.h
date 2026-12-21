@@ -78,14 +78,14 @@ namespace AppFramework
 
         struct ScopedCPUTimer
         {
-            ScopedCPUTimer(unsigned int& ticks);
+            ScopedCPUTimer(unsigned long long& ticks);
             ~ScopedCPUTimer();
 
-            unsigned int m_nStartTicks;
-            unsigned int& m_nTicks;
+            unsigned long long m_nStartTicks;
+            unsigned long long& m_nTicks;
         };
 
-        unsigned int    m_nCPUTicks;
+        unsigned long long  m_nCPUTicks;
 
     };
 }
