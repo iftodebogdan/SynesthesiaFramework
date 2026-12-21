@@ -22,9 +22,8 @@
 #ifndef RESOURCE_DEFINITIONS_H_
 #define RESOURCE_DEFINITIONS_H_
 
-// Macros for creating render resources. Include this in exactly one translation unit
-// of the application, before including the shaders' .hlsl files (which then create
-// their textures and constant buffers). The macros in ResourceDeclarations.h declare
+// Macros for creating render resources and artist parameters. Include this in exactly
+// one translation unit of the application. The macros in ResourceDeclarations.h declare
 // the same resources for everyone else.
 
 #include <typeinfo>
@@ -35,10 +34,6 @@
 #define CONCAT(x, y) CONCAT2(x, y)
 #define CREATE_UNIQUE_NAME CONCAT(ArtistParam, __COUNTER__)
 #define EXPAND( x ) x
-
-#define SHADER_CONSTANT_WITH_INITIALIZE(Name, Type, Val) AppFramework::ShaderConstantTemplate<Type> Name(#Name, Val)
-#define SHADER_CONSTANT_NO_INITIALIZE(Name, Type) AppFramework::ShaderConstantTemplate<Type> Name(#Name)
-#define INFER_SHADER_CONSTANT_FUNC(_1, _2, _3, Func, ...) Func
 
 #define STATIC_RENDER_TARGET unsigned int
 #define DYNAMIC_RENDER_TARGET float
@@ -52,24 +47,11 @@
 #define CREATE_MODEL_OBJECT(Name, Filepath) AppFramework::Model Name(Filepath)
 #define CREATE_TEXTURE_OBJECT(Name, Filepath) AppFramework::Texture Name(Filepath)
 #define CREATE_SHADER_OBJECT(Name, Filepath) AppFramework::Shader Name(Filepath)
-#define CREATE_SHADER_CONSTANT_OBJECT(... /* Name, Type, Val[opt] */) EXPAND(EXPAND(INFER_SHADER_CONSTANT_FUNC(__VA_ARGS__, SHADER_CONSTANT_WITH_INITIALIZE, SHADER_CONSTANT_NO_INITIALIZE))(__VA_ARGS__));
 #define CREATE_STATIC_RENDER_TARGET_OBJECT(... /* Name, RT0, RT1[opt], RT2[opt], RT3[opt], Width, Height, DepthFormat */) EXPAND(EXPAND(INFER_RENDER_TARGET_FUNC(__VA_ARGS__, RENDER_TARGET_FUNC_FOUR, RENDER_TARGET_FUNC_THREE, RENDER_TARGET_FUNC_TWO, RENDER_TARGET_FUNC_ONE))(__VA_ARGS__, STATIC_RENDER_TARGET))
 #define CREATE_DYNAMIC_RENDER_TARGET_OBJECT(... /* Name, RT0, RT1[opt], RT2[opt], RT3[opt], WidthRatio, HeightRatio, DepthFormat */) EXPAND(EXPAND(INFER_RENDER_TARGET_FUNC(__VA_ARGS__, RENDER_TARGET_FUNC_FOUR, RENDER_TARGET_FUNC_THREE, RENDER_TARGET_FUNC_TWO, RENDER_TARGET_FUNC_ONE))(__VA_ARGS__, DYNAMIC_RENDER_TARGET))
 
 #define CREATE_ARTIST_PARAMETER_OBJECT(Name, Desc, Category, Param, StepVal, DefaultVal) AppFramework::ArtistParameter CREATE_UNIQUE_NAME (Name, Desc, Category, & Param, nullptr, StepVal, typeid(Param).hash_code(), DefaultVal)
 #define CREATE_ARTIST_BOOLPARAM_OBJECT(Name, Desc, Category, Param, DefaultVal) CREATE_ARTIST_PARAMETER_OBJECT(Name, Desc, Category, Param, 1.f, DefaultVal)
 #define CREATE_ARTIST_DROPDOWN_OBJECT(Name, Desc, Category, ItemList, SelectedItemIdx) AppFramework::ArtistParameter CREATE_UNIQUE_NAME (Name, Desc, Category, & ItemList, & SelectedItemIdx, 0.f, AppFramework::ArtistParameter::GetDropdownTypeHash(), 0.f)
-
-// These are also what the shaders use to declare their textures and constant buffers
-#define TEXTURE_1D_RESOURCE(textureName) CREATE_SHADER_CONSTANT_OBJECT(textureName, Synesthesia3D::s3dSampler1D)
-#define TEXTURE_2D_RESOURCE(textureName) CREATE_SHADER_CONSTANT_OBJECT(textureName, Synesthesia3D::s3dSampler2D)
-#define TEXTURE_3D_RESOURCE(textureName) CREATE_SHADER_CONSTANT_OBJECT(textureName, Synesthesia3D::s3dSampler3D)
-#define TEXTURE_CUBE_RESOURCE(textureName) CREATE_SHADER_CONSTANT_OBJECT(textureName, Synesthesia3D::s3dSamplerCUBE)
-#define CBUFFER_RESOURCE(CBUFFER_NAME, CBUFFER_BODY) \
-struct CBUFFER_NAME##ConstantTable \
-{ \
-    CBUFFER_BODY \
-}; \
-CREATE_SHADER_CONSTANT_OBJECT(CBUFFER_NAME##Params, CBUFFER_NAME##ConstantTable)
 
 #endif // RESOURCE_DEFINITIONS_H_
