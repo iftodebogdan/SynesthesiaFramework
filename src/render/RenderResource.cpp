@@ -32,7 +32,6 @@ using namespace Synesthesia3D;
 
 #include <Synesthesia3D/utils/Hash.h>
 
-#include <AppFramework/Framework.h>
 #include <AppFramework/RenderResource.h>
 using namespace AppFramework;
 
@@ -732,31 +731,6 @@ namespace AppFramework
                     {
                         if (TextureList[k]->GetFilePath() == filePath)
                         {
-                            /*bool bGotLockOnTex = false;
-                            do
-                            {
-                                if (TextureList[k]->TryLockRes())
-                                {
-                                    texIdx = TextureList[k]->GetTextureIndex();
-                                    bGotLockOnTex = true;
-                                    break;
-                                }
-                                else
-                                {
-                                    texIdx = TextureList[k]->GetTextureIndex();
-                                    Framework::GetInstance()->Sleep(1);
-                                }
-                            } while (texIdx == ~0u);
-
-                            // This should never happen, but for extra safety, in case this texture
-                            // was locked by another thread when we tried to Init() it above,
-                            // and somehow it still isn't initialized after being unlocked:
-                            if (texIdx == ~0u && bGotLockOnTex)
-                            {
-                                TextureList[k]->Init();
-                                TextureList[k]->UnlockRes();
-                                bGotLockOnTex = false;
-                            }*/
                             TextureList[k]->WaitUntilInitialized();
                             texIdx = TextureList[k]->GetTextureIndex();
                             assert(texIdx != ~0u);

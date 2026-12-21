@@ -2,7 +2,7 @@
  * This file is part of the "GITechDemo" application
  * Copyright (C) Iftode Bogdan-Marius <iftode.bogdan@gmail.com>
  *
- *      File:   stdafx.h
+ *      File:   main.cpp
  *      Author: Bogdan Iftode
  *
  * This program is free software: you can redistribute it and/or modify
@@ -19,26 +19,21 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
 =============================================================================*/
 
-// stdafx.h : include file for standard system include files,
-// or project specific include files that are used frequently, but
-// are changed infrequently
-//
+#include "stdafx.h"
 
-#pragma once
+#include "FrameworkWin.h"
+using namespace AppFramework;
 
-#include "targetver.h"
+int APIENTRY _tWinMain(
+    _In_        HINSTANCE   hInstance,
+    _In_opt_    HINSTANCE   hPrevInstance,
+    _In_        LPTSTR      lpCmdLine,
+    _In_        int         nCmdShow)
+{
+    UNREFERENCED_PARAMETER(hPrevInstance);
+    UNREFERENCED_PARAMETER(lpCmdLine);
 
-#define WIN32_LEAN_AND_MEAN             // Exclude rarely-used stuff from Windows headers
-// Windows Header Files:
-#include <windows.h>
-#include <WindowsX.h>
-
-// C RunTime Header Files
-#include <stdlib.h>
-#include <malloc.h>
-#include <memory.h>
-#include <tchar.h>
-#include <sstream>
-#include <iomanip>
-
-// TODO: reference additional headers your program requires here
+    FrameworkWin fw;
+    fw.Init(hInstance, nCmdShow);
+    return fw.Run();
+}

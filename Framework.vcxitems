@@ -17,6 +17,9 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)src\render\ArtistParameter.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)src\render\RenderPass.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)src\render\RenderResource.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\stdafx.cpp">
+      <PrecompiledHeader>Create</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)src\utils\GaussianFilter.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)src\utils\PerlinNoise.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)src\utils\Poisson.cpp" />
@@ -34,6 +37,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\ResourceDeclarations.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\ResourceDefinitions.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\Time.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)src\stdafx.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="$(MSBuildThisFileDirectory)Framework.props" />

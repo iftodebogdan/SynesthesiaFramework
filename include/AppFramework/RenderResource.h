@@ -90,7 +90,6 @@ namespace AppFramework
         virtual const bool Init();
         virtual void Free();
 
-
         // A function-local static, so that it is ready to use no matter in what order the
         // resource objects of the application and the framework get constructed
         static ThreadSafeList<RenderResource*>& GetResourceList();

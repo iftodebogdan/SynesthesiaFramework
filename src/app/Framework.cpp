@@ -27,6 +27,8 @@
 
 namespace AppFramework
 {
+    Framework* Framework::m_pInstance = nullptr;
+
     void Framework::UpdateApp()
     {
         Time::NewFrame(IsUpdatePaused());

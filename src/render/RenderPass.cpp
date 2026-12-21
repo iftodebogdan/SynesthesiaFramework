@@ -27,7 +27,6 @@
 using namespace Synesthesia3D;
 
 #include <AppFramework/Time.h>
-#include <AppFramework/Framework.h>
 #include <AppFramework/RenderPass.h>
 using namespace AppFramework;
 

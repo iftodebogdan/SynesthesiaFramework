@@ -1,14 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <Filter Include="Precompiled Headers">
-      <UniqueIdentifier>{5ded6dec-aaba-52bd-a493-d6e31ca1004c}</UniqueIdentifier>
-    </Filter>
     <Filter Include="src">
       <UniqueIdentifier>{32bfa5c4-e219-5573-a298-2d8cc4502e14}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\app">
-      <UniqueIdentifier>{83f4baff-5dec-5050-81d7-185e290575a3}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\platform">
       <UniqueIdentifier>{3118003d-f185-5520-8090-dd5fd2b34c18}</UniqueIdentifier>
@@ -18,22 +12,16 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="src\app\main.cpp">
-      <Filter>src\app</Filter>
-    </ClCompile>
     <ClCompile Include="src\platform\windows\FrameworkWin.cpp">
       <Filter>src\platform\windows</Filter>
     </ClCompile>
-    <ClCompile Include="src\platform\windows\stdafx.cpp">
-      <Filter>Precompiled Headers</Filter>
+    <ClCompile Include="src\platform\windows\main.cpp">
+      <Filter>src\platform\windows</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\platform\windows\FrameworkWin.h">
       <Filter>src\platform\windows</Filter>
-    </ClInclude>
-    <ClInclude Include="src\platform\windows\stdafx.h">
-      <Filter>Precompiled Headers</Filter>
     </ClInclude>
     <ClInclude Include="src\platform\windows\targetver.h">
       <Filter>src\platform\windows</Filter>
