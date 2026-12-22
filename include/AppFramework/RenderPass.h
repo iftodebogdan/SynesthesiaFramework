@@ -41,7 +41,7 @@ namespace AppFramework
     {
     public:
         RenderPass(const char* const passName, RenderPass* const parentPass);
-        ~RenderPass();
+        virtual ~RenderPass();
 
         void AddSubpass(RenderPass* const subpass);
 

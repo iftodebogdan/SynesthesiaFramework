@@ -903,7 +903,7 @@ namespace AppFramework
         , ePixelFormatRT2(pixelFormatRT2)
         , ePixelFormatRT3(pixelFormatRT3)
         , nWidth(width)
-        , nHeight(width)
+        , nHeight(height)
         , widthRatio(0)
         , heightRatio(0)
         , eDepthStencilFormat(depthStencilFormat)
