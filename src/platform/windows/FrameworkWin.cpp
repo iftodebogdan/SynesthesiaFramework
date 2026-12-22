@@ -212,7 +212,7 @@ int FrameworkWin::Run()
             RECT wRect;
             GetWindowRect(m_hWnd, &wRect);
             GetClientRect(m_hWnd, &rc);
-            const Vec2i viewportSize = Vec2i(rc.right - rc.left - 1, rc.bottom - rc.top - 1);
+            const gmtl::Vec2i viewportSize = gmtl::Vec2i(rc.right - rc.left - 1, rc.bottom - rc.top - 1);
             pInputMgr->SetDisplaySize(viewportSize[0], viewportSize[1]);
             pInputMgr->Update();
         }

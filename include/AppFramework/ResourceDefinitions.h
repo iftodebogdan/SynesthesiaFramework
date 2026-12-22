@@ -30,10 +30,10 @@
 #include <AppFramework/RenderResource.h>
 #include <AppFramework/ArtistParameter.h>
 
-#define CONCAT2(x, y) x##y
-#define CONCAT(x, y) CONCAT2(x, y)
-#define CREATE_UNIQUE_NAME CONCAT(ArtistParam, __COUNTER__)
-#define EXPAND( x ) x
+#define APPFW_CONCAT2(x, y) x##y
+#define APPFW_CONCAT(x, y) APPFW_CONCAT2(x, y)
+#define APPFW_UNIQUE_NAME APPFW_CONCAT(ArtistParam, __COUNTER__)
+#define APPFW_EXPAND( x ) x
 
 #define STATIC_RENDER_TARGET unsigned int
 #define DYNAMIC_RENDER_TARGET float
@@ -47,11 +47,11 @@
 #define CREATE_MODEL_OBJECT(Name, Filepath) AppFramework::Model Name(Filepath)
 #define CREATE_TEXTURE_OBJECT(Name, Filepath) AppFramework::Texture Name(Filepath)
 #define CREATE_SHADER_OBJECT(Name, Filepath) AppFramework::Shader Name(Filepath)
-#define CREATE_STATIC_RENDER_TARGET_OBJECT(... /* Name, RT0, RT1[opt], RT2[opt], RT3[opt], Width, Height, DepthFormat */) EXPAND(EXPAND(INFER_RENDER_TARGET_FUNC(__VA_ARGS__, RENDER_TARGET_FUNC_FOUR, RENDER_TARGET_FUNC_THREE, RENDER_TARGET_FUNC_TWO, RENDER_TARGET_FUNC_ONE))(__VA_ARGS__, STATIC_RENDER_TARGET))
-#define CREATE_DYNAMIC_RENDER_TARGET_OBJECT(... /* Name, RT0, RT1[opt], RT2[opt], RT3[opt], WidthRatio, HeightRatio, DepthFormat */) EXPAND(EXPAND(INFER_RENDER_TARGET_FUNC(__VA_ARGS__, RENDER_TARGET_FUNC_FOUR, RENDER_TARGET_FUNC_THREE, RENDER_TARGET_FUNC_TWO, RENDER_TARGET_FUNC_ONE))(__VA_ARGS__, DYNAMIC_RENDER_TARGET))
+#define CREATE_STATIC_RENDER_TARGET_OBJECT(... /* Name, RT0, RT1[opt], RT2[opt], RT3[opt], Width, Height, DepthFormat */) APPFW_EXPAND(APPFW_EXPAND(INFER_RENDER_TARGET_FUNC(__VA_ARGS__, RENDER_TARGET_FUNC_FOUR, RENDER_TARGET_FUNC_THREE, RENDER_TARGET_FUNC_TWO, RENDER_TARGET_FUNC_ONE))(__VA_ARGS__, STATIC_RENDER_TARGET))
+#define CREATE_DYNAMIC_RENDER_TARGET_OBJECT(... /* Name, RT0, RT1[opt], RT2[opt], RT3[opt], WidthRatio, HeightRatio, DepthFormat */) APPFW_EXPAND(APPFW_EXPAND(INFER_RENDER_TARGET_FUNC(__VA_ARGS__, RENDER_TARGET_FUNC_FOUR, RENDER_TARGET_FUNC_THREE, RENDER_TARGET_FUNC_TWO, RENDER_TARGET_FUNC_ONE))(__VA_ARGS__, DYNAMIC_RENDER_TARGET))
 
-#define CREATE_ARTIST_PARAMETER_OBJECT(Name, Desc, Category, Param, StepVal, DefaultVal) AppFramework::ArtistParameter CREATE_UNIQUE_NAME (Name, Desc, Category, & Param, nullptr, StepVal, typeid(Param).hash_code(), DefaultVal)
+#define CREATE_ARTIST_PARAMETER_OBJECT(Name, Desc, Category, Param, StepVal, DefaultVal) AppFramework::ArtistParameter APPFW_UNIQUE_NAME (Name, Desc, Category, & Param, nullptr, StepVal, typeid(Param).hash_code(), DefaultVal)
 #define CREATE_ARTIST_BOOLPARAM_OBJECT(Name, Desc, Category, Param, DefaultVal) CREATE_ARTIST_PARAMETER_OBJECT(Name, Desc, Category, Param, 1.f, DefaultVal)
-#define CREATE_ARTIST_DROPDOWN_OBJECT(Name, Desc, Category, ItemList, SelectedItemIdx) AppFramework::ArtistParameter CREATE_UNIQUE_NAME (Name, Desc, Category, & ItemList, & SelectedItemIdx, 0.f, AppFramework::ArtistParameter::GetDropdownTypeHash(), 0.f)
+#define CREATE_ARTIST_DROPDOWN_OBJECT(Name, Desc, Category, ItemList, SelectedItemIdx) AppFramework::ArtistParameter APPFW_UNIQUE_NAME (Name, Desc, Category, & ItemList, & SelectedItemIdx, 0.f, AppFramework::ArtistParameter::GetDropdownTypeHash(), 0.f)
 
 #endif // RESOURCE_DEFINITIONS_H_

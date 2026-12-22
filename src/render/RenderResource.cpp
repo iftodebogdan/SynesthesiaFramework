@@ -22,6 +22,7 @@
 #include "stdafx.h"
 
 #include <algorithm>
+using namespace std;
 
 #include <Synesthesia3D/Renderer.h>
 #include <Synesthesia3D/ShaderProgram.h>
@@ -31,6 +32,7 @@
 #include <Synesthesia3D/Texture.h>
 #include <Synesthesia3D/Profiler.h>
 using namespace Synesthesia3D;
+using namespace gmtl;
 
 #include <Synesthesia3D/utils/Hash.h>
 

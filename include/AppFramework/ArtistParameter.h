@@ -25,7 +25,6 @@
 #include <assert.h>
 #include <string>
 #include <vector>
-using namespace std;
 
 namespace AppFramework
 {
@@ -58,9 +57,9 @@ namespace AppFramework
             APDT_NOT_SUPPORTED
         };
 
-                const string            GetName() const { return m_szName; };
-                const string            GetDescription() const { return m_szDesc; }
-                const string            GetCategoryName() const { return m_szCategory; }
+                const std::string       GetName() const { return m_szName; };
+                const std::string       GetDescription() const { return m_szDesc; }
+                const std::string       GetCategoryName() const { return m_szCategory; }
         const ArtistParameterDataType   GetDataType() const;
                 const bool              IsDataType(const ArtistParameterDataType type) const;
                     float&              GetParameterAsFloat() const { assert(IsDataType(APDT_FLOAT) || IsDataType(APDT_GPU_FLOAT)); return *(float*)m_pParam; }
@@ -78,9 +77,9 @@ namespace AppFramework
         static const unsigned int       GetParameterCount() { return (unsigned int)GetParameterList().size(); }
 
     protected:
-        string m_szName;
-        string m_szDesc;
-        string m_szCategory;
+        std::string m_szName;
+        std::string m_szDesc;
+        std::string m_szCategory;
         void* m_pParam;
         void* m_pParam2;
         float m_fStepValue;
@@ -89,8 +88,8 @@ namespace AppFramework
 
         // These are function-local statics, so that they are ready to use no matter in what order
         // the parameter objects of the application and the framework get constructed
-        static vector<ArtistParameter*>&    GetParameterList();
-        static const unsigned long long*    GetTypeHashes();
+        static std::vector<ArtistParameter*>&   GetParameterList();
+        static const unsigned long long*        GetTypeHashes();
     };
 }
 

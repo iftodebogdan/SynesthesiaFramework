@@ -28,6 +28,7 @@
 
 #include <AppFramework/ArtistParameter.h>
 using namespace AppFramework;
+using namespace std;
 
 vector<ArtistParameter*>& ArtistParameter::GetParameterList()
 {

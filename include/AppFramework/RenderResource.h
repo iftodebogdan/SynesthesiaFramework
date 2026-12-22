@@ -27,10 +27,8 @@
 #include <atomic>
 #include <thread>
 #include <assert.h>
-using namespace std;
 
 #include <gmtl/gmtl.h>
-using namespace gmtl;
 
 #include <Synesthesia3D/ResourceData.h>
 #include <Synesthesia3D/Renderer.h>
@@ -48,8 +46,6 @@ namespace Synesthesia3D
 
 namespace AppFramework
 {
-    using namespace Synesthesia3D;
-
     class Texture;
 
     class RenderResource
@@ -92,7 +88,7 @@ namespace AppFramework
 
         // A function-local static, so that it is ready to use no matter in what order the
         // resource objects of the application and the framework get constructed
-        static ThreadSafeList<RenderResource*>& GetResourceList();
+        static Synesthesia3D::ThreadSafeList<RenderResource*>& GetResourceList();
 
     protected:
         RenderResource(const char* filePath, ResourceType resType);
@@ -100,7 +96,7 @@ namespace AppFramework
 
         virtual void operator= (const RenderResource& lhs) { assert(0); }
 
-        string          szDesc;
+        std::string     szDesc;
         ResourceType    eResType;
 
         std::atomic<bool>   bHasStartedInitialization{ false };
@@ -122,15 +118,15 @@ namespace AppFramework
     protected:
         void operator= (const Model& lhs) { assert(0); }
 
-        Synesthesia3D::Model*   pModel;
-        unsigned int            nModelIdx;
+        Synesthesia3D::Model*       pModel;
+        unsigned int                nModelIdx;
 
         // A lookup table for textures (faster than searching everytime by its file name when setting materials)
         // Usage: TextureIndex = TextureLUT[TextureType][MaterialIndex]
-        vector<unsigned int>    TextureLUT[Synesthesia3D::Model::TextureDesc::TT_UNKNOWN];
+        std::vector<unsigned int>   TextureLUT[Synesthesia3D::Model::TextureDesc::TT_UNKNOWN];
 
         // The model's own textures, created by Init() and deleted by Free()
-        vector<Texture*>        TextureList;
+        std::vector<Texture*>       TextureList;
     };
 
     class Texture : public RenderResource
@@ -190,7 +186,7 @@ namespace AppFramework
         T& operator [] (const int idx) { return currentValue[idx]; }
 
         template<class DATA_TYPE, unsigned SIZE>
-        Vec<DATA_TYPE, SIZE> operator * (const Vec<DATA_TYPE, SIZE>& rhs) { return currentValue * rhs; }
+        gmtl::Vec<DATA_TYPE, SIZE> operator * (const gmtl::Vec<DATA_TYPE, SIZE>& rhs) { return currentValue * rhs; }
 
         T* const operator->() { return &currentValue; }
 
@@ -207,11 +203,11 @@ namespace AppFramework
         friend T operator * (const ShaderConstantTemplate<T>& lhs, const ShaderConstantTemplate<U>& rhs);
 
         template<class DATA_TYPE, unsigned SIZE>
-        friend Vec<DATA_TYPE, SIZE> operator * (const Vec<DATA_TYPE, SIZE>& lhs, ShaderConstantTemplate<T>& rhs);
+        friend gmtl::Vec<DATA_TYPE, SIZE> operator * (const gmtl::Vec<DATA_TYPE, SIZE>& lhs, ShaderConstantTemplate<T>& rhs);
     };
 
     template<>
-    inline void ShaderConstantTemplate<s3dSampler>::operator=(const Synesthesia3D::Texture* tex)
+    inline void ShaderConstantTemplate<Synesthesia3D::s3dSampler>::operator=(const Synesthesia3D::Texture* tex)
     {
         const Synesthesia3D::ResourceManager* const resMan = Synesthesia3D::Renderer::GetInstance()->GetResourceManager();
         const unsigned int texCount = resMan->GetTextureCount();
@@ -227,19 +223,19 @@ namespace AppFramework
     }
 
     template<>
-    inline void ShaderConstantTemplate<s3dSampler>::operator=(const Synesthesia3D::Texture& tex)
+    inline void ShaderConstantTemplate<Synesthesia3D::s3dSampler>::operator=(const Synesthesia3D::Texture& tex)
     {
         operator=(&tex);
     }
 
     template<>
-    inline void ShaderConstantTemplate<s3dSampler>::operator=(const Texture* tex)
+    inline void ShaderConstantTemplate<Synesthesia3D::s3dSampler>::operator=(const Texture* tex)
     {
         currentValue = tex ? tex->GetTextureIndex() : ~0u;
     }
 
     template<>
-    inline void ShaderConstantTemplate<s3dSampler>::operator=(const Texture& tex)
+    inline void ShaderConstantTemplate<Synesthesia3D::s3dSampler>::operator=(const Texture& tex)
     {
         operator=(&tex);
     }
@@ -254,7 +250,7 @@ namespace AppFramework
     T operator * (const ShaderConstantTemplate<T>& lhs, const ShaderConstantTemplate<U>& rhs) { return lhs.currentValue * rhs.currentValue; }
 
     template<class DATA_TYPE, unsigned SIZE, class T>
-    Vec<DATA_TYPE, SIZE> operator * (const Vec<DATA_TYPE, SIZE>& lhs, ShaderConstantTemplate<T>& rhs) { return lhs * rhs.currentValue; }
+    gmtl::Vec<DATA_TYPE, SIZE> operator * (const gmtl::Vec<DATA_TYPE, SIZE>& lhs, ShaderConstantTemplate<T>& rhs) { return lhs * rhs.currentValue; }
 
     class Shader : public RenderResource
     {
@@ -271,45 +267,45 @@ namespace AppFramework
     protected:
         struct ShaderConstantInstance
         {
-            RenderResource*     pShaderConstantTemplate;
-            unsigned int        nShaderConstantHandle;
-            ShaderProgramType   eShaderType;
-            InputType           eConstantType;
-            unsigned int        nNumRows;
-            unsigned int        nNumColumns;
-            unsigned int        nNumArrayElem;
+            RenderResource*                     pShaderConstantTemplate;
+            unsigned int                        nShaderConstantHandle;
+            Synesthesia3D::ShaderProgramType    eShaderType;
+            Synesthesia3D::InputType            eConstantType;
+            unsigned int                        nNumRows;
+            unsigned int                        nNumColumns;
+            unsigned int                        nNumArrayElem;
         };
 
         void CommitShaderInputsInternal();
 
         void operator= (const Shader& lhs) { assert(0); }
 
-        ShaderProgram*  pVertexShaderProg;
-        unsigned int    nVertexShaderProgIdx;
-        ShaderProgram*  pPixelShaderProg;
-        unsigned int    nPixelShaderProgIdx;
+        Synesthesia3D::ShaderProgram*   pVertexShaderProg;
+        unsigned int                    nVertexShaderProgIdx;
+        Synesthesia3D::ShaderProgram*   pPixelShaderProg;
+        unsigned int                    nPixelShaderProgIdx;
 
-        ShaderInput*    pVertexShaderInput;
-        unsigned int    nVertexShaderInputIdx;
-        ShaderInput*    pPixelShaderInput;
-        unsigned int    nPixelShaderInputIdx;
+        Synesthesia3D::ShaderInput*     pVertexShaderInput;
+        unsigned int                    nVertexShaderInputIdx;
+        Synesthesia3D::ShaderInput*     pPixelShaderInput;
+        unsigned int                    nPixelShaderInputIdx;
 
-        vector<ShaderConstantInstance>  arrConstantList;
+        std::vector<ShaderConstantInstance> arrConstantList;
     };
 
     class RenderTarget : public RenderResource
     {
     public:
         RenderTarget(const char* name, const unsigned int targetCount,
-            PixelFormat pixelFormatRT0, PixelFormat pixelFormatRT1,
-            PixelFormat pixelFormatRT2, PixelFormat pixelFormatRT3,
+            Synesthesia3D::PixelFormat pixelFormatRT0, Synesthesia3D::PixelFormat pixelFormatRT1,
+            Synesthesia3D::PixelFormat pixelFormatRT2, Synesthesia3D::PixelFormat pixelFormatRT3,
             const float widthRatio, const float heightRatio,
-            PixelFormat depthStencilFormat);
+            Synesthesia3D::PixelFormat depthStencilFormat);
         RenderTarget(const char* name, const unsigned int targetCount,
-            PixelFormat pixelFormatRT0, PixelFormat pixelFormatRT1,
-            PixelFormat pixelFormatRT2, PixelFormat pixelFormatRT3,
+            Synesthesia3D::PixelFormat pixelFormatRT0, Synesthesia3D::PixelFormat pixelFormatRT1,
+            Synesthesia3D::PixelFormat pixelFormatRT2, Synesthesia3D::PixelFormat pixelFormatRT3,
             const unsigned int width, const unsigned int height,
-            PixelFormat depthStencilFormat);
+            Synesthesia3D::PixelFormat depthStencilFormat);
 
         void Enable();
         void Disable();
@@ -330,15 +326,15 @@ namespace AppFramework
         Synesthesia3D::RenderTarget*    pRenderTarget;
         unsigned int nRenderTargetIdx;
         unsigned int nTargetCount;
-        PixelFormat ePixelFormatRT0;
-        PixelFormat ePixelFormatRT1;
-        PixelFormat ePixelFormatRT2;
-        PixelFormat ePixelFormatRT3;
+        Synesthesia3D::PixelFormat ePixelFormatRT0;
+        Synesthesia3D::PixelFormat ePixelFormatRT1;
+        Synesthesia3D::PixelFormat ePixelFormatRT2;
+        Synesthesia3D::PixelFormat ePixelFormatRT3;
         unsigned int nWidth;
         unsigned int nHeight;
         float widthRatio;
         float heightRatio;
-        PixelFormat eDepthStencilFormat;
+        Synesthesia3D::PixelFormat eDepthStencilFormat;
         bool bIsDynamic;
 
         // Mirrors the engine's own stack of active render targets, holding the framework's objects
