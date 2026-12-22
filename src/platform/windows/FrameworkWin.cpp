@@ -89,6 +89,7 @@ int FrameworkWin::Run()
 {
     // TODO: Place code here.
     MSG msg; memset(&msg, 0, sizeof(msg));
+    int nExitCode = 0;
     HACCEL hAccelTable;
 
     char szTitle[MAX_LOADSTRING];
@@ -202,7 +203,10 @@ int FrameworkWin::Run()
 
             // If the message is WM_QUIT, exit the while loop
             if (msg.message == WM_QUIT)
+            {
+                nExitCode = (int)msg.wParam;
                 m_bQuit = true;
+            }
         }
 
         // Update input
@@ -314,7 +318,7 @@ int FrameworkWin::Run()
         fclose(streamOut);
 #endif
 
-    return (int)msg.wParam;
+    return nExitCode;
 }
 
 

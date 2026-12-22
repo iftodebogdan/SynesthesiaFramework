@@ -12,7 +12,9 @@
     <ProjectCapability Include="SourceItemsFromImports" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\app\FlyCamera.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)src\app\Framework.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\app\RenderApp.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)src\app\Time.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)src\render\ArtistParameter.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)src\render\RenderPass.cpp" />
@@ -27,11 +29,13 @@
   <ItemGroup>
     <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\App.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\ArtistParameter.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\FlyCamera.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\Framework.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\FrameworkResource.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\GaussianFilter.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\PerlinNoise.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\Poisson.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\RenderApp.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\RenderPass.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\RenderResource.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\ResourceDeclarations.h" />

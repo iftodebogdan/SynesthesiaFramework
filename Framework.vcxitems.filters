@@ -33,7 +33,13 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\app\FlyCamera.cpp">
+      <Filter>src\app</Filter>
+    </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)src\app\Framework.cpp">
+      <Filter>src\app</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\app\RenderApp.cpp">
       <Filter>src\app</Filter>
     </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)src\app\Time.cpp">
@@ -68,6 +74,9 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\ArtistParameter.h">
       <Filter>include\AppFramework</Filter>
     </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\FlyCamera.h">
+      <Filter>include\AppFramework</Filter>
+    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\Framework.h">
       <Filter>include\AppFramework</Filter>
     </ClInclude>
@@ -81,6 +90,9 @@
       <Filter>include\AppFramework</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\Poisson.h">
+      <Filter>include\AppFramework</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\RenderApp.h">
       <Filter>include\AppFramework</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\RenderPass.h">
