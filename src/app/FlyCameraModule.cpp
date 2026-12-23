@@ -2,7 +2,7 @@
  * This file is part of the "GITechDemo" application
  * Copyright (C) Iftode Bogdan-Marius <iftode.bogdan@gmail.com>
  *
- *      File:   FlyCamera.cpp
+ *      File:   FlyCameraModule.cpp
  *      Author: Bogdan Iftode
  *
  * This program is free software: you can redistribute it and/or modify
@@ -26,8 +26,9 @@
 #include <Synesthesia3D/Renderer.h>
 using namespace Synesthesia3D;
 
-#include <SynesthesiaCore/FlyCamera.h>
+#include <SynesthesiaCore/FlyCameraModule.h>
 #include <SynesthesiaCore/Framework.h>
+#include <SynesthesiaCore/App.h>
 #include <SynesthesiaCore/Time.h>
 using namespace SynesthesiaCore;
 using namespace gmtl;
@@ -41,18 +42,21 @@ float CameraSettings::SpeedUpFactor = 5.f;
 float CameraSettings::SlowDownFactor = 0.1f;
 float CameraSettings::RotationSpeed = 75.f;
 
-FlyCamera::FlyCamera()
-    : m_fSpeedFactor(1.f)
+FlyCameraModule::FlyCameraModule(App& app)
+    : Module(app)
+    , m_fSpeedFactor(1.f)
+    , m_bUserInControl(false)
     , m_pInputMap(nullptr)
 {}
 
-FlyCamera::~FlyCamera()
+FlyCameraModule::~FlyCameraModule()
 {
     Release();
 }
 
-void FlyCamera::Init(gainput::InputManager& inputManager)
+bool FlyCameraModule::Init()
 {
+    gainput::InputManager& inputManager = *GetApp().GetInputManager();
     gainput::DeviceId mouseId = inputManager.CreateDevice<gainput::InputDeviceMouse>();
     gainput::DeviceId keyboardId = inputManager.CreateDevice<gainput::InputDeviceKeyboard>();
 
@@ -73,23 +77,27 @@ void FlyCamera::Init(gainput::InputManager& inputManager)
         m_pInputMap->MapBool(CMD_SPEED_UP, keyboardId, gainput::KeyShiftL);
         m_pInputMap->MapBool(CMD_SLOW_DOWN, keyboardId, gainput::KeyCtrlL);
     }
+
+    return true;
 }
 
-void FlyCamera::Release()
+void FlyCameraModule::Release()
 {
     delete m_pInputMap;
     m_pInputMap = nullptr;
 }
 
-const bool FlyCamera::Update(const Vec2i viewportSize, const bool bInputEnabled)
+void FlyCameraModule::Update(const float /*fDeltaTime*/)
 {
     Framework* const pFW = Framework::GetInstance();
     if (!pFW || !m_pInputMap)
-        return false;
+        return;
+
+    const Vec2i viewportSize = GetApp().GetViewportSize();
 
     // Handle user input
     unsigned int cmd = CMD_NONE;
-    if (bInputEnabled)
+    if (!GetApp().IsInputCaptured())
     {
         // Handle user input for camera movement
         if (m_pInputMap->GetBool(CMD_FORWARD))
@@ -198,15 +206,15 @@ const bool FlyCamera::Update(const Vec2i viewportSize, const bool bInputEnabled)
             pFW->ShowCursor(true);
     }
 
-    return cmd != CMD_NONE;
+    m_bUserInControl = cmd != CMD_NONE;
 }
 
-const Matrix44f FlyCamera::GetViewMatrix() const
+const Matrix44f FlyCameraModule::GetViewMatrix() const
 {
     return m_mRot * makeTrans(m_vPos, Type2Type<Matrix44f>());
 }
 
-const Matrix44f FlyCamera::GetProjectionMatrix(const float aspectRatio) const
+const Matrix44f FlyCameraModule::GetProjectionMatrix(const float aspectRatio) const
 {
     Matrix44f projMat;
     const Renderer* const RenderContext = Renderer::GetInstance();

@@ -10,7 +10,7 @@
     Provides:
       FrameworkRoot             the folder containing this file
       the include paths         <SynesthesiaCore/...> headers, the engine's public headers,
-                                the input library and the shared shader headers
+                                gainput, ImGui and the shared shader headers
   -->
   <Import Project="$(MSBuildThisFileDirectory)external\Synesthesia3D\Synesthesia3D.props" />
 
@@ -20,7 +20,7 @@
 
   <ItemDefinitionGroup>
     <ClCompile>
-      <AdditionalIncludeDirectories>$(FrameworkRoot)include;$(FrameworkRoot)shaders;$(S3DPublicIncludeDirs);$(FrameworkRoot)external\gainput\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(FrameworkRoot)include;$(FrameworkRoot)shaders;$(S3DPublicIncludeDirs);$(FrameworkRoot)external\gainput\include;$(FrameworkRoot)external\imgui\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
   </ItemDefinitionGroup>
 </Project>

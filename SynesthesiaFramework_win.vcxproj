@@ -170,6 +170,9 @@
     <ProjectReference Include="external\gainput\gainput_win.vcxproj">
       <Project>{84a40273-6042-41ce-8da8-cd1d538e1fc1}</Project>
     </ProjectReference>
+    <ProjectReference Include="external\imgui\ImGui_win.vcxproj">
+      <Project>{1f3a97ea-bad7-498e-bcb1-5cc3a2c316ad}</Project>
+    </ProjectReference>
     <ProjectReference Include="external\Synesthesia3D\Synesthesia3D_win.vcxproj">
       <Project>{42b90f7f-e5d8-4b7f-be74-cac4da86c76f}</Project>
     </ProjectReference>

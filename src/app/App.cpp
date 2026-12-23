@@ -2,7 +2,7 @@
  * This file is part of the "GITechDemo" application
  * Copyright (C) Iftode Bogdan-Marius <iftode.bogdan@gmail.com>
  *
- *      File:   RenderApp.cpp
+ *      File:   App.cpp
  *      Author: Bogdan Iftode
  *
  * This program is free software: you can redistribute it and/or modify
@@ -28,8 +28,9 @@
 #include <Synesthesia3D/ResourceManager.h>
 using namespace Synesthesia3D;
 
-#include <SynesthesiaCore/RenderApp.h>
+#include <SynesthesiaCore/App.h>
 #include <SynesthesiaCore/Framework.h>
+#include <SynesthesiaCore/Module.h>
 #include <SynesthesiaCore/RenderResource.h>
 #include <SynesthesiaCore/Time.h>
 using namespace SynesthesiaCore;
@@ -48,20 +49,21 @@ template <typename T> string tostr(const T& t) {
     return os.str();
 }
 
-RenderApp::RenderApp()
-    : App()
-    , m_bUIHasFocus(false)
+App::App()
+    : m_bDisplayModeChanged(false)
+    , m_bInputCaptured(false)
     , m_bAppResourcesLoaded(false)
+    , m_pInputManager(new gainput::InputManager())
 {
 
 }
 
-RenderApp::~RenderApp()
+App::~App()
 {
-
+    delete m_pInputManager;
 }
 
-bool RenderApp::Init(void* hWnd)
+bool App::Init(void* hWnd)
 {
     Framework* const pFW = Framework::GetInstance();
 
@@ -80,11 +82,12 @@ bool RenderApp::Init(void* hWnd)
     if (!ResourceMgr)
         return false;
 
+    for (Module* const module : m_arrModules)
+        if (!module->Init())
+            return false;
+
     if (!OnInit())
         return false;
-
-    if (m_pInputManager)
-        OnInitUI(*m_pInputManager);
 
     // Build a list of all available resolutions
     BuildSupportedResolutionList();
@@ -124,10 +127,11 @@ bool RenderApp::Init(void* hWnd)
     return true;
 }
 
-void RenderApp::Release()
+void App::Release()
 {
-    OnShutdownUI();
     OnRelease();
+    for (auto it = m_arrModules.rbegin(); it != m_arrModules.rend(); ++it)
+        (*it)->Release();
 
     m_bAppResourcesLoaded = false;
 
@@ -135,7 +139,7 @@ void RenderApp::Release()
     Renderer::DestroyInstance();
 }
 
-void RenderApp::LoadResources(unsigned int thId, unsigned int thCount)
+void App::LoadResources(unsigned int thId, unsigned int thCount)
 {
     Framework* const pFW = Framework::GetInstance();
     if (!pFW)
@@ -190,8 +194,9 @@ void RenderApp::LoadResources(unsigned int thId, unsigned int thCount)
 
             const unsigned long long startTicks = Time::GetTicks();
 
+            for (Module* const module : m_arrModules)
+                module->OnResourcesLoaded();
             OnLoadResources();
-            OnLoadUI();
 
             m_bAppResourcesLoaded = true;
 
@@ -201,7 +206,7 @@ void RenderApp::LoadResources(unsigned int thId, unsigned int thCount)
     }
 }
 
-void RenderApp::Update(const float fDeltaTime)
+void App::Update(const float fDeltaTime)
 {
     if (!Renderer::GetInstance())
         return;
@@ -212,15 +217,17 @@ void RenderApp::Update(const float fDeltaTime)
 
     UpdateDisplayMode();
 
-    m_bUIHasFocus = OnUpdateUIInput();
-
+    for (Module* const module : m_arrModules)
+        module->Update(fDeltaTime);
     OnUpdate(fDeltaTime);
 }
 
-void RenderApp::UpdateDisplayMode()
+void App::UpdateDisplayMode()
 {
     Renderer* RenderContext = Renderer::GetInstance();
     Framework* const pFW = Framework::GetInstance();
+
+    m_bDisplayModeChanged = false;
 
     // Update fullscreen resolution setting
     if (m_nLastFrameRes != -1 ||
@@ -281,11 +288,11 @@ void RenderApp::UpdateDisplayMode()
         m_bLastFrameBorderless = WindowSettings::Borderless;
         m_bLastFrameVSync = WindowSettings::VSync;
 
-        OnDisplayModeChanged();
+        m_bDisplayModeChanged = true;
     }
 }
 
-void RenderApp::Draw()
+void App::Draw()
 {
     Renderer* RenderContext = Renderer::GetInstance();
     if (!RenderContext)
@@ -300,19 +307,17 @@ void RenderApp::Draw()
 
     if (RenderContext->BeginFrame())
     {
-        OnBeginFrame();
         OnDraw();
-        OnEndFrame();
         RenderContext->EndFrame();
     }
 }
 
-bool RenderApp::GetSupportedResolutionList(void* data, unsigned int idx, const char** out_text)
+bool App::GetSupportedResolutionList(void* data, unsigned int idx, const char** out_text)
 {
-    return ((RenderApp*)data)->GetSupportedResolutionListImpl(idx, out_text);
+    return ((App*)data)->GetSupportedResolutionListImpl(idx, out_text);
 }
 
-bool RenderApp::GetSupportedResolutionListImpl(unsigned int idx, const char** out_text)
+bool App::GetSupportedResolutionListImpl(unsigned int idx, const char** out_text)
 {
     if (idx < m_arrSupportedResolutionList.size())
     {
@@ -327,7 +332,7 @@ bool RenderApp::GetSupportedResolutionListImpl(unsigned int idx, const char** ou
     return false;
 }
 
-void RenderApp::BuildSupportedResolutionList()
+void App::BuildSupportedResolutionList()
 {
     for (unsigned int i = 0; i < m_arrSupportedResolutionList.size(); i++)
     {
@@ -364,12 +369,12 @@ void RenderApp::BuildSupportedResolutionList()
     }
 }
 
-bool RenderApp::GetSupportedRefreshRateList(void* data, unsigned int idx, const char** out_text)
+bool App::GetSupportedRefreshRateList(void* data, unsigned int idx, const char** out_text)
 {
-    return ((RenderApp*)data)->GetSupportedRefreshRateListImpl(idx, out_text);
+    return ((App*)data)->GetSupportedRefreshRateListImpl(idx, out_text);
 }
 
-bool RenderApp::GetSupportedRefreshRateListImpl(unsigned int idx, const char** out_text)
+bool App::GetSupportedRefreshRateListImpl(unsigned int idx, const char** out_text)
 {
     if (idx < m_arrSupportedRefreshRateList.size())
     {
@@ -384,7 +389,7 @@ bool RenderApp::GetSupportedRefreshRateListImpl(unsigned int idx, const char** o
     return false;
 }
 
-void RenderApp::BuildSupportedRefreshRateList(const Vec2i resolution)
+void App::BuildSupportedRefreshRateList(const Vec2i resolution)
 {
     for (unsigned int i = 0; i < m_arrSupportedRefreshRateList.size(); i++)
     {

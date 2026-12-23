@@ -2,7 +2,7 @@
  * This file is part of the "GITechDemo" application
  * Copyright (C) Iftode Bogdan-Marius <iftode.bogdan@gmail.com>
  *
- *      File:   FlyCamera.h
+ *      File:   FlyCameraModule.h
  *      Author: Bogdan Iftode
  *
  * This program is free software: you can redistribute it and/or modify
@@ -19,14 +19,15 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
 =============================================================================*/
 
-#ifndef FLY_CAMERA_H_
-#define FLY_CAMERA_H_
+#ifndef FLY_CAMERA_MODULE_H_
+#define FLY_CAMERA_MODULE_H_
 
 #include <gmtl/gmtl.h>
 
+#include <SynesthesiaCore/Module.h>
+
 namespace gainput
 {
-    class InputManager;
     class InputMap;
 }
 
@@ -46,17 +47,13 @@ namespace SynesthesiaCore
 
     // A free camera: WASD to move, left mouse button to look around, right mouse button
     // to roll, left Shift to speed up and left Ctrl to slow down
-    class FlyCamera
+    class FlyCameraModule : public Module
     {
     public:
-        FlyCamera();
-        ~FlyCamera();
+        FlyCameraModule(App& app);
+        ~FlyCameraModule();
 
-        void Init(gainput::InputManager& inputManager);
-        void Release();
-
-        // Returns true if the user is controlling the camera
-        const bool Update(const gmtl::Vec2i viewportSize, const bool bInputEnabled);
+        const bool IsUserInControl() const { return m_bUserInControl; }
 
         // The translation part of the view matrix, i.e. the negated world space position
         const gmtl::Vec3f& GetPosition() const { return m_vPos; }
@@ -67,14 +64,17 @@ namespace SynesthesiaCore
         const gmtl::Matrix44f GetViewMatrix() const;
         const gmtl::Matrix44f GetProjectionMatrix(const float aspectRatio) const;
 
-    private:
-        FlyCamera(const FlyCamera&) = delete;
-        FlyCamera& operator= (const FlyCamera&) = delete;
+    protected:
+        bool Init() override;
+        void Update(const float fDeltaTime) override;
+        void Release() override;
 
+    private:
         gmtl::Vec3f m_vPos;
         gmtl::Matrix44f m_mRot;
         gmtl::Vec3f m_vMoveVec;
         float m_fSpeedFactor;
+        bool m_bUserInControl;
         gainput::InputMap* m_pInputMap;
 
         enum Command
@@ -96,4 +96,4 @@ namespace SynesthesiaCore
     };
 }
 
-#endif // FLY_CAMERA_H_
+#endif // FLY_CAMERA_MODULE_H_
