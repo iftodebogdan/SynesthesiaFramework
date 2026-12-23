@@ -142,7 +142,8 @@ int FrameworkWin::Run()
     nThArgs = new unsigned int[dwCPUCount * 2];
     memset(nThArgs, 0, sizeof(unsigned int) * dwCPUCount * 2);
 
-    // Initialize app
+    // Create and initialize app
+    AppMain = CreateApp();
     if (AppMain->Init(m_hWnd))
     {
         cout << "Starting " << dwCPUCount << " threads for loading resources." << endl << endl;
@@ -302,6 +303,8 @@ int FrameworkWin::Run()
 
     // Release app resources
     AppMain->Release();
+    delete AppMain;
+    AppMain = nullptr;
 
     // Release previously allocated memory
     delete[] nThArgs;

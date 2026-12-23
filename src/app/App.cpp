@@ -37,6 +37,8 @@ using namespace SynesthesiaCore;
 using namespace gmtl;
 using namespace std;
 
+App* SynesthesiaCore::AppMain = nullptr;
+
 bool WindowSettings::Fullscreen = false;
 bool WindowSettings::Borderless = false;
 int WindowSettings::ResolutionIdx = 0;

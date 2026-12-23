@@ -29,10 +29,6 @@
 
 #include <gmtl/gmtl.h>
 
-#define CREATE_APP(CLASS) \
-    CLASS AppMainRef; \
-    SynesthesiaCore::App* SynesthesiaCore::AppMain = &AppMainRef;
-
 namespace SynesthesiaCore
 {
     class Module;
@@ -137,6 +133,9 @@ namespace SynesthesiaCore
 
         friend class Module;
     };
+
+    // Defined by the client. The framework calls it once at startup and deletes the application at exit.
+    App* CreateApp();
 
     extern App* AppMain;
 }
