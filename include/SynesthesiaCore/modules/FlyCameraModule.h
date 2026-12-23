@@ -69,6 +69,9 @@ namespace SynesthesiaCore
         void Update(const float fDeltaTime) override;
         void Release() override;
 
+        // Override this to leave the user's input to something else, such as the UI
+        virtual bool AcceptsInput() const { return true; }
+
     private:
         gmtl::Vec3f m_vPos;
         gmtl::Matrix44f m_mRot;

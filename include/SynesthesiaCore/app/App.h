@@ -59,10 +59,6 @@ namespace SynesthesiaCore
 
         gainput::InputManager* GetInputManager() { return m_pInputManager; }
 
-        // Whether something other than the application itself, such as a UI, is using the user's input
-        const bool IsInputCaptured() const { return m_bInputCaptured; }
-        void SetInputCaptured(const bool bCaptured) { m_bInputCaptured = bCaptured; }
-
         // The size of the window's client area at the beginning of this frame's update
         const gmtl::Vec2i GetViewportSize() const { return m_vViewportSize; }
 
@@ -96,7 +92,6 @@ namespace SynesthesiaCore
         gmtl::Vec2i m_vViewportSize, m_vLastFrameViewport;
         bool m_bLastFrameFullscreen, m_bLastFrameBorderless, m_bLastFrameVSync;
         bool m_bDisplayModeChanged;
-        bool m_bInputCaptured;
 
         struct SupportedResolution
         {

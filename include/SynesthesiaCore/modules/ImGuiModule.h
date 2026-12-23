@@ -53,6 +53,9 @@ namespace SynesthesiaCore
     public:
         ImGuiModule(App& app);
 
+        // Whether the UI is using the user's input
+        const bool HasFocus() const { return m_bHasFocus; }
+
         // One frame of the UI is built between these two calls. The application
         // decides when to call them and when to draw the result.
         void BeginUI();
@@ -75,6 +78,8 @@ namespace SynesthesiaCore
         void ReleaseResources();
         void UpdateImGuiInput();
         void UpdateBuffers();
+
+        bool m_bHasFocus;
 
         // Input devices
         gainput::InputDeviceKeyboard* m_pKeyboardDevice;

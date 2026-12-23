@@ -53,7 +53,6 @@ template <typename T> string tostr(const T& t) {
 
 App::App()
     : m_bDisplayModeChanged(false)
-    , m_bInputCaptured(false)
     , m_bAppResourcesLoaded(false)
     , m_pInputManager(new gainput::InputManager())
 {

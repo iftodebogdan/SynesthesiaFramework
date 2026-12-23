@@ -97,7 +97,7 @@ void FlyCameraModule::Update(const float /*fDeltaTime*/)
 
     // Handle user input
     unsigned int cmd = CMD_NONE;
-    if (!GetApp().IsInputCaptured())
+    if (AcceptsInput())
     {
         // Handle user input for camera movement
         if (m_pInputMap->GetBool(CMD_FORWARD))

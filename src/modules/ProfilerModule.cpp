@@ -43,11 +43,11 @@ using namespace gmtl;
 #define MARKER_RESULT_HISTORY (1.f)
 
 ProfilerModule::ProfilerModule(App& app, ImGuiModule& imgui)
-    : Module(app, { &imgui })
+    : Module(app)
     , m_pRootPass(nullptr)
     , m_bVisible(ENABLE_PROFILE_MARKERS)
 {
-
+    DependsOn(imgui);
 }
 
 void ProfilerModule::SetRootPass(const RenderPass& rootPass)

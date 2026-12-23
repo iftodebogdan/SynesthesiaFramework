@@ -28,14 +28,14 @@
 #include <SynesthesiaCore/app/App.h>
 using namespace SynesthesiaCore;
 
-Module::Module(App& app, std::initializer_list<const Module*> dependencies)
+Module::Module(App& app)
     : m_rApp(app)
 {
-    for (const Module* const dependency : dependencies)
-    {
-        // A module must be declared after the modules it depends on
-        assert(std::find(app.m_arrModules.begin(), app.m_arrModules.end(), dependency) != app.m_arrModules.end());
-    }
-
     app.m_arrModules.push_back(this);
+}
+
+void Module::DependsOn(const Module& module) const
+{
+    // A module must be declared after the modules it depends on
+    assert(std::find(m_rApp.m_arrModules.begin(), m_rApp.m_arrModules.end(), &module) != m_rApp.m_arrModules.end());
 }

@@ -22,8 +22,6 @@
 #ifndef MODULE_H_
 #define MODULE_H_
 
-#include <initializer_list>
-
 namespace SynesthesiaCore
 {
     class App;
@@ -39,8 +37,12 @@ namespace SynesthesiaCore
 
     protected:
         // Only registers the module: the application is constructed before anything is initialized
-        Module(App& app, std::initializer_list<const Module*> dependencies = {});
+        Module(App& app);
         virtual ~Module() {}
+
+        // Call this in the constructor for every module that this one needs. It checks that
+        // the application declared them in the right order.
+        void DependsOn(const Module& module) const;
 
         // The renderer exists, but no resources are loaded yet
         virtual bool Init() { return true; }

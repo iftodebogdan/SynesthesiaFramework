@@ -55,6 +55,7 @@ using namespace SynesthesiaCore;
 
 ImGuiModule::ImGuiModule(App& app)
     : Module(app)
+    , m_bHasFocus(false)
     , m_pKeyboardDevice(nullptr)
     , m_pMouseDevice(nullptr)
     , m_nCurrBufferIdx(0u)
@@ -158,8 +159,6 @@ void ImGuiModule::EndUI()
 
 void ImGuiModule::Update(const float /*fDeltaTime*/)
 {
-    bool bUIHasFocus = GetApp().IsInputCaptured();
-
     if (const gainput::InputManager* const pInputManager = GetApp().GetInputManager())
     {
         const unsigned int maxButtonsDown = 32;
@@ -181,18 +180,18 @@ void ImGuiModule::Update(const float /*fDeltaTime*/)
 
         if (numButtonsDown == 0)
         {
-            if (bUIHasFocus)
+            if (m_bHasFocus)
             {
                 if (!ImGui::IsAnyWindowHovered() && !ImGui::IsAnyItemActive())
                 {
-                    bUIHasFocus = false;
+                    m_bHasFocus = false;
                 }
             }
             else
             {
                 if (ImGui::IsAnyWindowHovered() || ImGui::IsAnyItemActive())
                 {
-                    bUIHasFocus = true;
+                    m_bHasFocus = true;
                 }
             }
         }
@@ -204,12 +203,10 @@ void ImGuiModule::Update(const float /*fDeltaTime*/)
         {
             if (focusedRootWindow->Flags & ImGuiWindowFlags_Modal)
             {
-                bUIHasFocus = true;
+                m_bHasFocus = true;
             }
         }
     }
-
-    GetApp().SetInputCaptured(bUIHasFocus);
 }
 
 void ImGuiModule::UpdateImGuiInput()
@@ -221,7 +218,7 @@ void ImGuiModule::UpdateImGuiInput()
     io.MousePos.y = m_pMouseDevice->GetFloat(gainput::MouseAxisY) * io.DisplaySize.y;
 
     // Pass input to ImGui
-    if (GetApp().IsInputCaptured())
+    if (m_bHasFocus)
     {
         io.MouseDown[0] = m_pMouseDevice->GetBool(gainput::MouseButtonLeft);
         io.MouseDown[1] = m_pMouseDevice->GetBool(gainput::MouseButtonRight);
