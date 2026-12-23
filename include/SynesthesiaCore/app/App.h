@@ -21,6 +21,14 @@ namespace SynesthesiaCore
         static bool VSync;
     };
 
+    // Read at startup, so set these in the constructor of the application
+    struct StartupSettings
+    {
+        static bool ShowConsole;        // Show the loading log. Debug builds keep the console open until exit
+        static bool KeepDisplayAwake;   // Keep the display and the system from going to sleep
+        static bool ShowBuildInfo;      // Add the configuration, platform and build time to the window's title
+    };
+
     // An application. It owns the renderer, loads the render resources on multiple threads,
     // applies the window settings and runs the modules.
     class App

@@ -10,11 +10,7 @@ namespace SynesthesiaCore
     class FrameworkWin : public Framework
     {
     public:
-        FrameworkWin() {};
-        ~FrameworkWin() {};
-
-        void Init(HINSTANCE& hInstance, int& nCmdShow);
-        int Run();
+        FrameworkWin(HINSTANCE hInstance);
 
         void ShowCursor(const bool bShow);
         bool IsCursorHidden();
@@ -22,29 +18,34 @@ namespace SynesthesiaCore
         void GetClientArea(int& left, int& top, int& right, int& bottom);
         void GetWindowArea(int& left, int& top, int& right, int& bottom);
 
-        void Sleep(const unsigned int miliseconds);
-
         void OnSwitchToFullscreenMode();
         void OnSwitchToWindowedMode();
         void OnSwitchToBorderlessWindowedMode();
 
+    protected:
+        void* OpenMainWindow() override;
+        void ShowMainWindow() override;
+        void CloseMainWindow() override;
+        void ProcessMessages() override;
+        void OpenConsole() override;
+        void CloseConsole() override;
+        void KeepDisplayAwake(const bool bEnable) override;
+        void ShowError(const char* const szMessage) override;
+
     private:
         // Windows specific stuff
         ATOM                MyRegisterClass(HINSTANCE hInstance);
-        BOOL                InitInstance(HINSTANCE hInstance, int nCmdShow);
         LRESULT CALLBACK    WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam);
         INT_PTR CALLBACK    About(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam);
 
         HINSTANCE   m_hInstance;
         TCHAR       m_szWindowClass[MAX_LOADSTRING];
         HWND        m_hWnd;
-        int         m_nCmdShow;
+        HACCEL      m_hAccelTable;
+        bool        m_bConsoleOpen;
 
         void OnSetFullscreenCursor();
         void OnSetWindowedCursor();
-
-        // Error handling
-        void ErrorExit(LPTSTR lpszFunction);
 
         friend LRESULT CALLBACK WndProc_wrapper(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam);
         friend INT_PTR CALLBACK About_wrapper(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam);

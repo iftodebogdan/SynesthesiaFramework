@@ -9,7 +9,9 @@ namespace SynesthesiaCore
     {
     public:
         Framework()
-            : m_bQuit(false)
+            : m_nExitCode(0)
+            , m_bQuit(false)
+            , m_bAppReady(false)
             , m_bPauseRendering(false)
             , m_bPauseUpdate(false)
             , m_eWindowMode(WM_WINDOWED)
@@ -17,7 +19,9 @@ namespace SynesthesiaCore
         { m_pInstance = this; };
         virtual ~Framework() { m_pInstance = nullptr; };
 
-        virtual int Run() = 0;
+        // Runs the application from start to exit and returns the exit code
+        int Run();
+
         static Framework* const GetInstance() { return m_pInstance; }
 
         const bool  IsRenderingPaused() const { return m_bPauseRendering; }
@@ -34,8 +38,6 @@ namespace SynesthesiaCore
         virtual void GetClientArea(int& left, int& top, int& right, int& bottom) = 0;
         virtual void GetWindowArea(int& left, int& top, int& right, int& bottom) = 0;
 
-        virtual void Sleep(const unsigned int miliseconds) = 0;
-
         virtual void OnSwitchToFullscreenMode() { m_eWindowMode = WM_FULLSCREEN; }
         virtual void OnSwitchToWindowedMode() { m_eWindowMode = WM_WINDOWED; }
         virtual void OnSwitchToBorderlessWindowedMode() { m_eWindowMode = WM_BORDERLESS; }
@@ -47,8 +49,21 @@ namespace SynesthesiaCore
         void PauseUpdate(const bool pauseEnable) { m_bPauseUpdate = pauseEnable; }
 
     protected:
-        // Advances the application's clock, then updates the application
-        void UpdateApp();
+        // Creates the main window, hidden, and returns its native handle, or null if that fails
+        virtual void* OpenMainWindow() = 0;
+        virtual void ShowMainWindow() = 0;
+        virtual void CloseMainWindow() = 0;
+
+        // Handles the messages that have arrived since the last call and passes them to the
+        // application's input manager. Sets m_bQuit and m_nExitCode when asked to quit.
+        virtual void ProcessMessages() = 0;
+
+        // The console that shows the loading log. Closing it does nothing if it isn't open.
+        virtual void OpenConsole() = 0;
+        virtual void CloseConsole() = 0;
+
+        virtual void KeepDisplayAwake(const bool bEnable) = 0;
+        virtual void ShowError(const char* const szMessage) = 0;
 
         enum WindowMode
         {
@@ -58,11 +73,17 @@ namespace SynesthesiaCore
             WM_MAX
         } m_eWindowMode;
 
+        int m_nExitCode;
         bool m_bQuit;
+        bool m_bAppReady;       // All resources are loaded
         bool m_bPauseRendering; // Pause rendering when not in focus
         bool m_bPauseUpdate;
         std::string m_szTitle;
         static Framework* m_pInstance;
+
+    private:
+        // Advances the application's clock, then updates the application
+        void UpdateApp();
     };
 }
 

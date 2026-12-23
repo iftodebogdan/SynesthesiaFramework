@@ -8,7 +8,6 @@
 //
 //   IDS_APP_TITLE    string       the title of the window
 //   IDC_FRAMEWORK    string       the name of the window class
-//   IDC_FRAMEWORK    menu         (not attached to the window, but part of the template)
 //   IDC_FRAMEWORK    accelerators the shortcuts for IDM_ABOUT
 //   IDD_ABOUTBOX     dialog       the About box
 //   IDI_FRAMEWORK    icon         the large icon of the window
@@ -21,7 +20,6 @@
 #define IDS_APP_TITLE           103
 #define IDD_ABOUTBOX            103
 #define IDM_ABOUT               104
-#define IDM_EXIT                105
 #define IDI_FRAMEWORK           107
 #define IDI_SMALL               108
 #define IDC_FRAMEWORK           109

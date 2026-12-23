@@ -66,8 +66,8 @@ Headers are included with their full path: `<SynesthesiaCore/app/App.h>`.
 
 | Header | Declares |
 |---|---|
-| `app/App.h` | `App`, `WindowSettings`, `CreateApp()`, `AppMain` |
-| `app/Framework.h` | `Framework`: the platform's interface to the application (window, cursor, pausing, quitting) |
+| `app/App.h` | `App`, `StartupSettings`, `WindowSettings`, `CreateApp()`, `AppMain` |
+| `app/Framework.h` | `Framework`: runs the application, and is its interface to the platform (window, cursor, pausing, quitting) |
 | `app/Time.h` | `Time`: the application's clock |
 | `app/FrameworkResource.h` | IDs of the Windows resources that a client has to supply |
 | `modules/Module.h` | `Module` |
@@ -109,14 +109,16 @@ The entry point (`_tWinMain`) is in the library. A client that forgets `CreateAp
 
 ### Startup
 
-`FrameworkWin::Run()` drives everything:
+`Framework::Run()` drives everything, and calls virtual functions for what depends on the platform:
 
-1. Creates the window (hidden) and the console that shows the loading log.
-2. Calls `CreateApp()`. The app's constructor runs here, after every global object exists. Modules register themselves; nothing is initialized yet.
+1. Calls `CreateApp()`. The app's constructor runs here, after every global object exists. It can set `StartupSettings`. Modules register themselves; nothing is initialized yet.
+2. Creates the window (hidden) and, if `StartupSettings::ShowConsole` is set, the console that shows the loading log.
 3. `App::Init()`: creates the renderer, then calls `Init()` on every module, then `OnInit()`, then builds the lists of supported resolutions and refresh rates and picks the highest of each.
 4. Starts one loading thread per logical processor. Each runs `App::LoadResources()`: it takes the next resource that nobody has started and initializes it, until none are left.
 5. The first thread to run out of resources calls `OnResourcesLoaded()` on every module, then `OnLoadResources()`.
-6. When all threads have ended, Profile and Release builds wait two seconds and close the console. Then the window is shown, maximized.
+6. When all threads have ended, Profile and Release builds close the console. Then the window is shown, maximized.
+
+If the window or the app cannot be initialized, the framework shows an error and exits with a code other than zero, without calling `Release()`.
 
 **At step 5, the other threads may still be busy with their last resource.** Code in `OnResourcesLoaded()` or `OnLoadResources()` that reads a resource has to call its `WaitUntilInitialized()` first.
 
@@ -137,6 +139,7 @@ In Release builds, drawing stops while the window is not in focus; updates conti
 
 ### Settings and state
 
+- `StartupSettings` holds static variables that are read once, at startup: whether to show the loading console, keep the display awake, and add the configuration and build time to the title. All are off by default. Set them in the constructor of the app.
 - `WindowSettings` holds static variables (fullscreen, borderless, resolution, refresh rate, VSync). Change one at any time; the next update applies it. A client can expose them as artist parameters, with `App::GetSupportedResolutionList()` and `GetSupportedRefreshRateList()` filling the dropdowns.
 - `Time::GetDeltaTime()` is zero while updates are paused (`Framework::PauseUpdate()`). `GetRealDeltaTime()` never pauses: use it for the user interface and the camera. Both are zero, or close to it, on the first frame, so do not divide by them.
 - `Framework::GetInstance()->Quit()` ends the application.
@@ -359,7 +362,6 @@ Known defects are listed in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
 Windows code is in `src/platform/windows/`. A port would add a sibling folder with its own subclass of `Framework` and entry point. What currently stands in the way:
 
-- `FrameworkWin::Run()` holds logic that is not specific to Windows: creating and releasing the app, the loading threads, and the order of a frame;
 - the engine's only real backend is Direct3D 9;
 - `App.cpp` uses `sprintf_s`;
 - the build is Visual Studio only.

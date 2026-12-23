@@ -6,7 +6,6 @@ Unless an entry says otherwise, it was found by reading the code and has **not b
 
 | Where | Problem | Suggested fix |
 |---|---|---|
-| `FrameworkWin::Run()` | Profile and Release builds close `stdout` when loading ends, so any later write to `std::cout` ends the process with 0xC0000409. Reproduced | reopen the streams on `NUL` instead of closing them |
 | `Model::Init()` | a texture that something else has already loaded is found by `FindTexture()` and left out of `TextureList`, but its handle is then looked up only in that list. Debug asserts, the other builds leave the material without the texture | use the handle that `FindTexture()` returned, and don't own that texture |
 | `App::BuildSupportedResolutionList()` | duplicates are only detected for modes in the back buffer's format, so modes in other formats are listed once per refresh rate | skip modes in other formats, as `BuildSupportedRefreshRateList()` does |
 | `App::BuildSupportedRefreshRateList()` | descriptions have room for three digits, so a display with a refresh rate of 1000 Hz or more fails in `sprintf_s` | a larger buffer |

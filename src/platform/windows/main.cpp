@@ -11,8 +11,8 @@ int APIENTRY _tWinMain(
 {
     UNREFERENCED_PARAMETER(hPrevInstance);
     UNREFERENCED_PARAMETER(lpCmdLine);
+    UNREFERENCED_PARAMETER(nCmdShow);
 
-    FrameworkWin fw;
-    fw.Init(hInstance, nCmdShow);
+    FrameworkWin fw(hInstance);
     return fw.Run();
 }

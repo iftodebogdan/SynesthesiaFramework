@@ -18,6 +18,10 @@ using namespace std;
 
 App* SynesthesiaCore::AppMain = nullptr;
 
+bool StartupSettings::ShowConsole = false;
+bool StartupSettings::KeepDisplayAwake = false;
+bool StartupSettings::ShowBuildInfo = false;
+
 bool WindowSettings::Fullscreen = false;
 bool WindowSettings::Borderless = false;
 int WindowSettings::ResolutionIdx = 0;
@@ -158,8 +162,6 @@ void App::LoadResources(unsigned int thId, unsigned int thCount)
             const unsigned long long elapsedTicks = Time::GetTicks() - startTicks;
             cout << msg.str() + " finished in " + tostr((float)(elapsedTicks) / 1000.f) + "ms\n";
         }
-
-        //pFW->Sleep(1); // sleep 1 ms so as not to hog CPU time
     } while (!bAllInitialized);
 
     // Allow only the first thread to get here to initialize the rest of the resources
