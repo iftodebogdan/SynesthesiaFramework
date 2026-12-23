@@ -327,7 +327,7 @@ A client keeps its shaders in a `shaders` folder next to its project and lists e
 
 ## 12. How to make common changes
 
-New source files carry the same licence header as the existing ones.
+Source files have no licence header.
 
 ### Create a client
 

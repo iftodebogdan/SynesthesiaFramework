@@ -72,7 +72,7 @@ FONT 8, "MS Shell Dlg"
 BEGIN
     ICON            IDI_FRAMEWORK,IDC_STATIC,14,14,21,20
     LTEXT           "Framework, Version 1.0",IDC_STATIC,42,14,114,8,SS_NOPREFIX
-    LTEXT           "Copyright (C) 2015",IDC_STATIC,42,26,114,8
+    LTEXT           "Copyright (C) Iftode Bogdan-Marius",IDC_STATIC,42,26,114,8
     DEFPUSHBUTTON   "OK",IDOK,113,41,50,14,WS_GROUP
 END
 

@@ -49,4 +49,6 @@ SynesthesiaCore::App* SynesthesiaCore::CreateApp()
 - [Known issues](docs/KNOWN_ISSUES.md)
 
 ### License
-The framework is licensed under the GNU General Public License, version 3 or later. Third party libraries in "external" and "tools" are covered by their own licenses.
+Copyright (C) Iftode Bogdan-Marius
+
+The framework is licensed under the [GNU General Public License, version 3](LICENSE) or later. Third party libraries in "external" and "tools" are covered by their own licenses.
