@@ -208,6 +208,11 @@ int FrameworkWin::Run()
                 nExitCode = (int)msg.wParam;
                 m_bQuit = true;
             }
+
+            // A fast mouse sends moves quicker than they can be processed here,
+            // which would hold up the frame for as long as the mouse is moving
+            if (msg.message == WM_MOUSEMOVE || msg.message == WM_NCMOUSEMOVE)
+                break;
         }
 
         // Update input
