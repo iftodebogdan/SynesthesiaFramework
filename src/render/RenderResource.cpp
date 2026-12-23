@@ -36,7 +36,7 @@ using namespace gmtl;
 
 #include <Synesthesia3D/utils/Hash.h>
 
-#include <SynesthesiaCore/RenderResource.h>
+#include <SynesthesiaCore/render/RenderResource.h>
 using namespace SynesthesiaCore;
 
 namespace SynesthesiaCore

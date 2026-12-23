@@ -22,7 +22,7 @@
 #ifndef FRAMEWORK_WIN_H_
 #define FRAMEWORK_WIN_H_
 
-#include <SynesthesiaCore/Framework.h>
+#include <SynesthesiaCore/app/Framework.h>
 
 #define MAX_LOADSTRING 100
 

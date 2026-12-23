@@ -26,8 +26,8 @@
 #include <Synesthesia3D/utils/Hash.h>
 using namespace Synesthesia3D;
 
-#include <SynesthesiaCore/Time.h>
-#include <SynesthesiaCore/RenderPass.h>
+#include <SynesthesiaCore/app/Time.h>
+#include <SynesthesiaCore/render/RenderPass.h>
 using namespace SynesthesiaCore;
 
 #if ENABLE_PROFILE_MARKERS

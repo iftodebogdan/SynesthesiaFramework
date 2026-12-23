@@ -30,10 +30,10 @@
 #include <Synesthesia3D/Profiler.h>
 using namespace Synesthesia3D;
 
-#include <SynesthesiaCore/ProfilerModule.h>
-#include <SynesthesiaCore/App.h>
-#include <SynesthesiaCore/RenderPass.h>
-#include <SynesthesiaCore/Time.h>
+#include <SynesthesiaCore/modules/ProfilerModule.h>
+#include <SynesthesiaCore/app/App.h>
+#include <SynesthesiaCore/render/RenderPass.h>
+#include <SynesthesiaCore/app/Time.h>
 using namespace SynesthesiaCore;
 using namespace gmtl;
 

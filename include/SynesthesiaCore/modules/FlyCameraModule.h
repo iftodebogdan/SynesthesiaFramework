@@ -24,7 +24,7 @@
 
 #include <gmtl/gmtl.h>
 
-#include <SynesthesiaCore/Module.h>
+#include <SynesthesiaCore/modules/Module.h>
 
 namespace gainput
 {

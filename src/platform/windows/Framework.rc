@@ -1,6 +1,6 @@
 //Microsoft Visual C++ generated resource script.
 //
-#include <SynesthesiaCore/FrameworkResource.h>
+#include <SynesthesiaCore/app/FrameworkResource.h>
 
 #define APSTUDIO_READONLY_SYMBOLS
 /////////////////////////////////////////////////////////////////////////////
@@ -101,7 +101,7 @@ END
 //
 1 TEXTINCLUDE
 BEGIN
-    "SynesthesiaCore/FrameworkResource.h\0"
+    "SynesthesiaCore/app/FrameworkResource.h\0"
 END
 
 2 TEXTINCLUDE

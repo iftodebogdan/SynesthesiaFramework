@@ -28,11 +28,11 @@
 #include <Synesthesia3D/ResourceManager.h>
 using namespace Synesthesia3D;
 
-#include <SynesthesiaCore/App.h>
-#include <SynesthesiaCore/Framework.h>
-#include <SynesthesiaCore/Module.h>
-#include <SynesthesiaCore/RenderResource.h>
-#include <SynesthesiaCore/Time.h>
+#include <SynesthesiaCore/app/App.h>
+#include <SynesthesiaCore/app/Framework.h>
+#include <SynesthesiaCore/modules/Module.h>
+#include <SynesthesiaCore/render/RenderResource.h>
+#include <SynesthesiaCore/app/Time.h>
 using namespace SynesthesiaCore;
 using namespace gmtl;
 using namespace std;

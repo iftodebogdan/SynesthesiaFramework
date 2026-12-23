@@ -29,7 +29,7 @@
 // Shader textures and constants are the exception: the macros below create them
 // directly, so any translation unit can include a shader's .hlsl file.
 
-#include <SynesthesiaCore/RenderResource.h>
+#include <SynesthesiaCore/render/RenderResource.h>
 
 #define CREATE_MODEL_HANDLE(NAME) extern SynesthesiaCore::Model NAME
 #define CREATE_TEXTURE_HANDLE(NAME) extern SynesthesiaCore::Texture NAME

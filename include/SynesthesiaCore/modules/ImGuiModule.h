@@ -28,7 +28,7 @@
 
 #include <Synesthesia3D/ResourceData.h>
 
-#include <SynesthesiaCore/Module.h>
+#include <SynesthesiaCore/modules/Module.h>
 
 namespace Synesthesia3D
 {

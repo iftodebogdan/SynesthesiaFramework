@@ -26,7 +26,7 @@
 #include <unordered_map>
 #include <vector>
 
-#include <SynesthesiaCore/ImGuiModule.h>
+#include <SynesthesiaCore/modules/ImGuiModule.h>
 
 namespace SynesthesiaCore
 {

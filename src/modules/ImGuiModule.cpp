@@ -35,11 +35,11 @@
 #include <Synesthesia3D/VertexBuffer.h>
 using namespace Synesthesia3D;
 
-#include <SynesthesiaCore/ImGuiModule.h>
-#include <SynesthesiaCore/App.h>
-#include <SynesthesiaCore/RenderResource.h>
-#include <SynesthesiaCore/ResourceDeclarations.h>
-#include <SynesthesiaCore/Time.h>
+#include <SynesthesiaCore/modules/ImGuiModule.h>
+#include <SynesthesiaCore/app/App.h>
+#include <SynesthesiaCore/render/RenderResource.h>
+#include <SynesthesiaCore/render/ResourceDeclarations.h>
+#include <SynesthesiaCore/app/Time.h>
 using namespace gmtl;
 
 namespace SynesthesiaCore

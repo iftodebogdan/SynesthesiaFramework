@@ -25,7 +25,7 @@
 #include <stdio.h>
 #include <math.h>
 
-#include <SynesthesiaCore/PerlinNoise.h>
+#include <SynesthesiaCore/utils/PerlinNoise.h>
 
 using namespace SynesthesiaCore;
 

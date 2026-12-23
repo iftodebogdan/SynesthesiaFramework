@@ -24,8 +24,8 @@
 #include <algorithm>
 #include <cassert>
 
-#include <SynesthesiaCore/Module.h>
-#include <SynesthesiaCore/App.h>
+#include <SynesthesiaCore/modules/Module.h>
+#include <SynesthesiaCore/app/App.h>
 using namespace SynesthesiaCore;
 
 Module::Module(App& app, std::initializer_list<const Module*> dependencies)

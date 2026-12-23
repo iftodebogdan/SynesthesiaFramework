@@ -26,7 +26,7 @@
 #include <gmtl/gmtl.h>
 #include <Synesthesia3D/utils/Hash.h>
 
-#include <SynesthesiaCore/ArtistParameter.h>
+#include <SynesthesiaCore/render/ArtistParameter.h>
 using namespace SynesthesiaCore;
 using namespace std;
 

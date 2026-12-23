@@ -41,7 +41,7 @@
 #include <fstream>
 #include <memory.h>
 
-#include <SynesthesiaCore/Poisson.h>
+#include <SynesthesiaCore/utils/Poisson.h>
 
 namespace SynesthesiaCore
 {

@@ -27,8 +27,8 @@
 // the same resources for everyone else.
 
 #include <typeinfo>
-#include <SynesthesiaCore/RenderResource.h>
-#include <SynesthesiaCore/ArtistParameter.h>
+#include <SynesthesiaCore/render/RenderResource.h>
+#include <SynesthesiaCore/render/ArtistParameter.h>
 
 #define SYN_CONCAT2(x, y) x##y
 #define SYN_CONCAT(x, y) SYN_CONCAT2(x, y)

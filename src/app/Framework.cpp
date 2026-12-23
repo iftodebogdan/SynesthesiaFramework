@@ -21,9 +21,9 @@
 
 #include "stdafx.h"
 
-#include <SynesthesiaCore/Framework.h>
-#include <SynesthesiaCore/App.h>
-#include <SynesthesiaCore/Time.h>
+#include <SynesthesiaCore/app/Framework.h>
+#include <SynesthesiaCore/app/App.h>
+#include <SynesthesiaCore/app/Time.h>
 
 namespace SynesthesiaCore
 {

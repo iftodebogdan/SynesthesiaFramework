@@ -23,7 +23,7 @@
 
 #include "stdafx.h"
 
-#include <SynesthesiaCore/GaussianFilter.h>
+#include <SynesthesiaCore/utils/GaussianFilter.h>
 
 #include <iostream>
 #include <cmath>

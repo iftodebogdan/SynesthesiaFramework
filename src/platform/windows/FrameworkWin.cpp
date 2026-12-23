@@ -21,11 +21,11 @@
 
 #include "stdafx.h"
 
-#include <SynesthesiaCore/FrameworkResource.h>
+#include <SynesthesiaCore/app/FrameworkResource.h>
 
-#include <SynesthesiaCore/App.h>
+#include <SynesthesiaCore/app/App.h>
 #include "FrameworkWin.h"
-#include <SynesthesiaCore/Time.h>
+#include <SynesthesiaCore/app/Time.h>
 using namespace SynesthesiaCore;
 
 #include <stdio.h>

@@ -23,7 +23,7 @@
 
 #include <chrono>
 
-#include <SynesthesiaCore/Time.h>
+#include <SynesthesiaCore/app/Time.h>
 
 namespace SynesthesiaCore
 {

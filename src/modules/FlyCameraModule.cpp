@@ -26,10 +26,10 @@
 #include <Synesthesia3D/Renderer.h>
 using namespace Synesthesia3D;
 
-#include <SynesthesiaCore/FlyCameraModule.h>
-#include <SynesthesiaCore/Framework.h>
-#include <SynesthesiaCore/App.h>
-#include <SynesthesiaCore/Time.h>
+#include <SynesthesiaCore/modules/FlyCameraModule.h>
+#include <SynesthesiaCore/app/Framework.h>
+#include <SynesthesiaCore/app/App.h>
+#include <SynesthesiaCore/app/Time.h>
 using namespace SynesthesiaCore;
 using namespace gmtl;
 
