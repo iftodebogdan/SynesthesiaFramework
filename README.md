@@ -1,0 +1,52 @@
+## Synesthesia framework
+###### Application framework for the Synesthesia3D rendering engine
+
+A static library with the parts that every application built on [Synesthesia3D](external/Synesthesia3D/README.md) needs besides its own rendering:
+- Window, main loop, clock and startup, with resources loaded on all CPU cores
+- Fullscreen, borderless and windowed modes, resolution, refresh rate and VSync
+- Render resources (models, textures, shaders, render targets) declared as global objects
+- Shader constants shared between HLSL and C++: a shader's constants are C++ variables
+- Render passes, organized in a tree and timed
+- Artist parameters: named, categorized variables that a user interface can list and edit
+- Optional modules: ImGui user interface, profiler, free camera
+- Build rules that compile an application's shaders and copy them next to its data
+
+It contains no render passes and no rendering pipeline: those belong to the application.
+
+### Getting started
+You will need Visual Studio 2022 (or a newer version with the v143 platform toolset installed). The engine is a git submodule, so clone with `--recursive`, or run `git submodule update --init` afterwards. The engine's [README](external/Synesthesia3D/README.md) lists the hardware requirements and the runtimes needed to run an application.
+
+###### Try the sample
+Open "samples\HelloShader\HelloShader.sln" and press F5, or build it from a Developer Command Prompt:
+
+```
+msbuild samples\HelloShader\HelloShader.sln -m -p:Configuration=Release -p:Platform=Windows_x64
+```
+
+It shows a spinning cube. Move with W, A, S and D, hold the left mouse button to look around and the right one to roll. Left Shift speeds the camera up and left Ctrl slows it down.
+
+###### Start your own application
+Copy the sample, which is one source file, one shader and a project file. [Create a client](docs/ARCHITECTURE.md#create-a-client) lists what to change. The smallest application is:
+
+```cpp
+#include <SynesthesiaCore/app/App.h>
+
+class MyApp : public SynesthesiaCore::App
+{
+protected:
+    void OnUpdate(const float fDeltaTime) override {}
+    void OnDraw() override {}
+};
+
+SynesthesiaCore::App* SynesthesiaCore::CreateApp()
+{
+    return new MyApp;
+}
+```
+
+### Documentation
+- [Architecture](docs/ARCHITECTURE.md): how the framework is put together and how to use and extend it
+- [Known issues](docs/KNOWN_ISSUES.md)
+
+### License
+The framework is licensed under the GNU General Public License, version 3 or later. Third party libraries in "external" and "tools" are covered by their own licenses.

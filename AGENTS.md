@@ -1,0 +1,43 @@
+# Instructions for AI agents
+
+The Synesthesia framework: a static library (C++, Windows) with everything an application built on the Synesthesia3D engine needs besides its own rendering. Its first client is GITechDemo.
+
+## Start here
+
+Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before reading sources: sections 1 to 4, then those your task touches.
+
+## Keep the records current
+
+- **Update `docs/ARCHITECTURE.md` in the same change** whenever files, structure, public headers, build rules or behaviour change. If it disagrees with the code, the code wins: fix the document.
+- Known defects are in [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md). Delete an entry when you fix it; add defects you find and do not fix.
+- These documents are written for a public repository. No user names, email addresses or machine-specific paths.
+
+## Rules
+
+- **Nothing here may depend on a client**: no client names, folders, shaders or constants. Client-specific behaviour goes through a virtual function, a callback or a setting.
+- **No engine changes and no workarounds for engine problems** without asking. The engine is a submodule in `external/Synesthesia3D`, with its own `AGENTS.md`.
+- **No wrappers around external libraries.** One owner sets a library up; everyone then uses the library's own API (section 6 of the architecture document).
+- Optional features are modules, not base classes.
+- Prefer a direct call over an extension point that would have one or two users.
+
+## Conventions
+
+- Folder names are lowercase. Public headers go in `include/SynesthesiaCore/<app|modules|render|utils>/`, sources in the matching folder of `src/`.
+- Everything is in the namespace `SynesthesiaCore`. New macros in public headers start with `SYN_`. Public headers contain no using-directives.
+- Windows code goes in `src/platform/windows/`, and `<windows.h>` stays out of the public headers.
+- A new source file goes into `SynesthesiaFramework.vcxitems` **and** its `.filters` file. Files in `src/platform/windows/` go into `SynesthesiaFramework_win.vcxproj` and its `.filters` file.
+- C++14. Warnings are errors.
+- Keep CRLF line endings and UTF-8 BOMs. Git Bash `sed -i` strips CRLF: check after scripted edits.
+
+## Build and verify
+
+```text
+MSBuild.exe samples\HelloShader\HelloShader.sln -m -p:Configuration=<Debug|Profile|Release> -p:Platform=<Windows_x64|Windows_x86>
+```
+
+- A change to the framework needs a build of this sample **and** of the client, in all three configurations on both platforms. The sample is not part of any client's solution, so it is easily forgotten.
+- There are no automated tests. A change in behaviour is verified by running the sample and the client.
+
+## Git
+
+No commits or pushes unless asked. No AI attribution in commit messages or pull request descriptions (no `Co-Authored-By` or "generated with" lines).

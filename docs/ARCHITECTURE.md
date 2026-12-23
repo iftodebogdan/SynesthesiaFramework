@@ -1,0 +1,365 @@
+# Synesthesia framework architecture
+
+The framework's structure, contracts and pitfalls, so that a change can start here and not with a read of every source file.
+
+## Contents
+
+1. [How to read and maintain this document](#1-how-to-read-and-maintain-this-document)
+2. [Overview](#2-overview)
+3. [Layout](#3-layout)
+4. [Application and lifecycle](#4-application-and-lifecycle)
+5. [Modules](#5-modules)
+6. [External libraries](#6-external-libraries)
+7. [Render resources](#7-render-resources)
+8. [Shaders and their constants](#8-shaders-and-their-constants)
+9. [Render passes](#9-render-passes)
+10. [Artist parameters](#10-artist-parameters)
+11. [Build](#11-build)
+12. [How to make common changes](#12-how-to-make-common-changes)
+13. [Portability and known issues](#13-portability-and-known-issues)
+
+## 1. How to read and maintain this document
+
+- Read sections 2 to 4, then only the sections your task touches. Open sources for the details of what you are changing.
+- **The code is the authority.** Where this document disagrees with it, fix the document in the same change.
+- **Update it in the same change** when files, structure, public headers, build rules or behaviour change. Known defects belong in [KNOWN_ISSUES.md](KNOWN_ISSUES.md), not here.
+- Cite files and symbol names, never line numbers.
+- State only what the code shows. Label anything unverified.
+
+## 2. Overview
+
+The framework sits between the engine and an application (the "client"):
+
+```text
+client        its App class, render passes, pipeline, shaders, user interface content
+framework     window, main loop, loading, display modes, render resources, passes, modules
+engine        Synesthesia3D: thin abstraction over Direct3D 9
+```
+
+- It is one **static library**, `SynesthesiaFramework`, with its public headers in `include/SynesthesiaCore/` and everything in the namespace `SynesthesiaCore`.
+- It holds only what is not a render pass or a pipeline. Each client writes those itself.
+- Nothing in it knows about a particular client. Its include paths contain no client folder, so a wrong dependency does not compile.
+- Optional features are **modules**: the client gets one by declaring it as a member of its app. There is no base class per feature.
+
+A complete client is [samples/HelloShader](../samples/HelloShader/src/HelloShader.cpp).
+
+## 3. Layout
+
+```text
+include/SynesthesiaCore/app/      App, Framework, Time, Windows resource IDs
+include/SynesthesiaCore/modules/  Module and the modules
+include/SynesthesiaCore/render/   render resources, render passes, artist parameters
+include/SynesthesiaCore/utils/    Perlin noise, Poisson points, Gaussian filter
+src/                              the implementations, in matching folders, and the precompiled header
+src/platform/windows/             entry point, window, main loop, default icon and resource script
+shaders/SynesthesiaCore/          Common.hlsli (for every shader), ImGui.hlsl
+external/                         Synesthesia3D (git submodule), gainput, imgui
+samples/HelloShader/              the smallest client, with its own solution
+scripts/                          Python: helpers, and the build of the engine's asset tools
+tools/                            Python 2.7 and vswhere, used by the scripts
+docs/                             this document and the known issues
+```
+
+At the root: `SynesthesiaFramework.vcxitems` (file list), `SynesthesiaFramework_win.vcxproj` (library settings and the Windows files), `SynesthesiaFramework.props` and `SynesthesiaFramework.targets` (for clients).
+
+Headers are included with their full path: `<SynesthesiaCore/app/App.h>`.
+
+| Header | Declares |
+|---|---|
+| `app/App.h` | `App`, `WindowSettings`, `CreateApp()`, `AppMain` |
+| `app/Framework.h` | `Framework`: the platform's interface to the application (window, cursor, pausing, quitting) |
+| `app/Time.h` | `Time`: the application's clock |
+| `app/FrameworkResource.h` | IDs of the Windows resources that a client has to supply |
+| `modules/Module.h` | `Module` |
+| `modules/ImGuiModule.h`, `ProfilerModule.h`, `FlyCameraModule.h` | the modules, and `CameraSettings` |
+| `render/RenderResource.h` | `RenderResource`, `Model`, `Texture`, `Shader`, `RenderTarget`, `ShaderConstantTemplate` |
+| `render/ResourceDeclarations.h` | macros for declaring resources; also what a shader needs to be included from C++ |
+| `render/ResourceDefinitions.h` | macros for creating resources and artist parameters |
+| `render/RenderPass.h` | `RenderPass`, `IMPLEMENT_RENDER_PASS` |
+| `render/ArtistParameter.h` | `ArtistParameter` |
+
+The names `Model`, `Texture` and `RenderTarget` exist both here and in the engine. The framework's classes wrap the engine's, so a file that opens both namespaces has to qualify them.
+
+## 4. Application and lifecycle
+
+### The client's side
+
+A client derives from `App` and defines `CreateApp()`:
+
+```cpp
+SynesthesiaCore::App* SynesthesiaCore::CreateApp()
+{
+    return new MyApp;
+}
+```
+
+The entry point (`_tWinMain`) is in the library. A client that forgets `CreateApp()` gets an unresolved external that names it. This works because the framework is a static library. As a DLL, it could not call back into the client by name: the client would have to own the entry point and pass the function in.
+
+| Override | Called |
+|---|---|
+| `OnInit()` | once, on the main thread. The renderer exists, but no resources are loaded. Returning `false` ends the application with an error |
+| `OnLoadResources()` | once, **on a loading thread** |
+| `OnUpdate(fDeltaTime)` | every frame. Required |
+| `OnDraw()` | every frame, between the engine's `BeginFrame()` and `EndFrame()`. Skipped while the device is lost. Required |
+| `OnRelease()` | once, at exit. The renderer and the resources still exist |
+
+`Init()`, `Release()`, `LoadResources()`, `Update()` and `Draw()` are called by the framework, not by the client.
+
+`App` always owns a renderer. An application that draws nothing would use the engine's null renderer; `App::Init()` has the call, commented out, but no setting for it yet.
+
+### Startup
+
+`FrameworkWin::Run()` drives everything:
+
+1. Creates the window (hidden) and the console that shows the loading log.
+2. Calls `CreateApp()`. The app's constructor runs here, after every global object exists. Modules register themselves; nothing is initialized yet.
+3. `App::Init()`: creates the renderer, then calls `Init()` on every module, then `OnInit()`, then builds the lists of supported resolutions and refresh rates and picks the highest of each.
+4. Starts one loading thread per logical processor. Each runs `App::LoadResources()`: it takes the next resource that nobody has started and initializes it, until none are left.
+5. The first thread to run out of resources calls `OnResourcesLoaded()` on every module, then `OnLoadResources()`.
+6. When all threads have ended, Profile and Release builds wait two seconds and close the console. Then the window is shown, maximized.
+
+**At step 5, the other threads may still be busy with their last resource.** Code in `OnResourcesLoaded()` or `OnLoadResources()` that reads a resource has to call its `WaitUntilInitialized()` first.
+
+### Frame
+
+1. Window messages, which are also passed to gainput, then gainput's own update. At most one mouse move is handled per frame, because a fast mouse sends them quicker than they can be handled.
+2. `Framework::UpdateApp()`: advances `Time`, then `App::Update()`:
+   - reads the size of the window (`GetViewportSize()`);
+   - applies changes in `WindowSettings` or the window's size (`HasDisplayModeChanged()` tells the rest of the frame);
+   - updates the modules, then calls `OnUpdate()`.
+3. `App::Draw()`: presents the **previous** frame, then `BeginFrame()`, `OnDraw()`, `EndFrame()`. Presenting late gives the GPU more time.
+
+In Release builds, drawing stops while the window is not in focus; updates continue. Debug and Profile builds keep drawing.
+
+### Shutdown
+
+`App::Release()` undoes startup in the opposite order: `OnRelease()`, the modules from last to first, all render resources, the renderer. Then the app is deleted.
+
+### Settings and state
+
+- `WindowSettings` holds static variables (fullscreen, borderless, resolution, refresh rate, VSync). Change one at any time; the next update applies it. A client can expose them as artist parameters, with `App::GetSupportedResolutionList()` and `GetSupportedRefreshRateList()` filling the dropdowns.
+- `Time::GetDeltaTime()` is zero while updates are paused (`Framework::PauseUpdate()`). `GetRealDeltaTime()` never pauses: use it for the user interface and the camera. Both are zero, or close to it, on the first frame, so do not divide by them.
+- `Framework::GetInstance()->Quit()` ends the application.
+
+## 5. Modules
+
+A module is an optional feature with its own setup, update and cleanup. The client declares it as a member of its app:
+
+```cpp
+class MyApp : public SynesthesiaCore::App
+{
+    ...
+    SynesthesiaCore::ImGuiModule     m_tImGui    { *this };
+    SynesthesiaCore::ProfilerModule  m_tProfiler { *this, m_tImGui };
+    SynesthesiaCore::FlyCameraModule m_tCamera   { *this };
+};
+```
+
+- The constructor of `Module` registers it with the app. It must do nothing else: the renderer does not exist yet. Real setup belongs in `Init()`.
+- `Init()`, `OnResourcesLoaded()` and `Update()` run in declaration order, before the client's counterpart. `Release()` runs in reverse order, after the client's.
+- A module that needs another takes it as a constructor parameter and calls `DependsOn()` with it. An assert there checks that the other one was declared first. The compiler does not catch a wrong order.
+- `Update()` is for what always has to happen. **What the client may want to control, it calls itself**: drawing the user interface, building the profiler's windows.
+
+| Module | Provides | The client |
+|---|---|---|
+| `ImGuiModule` | sets up ImGui, feeds it input, draws its output. `HasFocus()` tells whether the user interface is using the input | wraps its ImGui code in `BeginUI()` and `EndUI()`, then calls `DrawUI()` with a render target or the back buffer active |
+| `ProfilerModule` | windows with the CPU and GPU time of every render pass | calls `SetRootPass()` in `OnInit()`, and `BuildUI()` between `BeginUI()` and `EndUI()` |
+| `FlyCameraModule` | a free camera with keyboard and mouse control | reads `GetViewMatrix()` and `GetProjectionMatrix()`; `CameraSettings` has the speeds, planes and field of view |
+
+Notes:
+
+- **The client decides who gets the user's input.** `FlyCameraModule` always listens to it and does not know about the user interface. An app that has both derives its own camera module, takes the `ImGuiModule` as a dependency and overrides `AcceptsInput()` to return `!HasFocus()`. GITechDemo does this.
+- Texture IDs given to ImGui are engine `Texture` pointers. `ImGuiModule::SetTextureView()` selects the mip level, cube face and depth slice for every image in the frame, and whether to ignore the alpha channel.
+- The profiler needs profile markers, so it shows nothing in Release builds. Pass names must be unique within their parent, because passes are told apart by a hash; `SetRootPass()` checks this in Debug builds.
+- `FlyCameraModule::GetPosition()` is the translation of the view matrix, which is the **negated** world position.
+
+All modules are in the one library. The linker takes only the object files that an application needs, so an app without `ImGuiModule` contains no ImGui code.
+
+## 6. External libraries
+
+Each library has **one owner that sets it up**, and **no wrapper**. Clients and modules use the library's own API, so none of its features have to be added a second time.
+
+| Library | Owner | Used through |
+|---|---|---|
+| Synesthesia3D | `App` | `Renderer::GetInstance()` |
+| gainput (input) | `App`, because the camera and ImGui both need it | `App::GetInputManager()` |
+| ImGui 1.52 | `ImGuiModule` | `ImGui::` functions |
+
+A library that the framework itself needs belongs to `App`. An optional one belongs to a module.
+
+## 7. Render resources
+
+A render resource is a **global object** that describes what to load. The framework initializes all of them at startup and frees them at exit.
+
+```cpp
+// In a header, for everyone who uses them
+CREATE_SHADER_HANDLE(BloomShader);
+CREATE_RENDER_TARGET_HANDLE(BloomBuffer);
+
+// In exactly one source file, which includes ResourceDefinitions.h
+CREATE_SHADER_OBJECT(BloomShader, "shaders/Bloom.hlsl");
+CREATE_DYNAMIC_RENDER_TARGET_OBJECT(BloomBuffer, PF_A16B16G16R16F, 0.25f, 0.25f, PF_NONE);
+```
+
+- Paths are relative to the working directory, which is the run folder (section 11).
+- `Model` also loads the textures its materials refer to and owns them. What a texture slot is used for is up to the client. `Shader` holds a vertex and a pixel shader from the same file.
+- A **dynamic** render target is sized as a fraction of the back buffer and follows its size. A **static** one has a fixed size.
+- Loading starts in the order in which the objects were created. Declaring the slowest first shortens loading.
+- Constructors add the object to a list, destructors remove it. The list is a function-local static, so it works whatever order globals are constructed in.
+- `Init()` returns `false` if another thread has already started the resource. `Free()` undoes `Init()`, after which the resource can be initialized again.
+
+**Rules:**
+
+- `RenderTarget::Enable()` and `Disable()` nest like the engine's: disable only the active one.
+- `RenderTarget::SetOnChangeActiveRenderTarget()` sets a callback for every such change. A null target stands for the back buffer.
+- A client can add a resource type: derive from `RenderResource`, use a type value starting at `RES_CLIENT_BEGIN` and override `GetResourceTypeName()`, `Init()` and `Free()`. `Init()` must call `RenderResource::Init()` first and stop if that returns `false`, and set `bIsInitialized` at the end.
+
+## 8. Shaders and their constants
+
+One `.hlsl` file holds a vertex shader (`vsmain`), a pixel shader (`psmain`) and their constants. **The same file is also included from C++**, where the constants become variables:
+
+```hlsl
+#include "SynesthesiaCore/Common.hlsli"
+
+TEXTURE_2D_RESOURCE(Bloom_Source);
+CBUFFER_RESOURCE(Bloom,
+    GPU_float4 TexSize;
+    GPU_float Power;
+);
+
+#ifdef HLSL
+// structures, vsmain and psmain
+#endif
+```
+
+```cpp
+#include <SynesthesiaCore/render/ResourceDeclarations.h>
+namespace HLSL
+{
+    #include "Bloom.hlsl"
+}
+
+HLSL::BloomParams->Power = 2.f;
+HLSL::Bloom_Source = BloomBuffer.GetRenderTarget()->GetColorBuffer(0);
+
+BloomShader.Enable();       // uploads the current values
+// draw
+BloomShader.Disable();
+```
+
+- `CBUFFER_RESOURCE(Name, ...)` creates `NameParams`. In C++ it is used with `->`.
+- Everything outside `#ifdef HLSL` must compile as both HLSL and C++. Constants use the `GPU_*` types, which give both sides the same memory layout. The C++ side needs GMTL's names in scope (`using namespace gmtl;`).
+- **A constant is matched to shaders by its name alone**, and every shader that declares the name gets the same value. Never declare one name twice with different types or meanings.
+- Any number of source files can include the same shader; they share one object per constant.
+- A value changed after `Enable()` is not uploaded until `CommitShaderInputs()`.
+- In shaders, `VERTEX` or `PIXEL` tells which of the two is being compiled. `D3D9` is defined only at run time, not in the check at build time.
+
+Shaders are compiled at **run time**, from the files in the run folder. The build compiles them too, only to report errors early.
+
+## 9. Render passes
+
+`RenderPass` is a node in a tree: the constructor takes the pass's name and its parent. The client creates the root and draws it from `OnDraw()`.
+
+```cpp
+class BloomPass : public SynesthesiaCore::RenderPass
+{
+    IMPLEMENT_RENDER_PASS(BloomPass)
+};
+```
+
+The macro declares the constructor, the destructor and the four functions below. The class has to define them all.
+
+| Function | Called |
+|---|---|
+| `Update(fDeltaTime)` | right before `Draw()`, during drawing |
+| `Draw()` | every frame, in the order in which passes were created |
+| `AllocateResources()` | when the client calls it on the root, normally from `OnLoadResources()` (section 4 has the rule about waiting for resources) |
+| `ReleaseResources()` | when the client calls it on the root, normally from `OnRelease()` |
+
+- A pass with children draws them by calling `DrawSubpasses()` in its own `Draw()`. Leaving that call out skips the whole branch.
+- The parent already visits every level of children for `AllocateResources()` and `ReleaseResources()`. **An override must not call the base version**, or its children are visited twice.
+- Update and draw are timed and marked for graphics debuggers. The timers exist only in Debug and Profile builds.
+
+## 10. Artist parameters
+
+An `ArtistParameter` gives a variable a name, a description, a category, a step size and a default value, so that a user interface can list and edit it. The framework keeps the list (`GetParameterCount()`, `GetParameterByIdx()`); displaying it is up to the client.
+
+- Create them with `CREATE_ARTIST_PARAMETER_OBJECT`, `CREATE_ARTIST_BOOLPARAM_OBJECT` and `CREATE_ARTIST_DROPDOWN_OBJECT` from `ResourceDefinitions.h`.
+- The variable can be a `float`, `int`, `bool` or a shader's `GPU_float`.
+- **The constructor writes the default value into the variable.** A default given anywhere else is overwritten.
+
+## 11. Build
+
+Visual Studio 2022 or later, toolset v143, C++14. The configurations are Debug, Profile and Release, on x86 and x64.
+
+| File | Role |
+|---|---|
+| `SynesthesiaFramework.vcxitems` (+`.filters`) | the list of platform independent files; no settings |
+| `SynesthesiaFramework_win.vcxproj` (+`.filters`) | library settings and the Windows files; imports the `.vcxitems` |
+| `SynesthesiaFramework.props` | for clients: include paths of the framework, the engine, gainput and ImGui, and `FrameworkRoot`. Also imports the engine's `.props`, which copies its DLL next to the application |
+| `SynesthesiaFramework.targets` | for clients: shader rules. Import it **after** `Microsoft.Cpp.targets` |
+
+Every project builds into a `build` folder next to itself:
+
+| Output | Path, next to the project |
+|---|---|
+| binaries | `build/msvc/bin/<x86 or x64>/<Configuration>/` |
+| intermediates | `build/msvc/obj/<project>/<x86 or x64>/<Configuration>/` |
+| compiled shader listings | `build/msvc/obj/<project>/shaders/` |
+| run folder (working directory) | `build/run/` |
+
+### Shader rules
+
+A client keeps its shaders in a `shaders` folder next to its project and lists each `.hlsl` file as an `AppShader` item. The build then:
+
+- compiles every `AppShader`, and all the framework's own shaders, with `fxc`. An error in a shader fails the build;
+- recompiles all of them when any `.hlsli` file changes;
+- copies the client's and the framework's `shaders` folders to `build/run/shaders/`;
+- writes `.tlog` files listing those inputs and outputs. Visual Studio's up-to-date check reads only these, so without them editing a shader and pressing F5 would not build.
+
+### Things to know
+
+- `_DEBUG` and `_PROFILE` decide whether the engine's profile markers, and the framework's timers, exist. A client must define them as the framework's project does.
+- The library is built without whole program optimization. With it, linking a client took minutes, and the 32-bit linker ran out of memory.
+- Prefer the 64-bit build tools (`PreferredToolArchitecture` set to `x64`) for the same reason.
+- The Windows resource script (`Framework.rc`) is UTF-16, which Visual Studio's resource editor needs. Git stores it as UTF-8 through `.gitattributes`.
+- `scripts/build_tools.py [x86|x64]` builds the engine's asset tools in Release, for clients that compile assets.
+
+## 12. How to make common changes
+
+New source files carry the same licence header as the existing ones.
+
+### Create a client
+
+1. Copy `samples/HelloShader` and rename the files, the project and the class. Give the project a new GUID, in the `.vcxproj` and the `.sln`.
+2. Correct the `..\..\` paths to the framework in both files.
+3. List your sources as `ClCompile` and your shaders as `AppShader` items.
+4. If you use `ImGuiModule`, add a project reference to `external/imgui/ImGui_win.vcxproj`.
+5. Supply your own title, icons and About box: write a resource script that defines the IDs in `FrameworkResource.h`, and use it in place of the framework's `Framework.rc`, which the sample borrows.
+6. Copy the `build/` line of `.gitignore`.
+
+### Add a module
+
+1. Derive from `Module`: header in `include/SynesthesiaCore/modules/`, source in `src/modules/`, both added to the `.vcxitems` and `.filters`.
+2. Take `App&` first, then the modules you depend on, and pass those to `Module`.
+3. Do the setup in `Init()` or `OnResourcesLoaded()`. Undo it in `Release()`.
+4. If it needs a library, the module owns the library's setup, and clients use the library directly.
+5. Build an application without the module, to see that it adds nothing to it.
+
+### Add a source file
+
+1. Put it in the right folder.
+2. Add it to `SynesthesiaFramework.vcxitems` **and** its `.filters` (paths start with `$(MSBuildThisFileDirectory)`). Windows files go into `SynesthesiaFramework_win.vcxproj` and its `.filters` instead.
+3. Start a `.cpp` with `#include "stdafx.h"`.
+4. A public header must compile when included on its own.
+
+## 13. Portability and known issues
+
+Known defects are listed in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+
+Windows code is in `src/platform/windows/`. A port would add a sibling folder with its own subclass of `Framework` and entry point. What currently stands in the way:
+
+- `FrameworkWin::Run()` holds logic that is not specific to Windows: creating and releasing the app, the loading threads, and the order of a frame;
+- the engine's only real backend is Direct3D 9;
+- `App.cpp` uses `sprintf_s`;
+- the build is Visual Studio only.
