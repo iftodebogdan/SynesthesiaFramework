@@ -64,8 +64,9 @@ namespace SynesthesiaCore
         // Draws to the active render target and restores the render states it changes
         void DrawUI();
 
-        // Selects which part of a texture ImGui::Image() shows. Applies to every image in the UI.
-        void SetTextureView(const unsigned int mipLevel, const unsigned int cubeFace, const float depthSlice);
+        // Selects which part of a texture ImGui::Image() shows, and whether to ignore its alpha
+        // channel. Applies to every image in the UI.
+        void SetTextureView(const unsigned int mipLevel, const unsigned int cubeFace, const float depthSlice, const bool bOpaque);
 
     protected:
         bool Init() override;
@@ -80,6 +81,7 @@ namespace SynesthesiaCore
         void UpdateBuffers();
 
         bool m_bHasFocus;
+        bool m_bOpaqueImages;
 
         // Input devices
         gainput::InputDeviceKeyboard* m_pKeyboardDevice;

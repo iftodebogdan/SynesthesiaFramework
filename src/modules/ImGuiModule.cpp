@@ -56,6 +56,7 @@ using namespace SynesthesiaCore;
 ImGuiModule::ImGuiModule(App& app)
     : Module(app)
     , m_bHasFocus(false)
+    , m_bOpaqueImages(false)
     , m_pKeyboardDevice(nullptr)
     , m_pMouseDevice(nullptr)
     , m_nCurrBufferIdx(0u)
@@ -340,7 +341,7 @@ void ImGuiModule::AllocateResources()
     if (m_nDummyTexCubeIdx == ~0u)
         m_nDummyTexCubeIdx = ResMgr->CreateTexture(PF_A8, TT_CUBE, 1, 1);
 
-    SetTextureView(0, 0, 0.f);
+    SetTextureView(0, 0, 0.f, false);
 }
 
 void ImGuiModule::ReleaseResources()
@@ -403,8 +404,9 @@ void ImGuiModule::ReleaseResources()
     }
 }
 
-void ImGuiModule::SetTextureView(const unsigned int mipLevel, const unsigned int cubeFace, const float depthSlice)
+void ImGuiModule::SetTextureView(const unsigned int mipLevel, const unsigned int cubeFace, const float depthSlice, const bool bOpaque)
 {
+    m_bOpaqueImages = bOpaque;
     HLSL::UIParams->MipLevel = (float)mipLevel;
     HLSL::UIParams->FaceIdx = (float)cubeFace;
     HLSL::UIParams->DepthSlice = depthSlice;
@@ -558,14 +560,7 @@ void ImGuiModule::DrawUI()
 
             const bool invalidateShaderConstants = cmd.Texture != m_pFontTexture || HLSL::UI_Texture2D != m_nFontTextureIdx || HLSL::UIParams->TextureSwitch[0] != 2;
 
-            if (cmd.Texture != m_pFontTexture)
-            {
-                RSMgr->SetColorBlendEnabled(false);
-            }
-            else
-            {
-                RSMgr->SetColorBlendEnabled(true);
-            }
+            RSMgr->SetColorBlendEnabled(cmd.Texture == m_pFontTexture || !m_bOpaqueImages);
 
             switch (cmd.Texture->GetTextureType())
             {
