@@ -48,6 +48,9 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)src\app\Module.cpp">
       <Filter>src\app</Filter>
     </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\app\ProfilerModule.cpp">
+      <Filter>src\app</Filter>
+    </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)src\app\Time.cpp">
       <Filter>src\app</Filter>
     </ClCompile>
@@ -102,6 +105,9 @@
       <Filter>include\SynesthesiaCore</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\Poisson.h">
+      <Filter>include\SynesthesiaCore</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\ProfilerModule.h">
       <Filter>include\SynesthesiaCore</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\RenderPass.h">

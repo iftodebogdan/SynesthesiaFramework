@@ -17,6 +17,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)src\app\Framework.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)src\app\ImGuiModule.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)src\app\Module.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\app\ProfilerModule.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)src\app\Time.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)src\render\ArtistParameter.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)src\render\RenderPass.cpp" />
@@ -39,6 +40,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\Module.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\PerlinNoise.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\Poisson.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\ProfilerModule.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\RenderPass.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\RenderResource.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\ResourceDeclarations.h" />
