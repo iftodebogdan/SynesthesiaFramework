@@ -22,11 +22,11 @@
 #ifndef FRAMEWORK_WIN_H_
 #define FRAMEWORK_WIN_H_
 
-#include <AppFramework/Framework.h>
+#include <SynesthesiaCore/Framework.h>
 
 #define MAX_LOADSTRING 100
 
-namespace AppFramework
+namespace SynesthesiaCore
 {
     class FrameworkWin : public Framework
     {

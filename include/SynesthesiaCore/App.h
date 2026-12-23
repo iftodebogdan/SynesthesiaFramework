@@ -28,7 +28,7 @@
 
 #define CREATE_APP(CLASS) \
     CLASS AppMainRef; \
-    AppFramework::App* AppFramework::AppMain = &AppMainRef;
+    SynesthesiaCore::App* SynesthesiaCore::AppMain = &AppMainRef;
 
 #define IMPLEMENT_APP(CLASS) \
     CLASS (); \
@@ -44,7 +44,7 @@ namespace gainput
     class InputManager;
 }
 
-namespace AppFramework
+namespace SynesthesiaCore
 {
     class App
     {

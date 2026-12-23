@@ -25,7 +25,9 @@
 #include <stdio.h>
 #include <math.h>
 
-#include <AppFramework/PerlinNoise.h>
+#include <SynesthesiaCore/PerlinNoise.h>
+
+using namespace SynesthesiaCore;
 
 #define B SAMPLE_SIZE
 #define BM (SAMPLE_SIZE-1)

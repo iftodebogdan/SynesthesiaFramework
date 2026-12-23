@@ -41,7 +41,10 @@
 #include <fstream>
 #include <memory.h>
 
-#include <AppFramework/Poisson.h>
+#include <SynesthesiaCore/Poisson.h>
+
+namespace SynesthesiaCore
+{
 
 ///////////////// User selectable parameters ///////////////////////////////
 
@@ -340,6 +343,8 @@ void PrintBanner()
     std::cout << std::endl;
     std::cout << "Usage: Poisson [density-map-rgb24.bmp]" << std::endl;
     std::cout << std::endl;
+}
+
 }
 /*
 int main( int argc, char** argv )

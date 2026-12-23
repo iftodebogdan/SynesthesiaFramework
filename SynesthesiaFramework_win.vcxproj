@@ -30,8 +30,8 @@
     <VCProjectVersion>17.0</VCProjectVersion>
     <ProjectGuid>{5E1D3B6A-8C2F-4F0E-9A47-3D7B2C61F0A8}</ProjectGuid>
     <Keyword>Win32Proj</Keyword>
-    <RootNamespace>Framework</RootNamespace>
-    <ProjectName>Framework_Windows</ProjectName>
+    <RootNamespace>SynesthesiaFramework</RootNamespace>
+    <ProjectName>SynesthesiaFramework_Windows</ProjectName>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
@@ -73,10 +73,10 @@
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <ImportGroup Label="Shared">
-    <Import Project="Framework.vcxitems" Label="Shared" />
+    <Import Project="SynesthesiaFramework.vcxitems" Label="Shared" />
   </ImportGroup>
   <ImportGroup Label="PropertySheets">
-    <Import Project="Framework.props" />
+    <Import Project="SynesthesiaFramework.props" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup>

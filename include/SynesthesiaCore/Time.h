@@ -22,7 +22,7 @@
 #ifndef TIME_H_
 #define TIME_H_
 
-namespace AppFramework
+namespace SynesthesiaCore
 {
     // The application's clock. The framework advances it once per frame, before updating the app.
     class Time

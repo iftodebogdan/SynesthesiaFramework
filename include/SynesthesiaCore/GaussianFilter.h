@@ -2,7 +2,7 @@
  * This file is part of the "GITechDemo" application
  * Copyright (C) Iftode Bogdan-Marius <iftode.bogdan@gmail.com>
  *
- *      File:   Poisson.h
+ *      File:   GaussianFilter.h
  *      Author: Bogdan Iftode
  *
  * This program is free software: you can redistribute it and/or modify
@@ -19,40 +19,12 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
 =============================================================================*/
 
-#ifndef POISSON_H
-#define POISSON_H
+#ifndef GAUSSIANFILTER_H_
+#define GAUSSIANFILTER_H_
 
-#include <vector>
-
-struct sPoint
+namespace SynesthesiaCore
 {
-    sPoint()
-        : x(0)
-        , y(0)
-        , m_Valid(false)
-    {}
-    sPoint(float X, float Y)
-        : x(X)
-        , y(Y)
-        , m_Valid(true)
-    {}
-    float x;
-    float y;
-    bool m_Valid;
-    //
-    bool IsInRectangle() const
-    {
-        return x >= 0 && y >= 0 && x <= 1 && y <= 1;
-    }
-    //
-    bool IsInCircle() const
-    {
-        float fx = x - 0.5f;
-        float fy = y - 0.5f;
-        return (fx*fx + fy*fy) <= 0.25f;
-    }
-};
+    void CreateGaussianFilter(float fKernel[], const unsigned int size, const float stdDev = 1.f);
+}
 
-std::vector<sPoint> GeneratePoissonPoints(float MinDist, int NewPointsCount, size_t NumPoints);
-
-#endif // POISSON_H
+#endif // GAUSSIANFILTER_H_

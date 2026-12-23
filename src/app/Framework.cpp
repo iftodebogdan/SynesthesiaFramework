@@ -21,11 +21,11 @@
 
 #include "stdafx.h"
 
-#include <AppFramework/Framework.h>
-#include <AppFramework/App.h>
-#include <AppFramework/Time.h>
+#include <SynesthesiaCore/Framework.h>
+#include <SynesthesiaCore/App.h>
+#include <SynesthesiaCore/Time.h>
 
-namespace AppFramework
+namespace SynesthesiaCore
 {
     Framework* Framework::m_pInstance = nullptr;
 

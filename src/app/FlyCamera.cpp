@@ -26,10 +26,10 @@
 #include <Synesthesia3D/Renderer.h>
 using namespace Synesthesia3D;
 
-#include <AppFramework/FlyCamera.h>
-#include <AppFramework/Framework.h>
-#include <AppFramework/Time.h>
-using namespace AppFramework;
+#include <SynesthesiaCore/FlyCamera.h>
+#include <SynesthesiaCore/Framework.h>
+#include <SynesthesiaCore/Time.h>
+using namespace SynesthesiaCore;
 using namespace gmtl;
 
 bool CameraSettings::InfiniteProjection = true;

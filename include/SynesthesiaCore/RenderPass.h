@@ -35,7 +35,7 @@
     void AllocateResources(); \
     void ReleaseResources();
 
-namespace AppFramework
+namespace SynesthesiaCore
 {
     class RenderPass
     {

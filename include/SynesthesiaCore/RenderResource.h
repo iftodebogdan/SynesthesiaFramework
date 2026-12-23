@@ -44,7 +44,7 @@ namespace Synesthesia3D
 
 #include <Synesthesia3D/utils/ThreadSafeList.h>
 
-namespace AppFramework
+namespace SynesthesiaCore
 {
     class Texture;
 

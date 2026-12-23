@@ -23,7 +23,7 @@
 
 #include "stdafx.h"
 
-#include <AppFramework/GaussianFilter.h>
+#include <SynesthesiaCore/GaussianFilter.h>
 
 #include <iostream>
 #include <cmath>
@@ -33,7 +33,7 @@ using namespace std;
 
 #define PI (3.14159265358979323846f)
 
-void CreateGaussianFilter(float fKernel[], const unsigned int size, const float stdDev)
+void SynesthesiaCore::CreateGaussianFilter(float fKernel[], const unsigned int size, const float stdDev)
 {
     // set standard deviation to 1.0
     float sigma = stdDev;

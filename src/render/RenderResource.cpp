@@ -36,10 +36,10 @@ using namespace gmtl;
 
 #include <Synesthesia3D/utils/Hash.h>
 
-#include <AppFramework/RenderResource.h>
-using namespace AppFramework;
+#include <SynesthesiaCore/RenderResource.h>
+using namespace SynesthesiaCore;
 
-namespace AppFramework
+namespace SynesthesiaCore
 {
     std::vector<RenderTarget*> RenderTarget::ms_vActiveRenderTargets;
     RenderTarget::OnChangeActiveRTFn RenderTarget::ms_pfnOnChangeActiveRT = nullptr;

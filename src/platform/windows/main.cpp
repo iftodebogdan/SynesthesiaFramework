@@ -22,7 +22,7 @@
 #include "stdafx.h"
 
 #include "FrameworkWin.h"
-using namespace AppFramework;
+using namespace SynesthesiaCore;
 
 int APIENTRY _tWinMain(
     _In_        HINSTANCE   hInstance,

@@ -26,7 +26,7 @@
 #include <string>
 #include <vector>
 
-namespace AppFramework
+namespace SynesthesiaCore
 {
     class ArtistParameter
     {

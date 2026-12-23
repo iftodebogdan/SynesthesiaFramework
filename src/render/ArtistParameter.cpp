@@ -26,8 +26,8 @@
 #include <gmtl/gmtl.h>
 #include <Synesthesia3D/utils/Hash.h>
 
-#include <AppFramework/ArtistParameter.h>
-using namespace AppFramework;
+#include <SynesthesiaCore/ArtistParameter.h>
+using namespace SynesthesiaCore;
 using namespace std;
 
 vector<ArtistParameter*>& ArtistParameter::GetParameterList()

@@ -21,12 +21,12 @@
 
 #include "stdafx.h"
 
-#include <AppFramework/FrameworkResource.h>
+#include <SynesthesiaCore/FrameworkResource.h>
 
-#include <AppFramework/App.h>
+#include <SynesthesiaCore/App.h>
 #include "FrameworkWin.h"
-#include <AppFramework/Time.h>
-using namespace AppFramework;
+#include <SynesthesiaCore/Time.h>
+using namespace SynesthesiaCore;
 
 #include <stdio.h>
 #include <time.h>
@@ -35,7 +35,7 @@ using namespace AppFramework;
 #include <strsafe.h>
 using namespace std;
 
-namespace AppFramework
+namespace SynesthesiaCore
 {
     std::atomic<unsigned long long> s_nTotalInitTicks{ 0 };
 

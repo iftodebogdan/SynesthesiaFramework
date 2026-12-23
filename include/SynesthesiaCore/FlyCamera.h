@@ -30,7 +30,7 @@ namespace gainput
     class InputMap;
 }
 
-namespace AppFramework
+namespace SynesthesiaCore
 {
     struct CameraSettings
     {

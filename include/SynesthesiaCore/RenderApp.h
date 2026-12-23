@@ -27,9 +27,9 @@
 
 #include <gmtl/gmtl.h>
 
-#include <AppFramework/App.h>
+#include <SynesthesiaCore/App.h>
 
-namespace AppFramework
+namespace SynesthesiaCore
 {
     struct WindowSettings
     {

@@ -24,7 +24,7 @@
 
 #include <string>
 
-namespace AppFramework
+namespace SynesthesiaCore
 {
     class Framework
     {

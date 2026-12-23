@@ -7,7 +7,7 @@
     <Filter Include="include">
       <UniqueIdentifier>{1ded6cc8-c54a-5c8c-9ff6-8d9025060c2e}</UniqueIdentifier>
     </Filter>
-    <Filter Include="include\AppFramework">
+    <Filter Include="include\SynesthesiaCore">
       <UniqueIdentifier>{2ce11995-accb-5090-912a-a2dda52ec1ef}</UniqueIdentifier>
     </Filter>
     <Filter Include="scripts">
@@ -16,7 +16,7 @@
     <Filter Include="shaders">
       <UniqueIdentifier>{815f2cf1-6016-5566-9d01-fb3d80bd64f3}</UniqueIdentifier>
     </Filter>
-    <Filter Include="shaders\AppFramework">
+    <Filter Include="shaders\SynesthesiaCore">
       <UniqueIdentifier>{8d272e17-7b26-5145-92ba-0efece568e4f}</UniqueIdentifier>
     </Filter>
     <Filter Include="src">
@@ -68,63 +68,63 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\App.h">
-      <Filter>include\AppFramework</Filter>
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\App.h">
+      <Filter>include\SynesthesiaCore</Filter>
     </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\ArtistParameter.h">
-      <Filter>include\AppFramework</Filter>
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\ArtistParameter.h">
+      <Filter>include\SynesthesiaCore</Filter>
     </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\FlyCamera.h">
-      <Filter>include\AppFramework</Filter>
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\FlyCamera.h">
+      <Filter>include\SynesthesiaCore</Filter>
     </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\Framework.h">
-      <Filter>include\AppFramework</Filter>
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\Framework.h">
+      <Filter>include\SynesthesiaCore</Filter>
     </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\FrameworkResource.h">
-      <Filter>include\AppFramework</Filter>
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\FrameworkResource.h">
+      <Filter>include\SynesthesiaCore</Filter>
     </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\GaussianFilter.h">
-      <Filter>include\AppFramework</Filter>
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\GaussianFilter.h">
+      <Filter>include\SynesthesiaCore</Filter>
     </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\PerlinNoise.h">
-      <Filter>include\AppFramework</Filter>
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\PerlinNoise.h">
+      <Filter>include\SynesthesiaCore</Filter>
     </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\Poisson.h">
-      <Filter>include\AppFramework</Filter>
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\Poisson.h">
+      <Filter>include\SynesthesiaCore</Filter>
     </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\RenderApp.h">
-      <Filter>include\AppFramework</Filter>
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\RenderApp.h">
+      <Filter>include\SynesthesiaCore</Filter>
     </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\RenderPass.h">
-      <Filter>include\AppFramework</Filter>
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\RenderPass.h">
+      <Filter>include\SynesthesiaCore</Filter>
     </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\RenderResource.h">
-      <Filter>include\AppFramework</Filter>
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\RenderResource.h">
+      <Filter>include\SynesthesiaCore</Filter>
     </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\ResourceDeclarations.h">
-      <Filter>include\AppFramework</Filter>
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\ResourceDeclarations.h">
+      <Filter>include\SynesthesiaCore</Filter>
     </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\ResourceDefinitions.h">
-      <Filter>include\AppFramework</Filter>
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\ResourceDefinitions.h">
+      <Filter>include\SynesthesiaCore</Filter>
     </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)include\AppFramework\Time.h">
-      <Filter>include\AppFramework</Filter>
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\Time.h">
+      <Filter>include\SynesthesiaCore</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)src\stdafx.h">
       <Filter>Precompiled Headers</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <None Include="$(MSBuildThisFileDirectory)Framework.props" />
-    <None Include="$(MSBuildThisFileDirectory)Framework.targets" />
+    <None Include="$(MSBuildThisFileDirectory)SynesthesiaFramework.props" />
+    <None Include="$(MSBuildThisFileDirectory)SynesthesiaFramework.targets" />
     <None Include="$(MSBuildThisFileDirectory)scripts\build_tools.py">
       <Filter>scripts</Filter>
     </None>
     <None Include="$(MSBuildThisFileDirectory)scripts\utils.py">
       <Filter>scripts</Filter>
     </None>
-    <None Include="$(MSBuildThisFileDirectory)shaders\AppFramework\Common.hlsli">
-      <Filter>shaders\AppFramework</Filter>
+    <None Include="$(MSBuildThisFileDirectory)shaders\SynesthesiaCore\Common.hlsli">
+      <Filter>shaders\SynesthesiaCore</Filter>
     </None>
   </ItemGroup>
 </Project>

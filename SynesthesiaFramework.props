@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <!--
-    Framework.props - imported by every project that builds on the framework.
+    SynesthesiaFramework.props - imported by every project that builds on the framework.
 
-    A client project imports this file and Framework.targets, adds a project
-    reference to Framework_win.vcxproj and supplies its own precompiled header,
+    A client project imports this file and SynesthesiaFramework.targets, adds a project
+    reference to SynesthesiaFramework_win.vcxproj and supplies its own precompiled header,
     resource script, App-derived class and render passes.
 
     Provides:
       FrameworkRoot             the folder containing this file
-      the include paths         <AppFramework/...> headers, the engine's public headers,
+      the include paths         <SynesthesiaCore/...> headers, the engine's public headers,
                                 the input library and the shared shader headers
   -->
   <Import Project="$(MSBuildThisFileDirectory)external\Synesthesia3D\Synesthesia3D.props" />

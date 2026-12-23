@@ -23,9 +23,9 @@
 
 #include <chrono>
 
-#include <AppFramework/Time.h>
+#include <SynesthesiaCore/Time.h>
 
-namespace AppFramework
+namespace SynesthesiaCore
 {
     typedef std::chrono::steady_clock Clock;
 
