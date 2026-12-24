@@ -1,5 +1,4 @@
-#ifndef RESOURCE_DEFINITIONS_H_
-#define RESOURCE_DEFINITIONS_H_
+#pragma once
 
 // Macros for creating render resources and artist parameters. Include this in exactly
 // one translation unit of the application. The macros in ResourceDeclarations.h declare
@@ -32,5 +31,3 @@
 #define CREATE_ARTIST_PARAMETER_OBJECT(Name, Desc, Category, Param, StepVal, DefaultVal) SynesthesiaCore::ArtistParameter SYN_UNIQUE_NAME (Name, Desc, Category, & Param, nullptr, StepVal, typeid(Param).hash_code(), DefaultVal)
 #define CREATE_ARTIST_BOOLPARAM_OBJECT(Name, Desc, Category, Param, DefaultVal) CREATE_ARTIST_PARAMETER_OBJECT(Name, Desc, Category, Param, 1.f, DefaultVal)
 #define CREATE_ARTIST_DROPDOWN_OBJECT(Name, Desc, Category, ItemList, SelectedItemIdx) SynesthesiaCore::ArtistParameter SYN_UNIQUE_NAME (Name, Desc, Category, & ItemList, & SelectedItemIdx, 0.f, SynesthesiaCore::ArtistParameter::GetDropdownTypeHash(), 0.f)
-
-#endif // RESOURCE_DEFINITIONS_H_

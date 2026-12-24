@@ -1,5 +1,4 @@
-#ifndef PROFILER_MODULE_H_
-#define PROFILER_MODULE_H_
+#pragma once
 
 #include <cfloat>
 #include <unordered_map>
@@ -94,5 +93,3 @@ namespace SynesthesiaCore
         ProfileMarkerResultHistory m_tGPUProfileMarkerResultHistory;
     };
 }
-
-#endif // PROFILER_MODULE_H_

@@ -1,5 +1,4 @@
-#ifndef FRAMEWORK_WIN_H_
-#define FRAMEWORK_WIN_H_
+#pragma once
 
 #include <SynesthesiaCore/app/Framework.h>
 
@@ -51,5 +50,3 @@ namespace SynesthesiaCore
         friend INT_PTR CALLBACK About_wrapper(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam);
     };
 }
-
-#endif // FRAMEWORK_WIN_H_

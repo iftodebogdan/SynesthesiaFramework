@@ -1,5 +1,4 @@
-#ifndef RENDER_RESOURCE_H_
-#define RENDER_RESOURCE_H_
+#pragma once
 
 #include <string>
 #include <vector>
@@ -331,4 +330,3 @@ namespace SynesthesiaCore
     };
 
 }
-#endif

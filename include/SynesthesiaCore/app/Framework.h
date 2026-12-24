@@ -1,5 +1,4 @@
-#ifndef FRAMEWORK_H_
-#define FRAMEWORK_H_
+#pragma once
 
 #include <string>
 
@@ -86,5 +85,3 @@ namespace SynesthesiaCore
         void UpdateApp();
     };
 }
-
-#endif // FRAMEWORK_H_

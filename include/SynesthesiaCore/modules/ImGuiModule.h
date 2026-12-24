@@ -1,5 +1,4 @@
-#ifndef IMGUI_MODULE_H_
-#define IMGUI_MODULE_H_
+#pragma once
 
 #include <vector>
 
@@ -104,5 +103,3 @@ namespace SynesthesiaCore
         Synesthesia3D::s3dSampler m_nDummyTexCubeIdx;
     };
 }
-
-#endif // IMGUI_MODULE_H_

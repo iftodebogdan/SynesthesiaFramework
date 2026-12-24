@@ -27,6 +27,7 @@ Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before reading sources: sectio
 - Windows code goes in `src/platform/windows/`, and `<windows.h>` stays out of the public headers.
 - A new source file goes into `SynesthesiaFramework.vcxitems` **and** its `.filters` file. Files in `src/platform/windows/` go into `SynesthesiaFramework_win.vcxproj` and its `.filters` file.
 - C++14. Warnings are errors.
+- C++ headers start with `#pragma once`. Files that shaders include (`.hlsli`) need include guards, because `fxc` ignores it.
 - Keep CRLF line endings and UTF-8 BOMs. Git Bash `sed -i` strips CRLF: check after scripted edits.
 
 ## Build and verify

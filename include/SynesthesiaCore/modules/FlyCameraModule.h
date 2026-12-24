@@ -1,5 +1,4 @@
-#ifndef FLY_CAMERA_MODULE_H_
-#define FLY_CAMERA_MODULE_H_
+#pragma once
 
 #include <gmtl/gmtl.h>
 
@@ -77,5 +76,3 @@ namespace SynesthesiaCore
         };
     };
 }
-
-#endif // FLY_CAMERA_MODULE_H_

@@ -1,6 +1,4 @@
-#ifndef PERLIN_H_
-
-#define PERLIN_H_
+#pragma once
 
 #include <stdlib.h>
 
@@ -51,6 +49,3 @@ namespace SynesthesiaCore
 
     };
 }
-
-#endif
-

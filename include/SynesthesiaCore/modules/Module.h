@@ -1,5 +1,4 @@
-#ifndef MODULE_H_
-#define MODULE_H_
+#pragma once
 
 namespace SynesthesiaCore
 {
@@ -41,5 +40,3 @@ namespace SynesthesiaCore
         friend class App;
     };
 }
-
-#endif // MODULE_H_

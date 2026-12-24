@@ -1,5 +1,4 @@
-#ifndef FRAMEWORK_RESOURCE_H_
-#define FRAMEWORK_RESOURCE_H_
+#pragma once
 
 // The IDs of the Windows resources that the framework loads when it creates the window.
 //
@@ -27,5 +26,3 @@
 #ifndef IDC_STATIC
 #define IDC_STATIC              -1
 #endif
-
-#endif // FRAMEWORK_RESOURCE_H_

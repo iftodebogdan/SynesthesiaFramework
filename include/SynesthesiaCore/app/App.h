@@ -1,5 +1,4 @@
-#ifndef APP_H_
-#define APP_H_
+#pragma once
 
 #include <mutex>
 #include <string>
@@ -118,5 +117,3 @@ namespace SynesthesiaCore
 
     extern App* AppMain;
 }
-
-#endif // APP_H_

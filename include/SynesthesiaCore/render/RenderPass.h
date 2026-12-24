@@ -1,5 +1,4 @@
-#ifndef RENDER_PASS_H_
-#define RENDER_PASS_H_
+#pragma once
 
 #include <string>
 #include <vector>
@@ -68,5 +67,3 @@ namespace SynesthesiaCore
 
     };
 }
-
-#endif //RENDER_PASS_H_

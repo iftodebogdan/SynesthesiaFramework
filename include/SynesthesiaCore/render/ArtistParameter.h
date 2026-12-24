@@ -1,5 +1,4 @@
-#ifndef ARTIST_PARAMETER_H_
-#define ARTIST_PARAMETER_H_
+#pragma once
 
 #include <assert.h>
 #include <string>
@@ -71,5 +70,3 @@ namespace SynesthesiaCore
         static const unsigned long long*        GetTypeHashes();
     };
 }
-
-#endif //ARTIST_PARAMETER_MANAGER_H_

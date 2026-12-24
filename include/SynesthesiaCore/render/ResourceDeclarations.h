@@ -1,5 +1,4 @@
-#ifndef RESOURCE_DECLARATIONS_H_
-#define RESOURCE_DECLARATIONS_H_
+#pragma once
 
 // Macros for declaring render resources in a header, so that they can be used from
 // any translation unit. The matching macros in ResourceDefinitions.h create the
@@ -48,5 +47,3 @@ struct CBUFFER_NAME##ConstantTable \
     CBUFFER_BODY \
 }; \
 SHADER_RESOURCE(CBUFFER_NAME##Params, CBUFFER_NAME##ConstantTable)
-
-#endif // RESOURCE_DECLARATIONS_H_

@@ -1,5 +1,4 @@
-#ifndef POISSON_H
-#define POISSON_H
+#pragma once
 
 #include <vector>
 
@@ -36,5 +35,3 @@ namespace SynesthesiaCore
 
     std::vector<sPoint> GeneratePoissonPoints(float MinDist, int NewPointsCount, size_t NumPoints);
 }
-
-#endif // POISSON_H
