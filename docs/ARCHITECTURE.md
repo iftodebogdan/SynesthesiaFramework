@@ -317,8 +317,10 @@ A client keeps its shaders in a `shaders` folder next to its project and lists e
 
 - compiles every `AppShader`, and all the framework's own shaders, with `fxc`. An error in a shader fails the build;
 - recompiles all of them when any `.hlsli` file changes;
-- copies the client's and the framework's `shaders` folders to `build/run/shaders/`;
+- copies the client's and the framework's `shaders` folders to `build/run/shaders/`, except `shadertoolsconfig.json`;
 - writes `.tlog` files listing those inputs and outputs. Visual Studio's up-to-date check reads only these, so without them editing a shader and pressing F5 would not build.
+
+Visual Studio's shader editor (HLSL Tools) ignores the project. It finds includes through the `shadertoolsconfig.json` in the client's `shaders` folder.
 
 ### Things to know
 
@@ -340,6 +342,7 @@ Source files have no licence header.
 4. If you use `ImGuiModule`, add a project reference to `external/imgui/ImGui_win.vcxproj`.
 5. Supply your own title, icons and About box: write a resource script that defines the IDs in `FrameworkResource.h`, and use it in place of the framework's `Framework.rc`, which the sample borrows.
 6. Copy the `build/` line of `.gitignore`.
+7. Correct the path in `shaders/shadertoolsconfig.json`, which Visual Studio's shader editor uses.
 
 ### Add a module
 

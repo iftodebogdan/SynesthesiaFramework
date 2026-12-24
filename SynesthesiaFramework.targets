@@ -22,7 +22,7 @@
       <Visible>false</Visible>
     </AppShader>
     <AppShaderInclude Include="$(ClientShaderDir)**\*.hlsli;$(FrameworkRoot)shaders\**\*.hlsli" />
-    <StagedShader Include="$(ClientShaderDir)**\*.*;$(FrameworkRoot)shaders\**\*.*" />
+    <StagedShader Include="$(ClientShaderDir)**\*.*;$(FrameworkRoot)shaders\**\*.*" Exclude="$(ClientShaderDir)shadertoolsconfig.json" />
   </ItemGroup>
 
   <!--
