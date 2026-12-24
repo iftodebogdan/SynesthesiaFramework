@@ -670,23 +670,18 @@ namespace SynesthesiaCore
                     if (offset != string::npos)
                         filePath.replace(offset, UINT_MAX, ".s3dtex");
 
-                    unsigned int texIdx = -1;
-                    texIdx = ResMgr->FindTexture(filePath.c_str());
-                    if (texIdx == -1)
+                    bool bDuplicateFound = false;
+                    for (unsigned int k = 0; k < TextureList.size(); k++)
                     {
-                        bool bDuplicateFound = false;
-                        for (unsigned int k = 0; k < TextureList.size(); k++)
+                        if (TextureList[k]->GetFilePath() == filePath)
                         {
-                            if (TextureList[k]->GetFilePath() == filePath)
-                            {
-                                bDuplicateFound = true;
-                                break;
-                            }
+                            bDuplicateFound = true;
+                            break;
                         }
-
-                        if (!bDuplicateFound)
-                            TextureList.push_back(new Texture(filePath.c_str()));
                     }
+
+                    if (!bDuplicateFound)
+                        TextureList.push_back(new Texture(filePath.c_str()));
                 }
             }
 
@@ -709,21 +704,21 @@ namespace SynesthesiaCore
                         filePath.replace(offset, UINT_MAX, ".s3dtex");
 
                     unsigned int texIdx = -1;
-                    //texIdx = ResMgr->FindTexture(filePath.c_str());
                     for (unsigned int k = 0; k < TextureList.size(); k++)
                     {
                         if (TextureList[k]->GetFilePath() == filePath)
                         {
                             TextureList[k]->WaitUntilInitialized();
                             texIdx = TextureList[k]->GetTextureIndex();
-                            assert(texIdx != ~0u);
                             break;
                         }
                     }
-                    assert(texIdx != -1);
 
-                    if (texIdx != -1)
-                        ResMgr->GetTexture(texIdx)->SetFilter(SF_MIN_MAG_LINEAR_MIP_LINEAR);
+                    // The texture could not be loaded
+                    if (texIdx == -1)
+                        continue;
+
+                    ResMgr->GetTexture(texIdx)->SetFilter(SF_MIN_MAG_LINEAR_MIP_LINEAR);
 
                     assert(TextureLUT[pModel->arrMaterial[i]->arrTexture[j]->eTexType][i] == -1 ||
                         TextureLUT[pModel->arrMaterial[i]->arrTexture[j]->eTexType][i] == texIdx);

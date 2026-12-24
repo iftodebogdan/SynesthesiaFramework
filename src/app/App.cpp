@@ -335,10 +335,6 @@ bool App::GetSupportedResolutionListImpl(unsigned int idx, const char** out_text
 
 void App::BuildSupportedResolutionList()
 {
-    for (unsigned int i = 0; i < m_arrSupportedResolutionList.size(); i++)
-    {
-        delete[] m_arrSupportedResolutionList[i].GetResolutionDesc();
-    }
     m_arrSupportedResolutionList.clear();
 
     Renderer* RenderContext = Renderer::GetInstance();
@@ -349,11 +345,15 @@ void App::BuildSupportedResolutionList()
 
     for (unsigned int i = 0; i < arrSupportedScreenFormats.size(); i++)
     {
+        if (RenderContext->GetBackBufferFormat() != arrSupportedScreenFormats[i].ePixelFormat)
+            continue;
+
+        const Vec2i size(arrSupportedScreenFormats[i].nWidth, arrSupportedScreenFormats[i].nHeight);
+
         bool alreadyAdded = false;
         for (unsigned int j = 0; j < m_arrSupportedResolutionList.size(); j++)
         {
-            if (RenderContext->GetBackBufferFormat() == arrSupportedScreenFormats[i].ePixelFormat &&
-                m_arrSupportedResolutionList[j].GetResolution() == Vec2i(arrSupportedScreenFormats[i].nWidth, arrSupportedScreenFormats[i].nHeight))
+            if (m_arrSupportedResolutionList[j].GetResolution() == size)
             {
                 alreadyAdded = true;
                 break;
@@ -361,12 +361,7 @@ void App::BuildSupportedResolutionList()
         }
 
         if (!alreadyAdded)
-        {
-            const unsigned int maxResolutionDescLength = 32;
-            const SupportedResolution resolution = { Vec2i(arrSupportedScreenFormats[i].nWidth, arrSupportedScreenFormats[i].nHeight), new char[maxResolutionDescLength] };
-            m_arrSupportedResolutionList.push_back(resolution);
-            sprintf_s(m_arrSupportedResolutionList.back().GetResolutionDesc(), maxResolutionDescLength, "%dx%d", arrSupportedScreenFormats[i].nWidth, arrSupportedScreenFormats[i].nHeight);
-        }
+            m_arrSupportedResolutionList.push_back({ size, tostr(size[0]) + "x" + tostr(size[1]) });
     }
 }
 
@@ -392,10 +387,6 @@ bool App::GetSupportedRefreshRateListImpl(unsigned int idx, const char** out_tex
 
 void App::BuildSupportedRefreshRateList(const Vec2i resolution)
 {
-    for (unsigned int i = 0; i < m_arrSupportedRefreshRateList.size(); i++)
-    {
-        delete[] m_arrSupportedRefreshRateList[i].GetRefreshRateDesc();
-    }
     m_arrSupportedRefreshRateList.clear();
 
     Renderer* RenderContext = Renderer::GetInstance();
@@ -409,10 +400,8 @@ void App::BuildSupportedRefreshRateList(const Vec2i resolution)
         if (RenderContext->GetBackBufferFormat() == arrSupportedScreenFormats[i].ePixelFormat &&
             Vec2i(arrSupportedScreenFormats[i].nWidth, arrSupportedScreenFormats[i].nHeight) == resolution)
         {
-            const unsigned int maxRefreshRateDescLength = 4;
-            const SupportedRefreshRate refreshRate = { arrSupportedScreenFormats[i].nRefreshRate, new char[maxRefreshRateDescLength] };
-            m_arrSupportedRefreshRateList.push_back(refreshRate);
-            sprintf_s(m_arrSupportedRefreshRateList.back().GetRefreshRateDesc(), maxRefreshRateDescLength, "%d", arrSupportedScreenFormats[i].nRefreshRate);
+            const unsigned int refreshRate = arrSupportedScreenFormats[i].nRefreshRate;
+            m_arrSupportedRefreshRateList.push_back({ refreshRate, tostr(refreshRate) });
         }
     }
 }

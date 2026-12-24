@@ -4,9 +4,6 @@
 
 #include <stdlib.h>
 
-
-#define SAMPLE_SIZE 1024
-
 namespace SynesthesiaCore
 {
     class Perlin
@@ -29,6 +26,8 @@ namespace SynesthesiaCore
         };
 
     private:
+        static const int SAMPLE_SIZE = 1024;
+
         void init_perlin(int n, double p);
         double perlin_noise_2D(double vec[2]);
 

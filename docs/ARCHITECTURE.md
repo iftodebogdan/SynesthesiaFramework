@@ -205,7 +205,7 @@ CREATE_DYNAMIC_RENDER_TARGET_OBJECT(BloomBuffer, PF_A16B16G16R16F, 0.25f, 0.25f,
 ```
 
 - Paths are relative to the working directory, which is the run folder (section 11).
-- `Model` also loads the textures its materials refer to and owns them. What a texture slot is used for is up to the client. `Shader` holds a vertex and a pixel shader from the same file.
+- `Model` also loads the textures its materials refer to and owns them, even if another model uses the same files. What a texture slot is used for is up to the client. `Shader` holds a vertex and a pixel shader from the same file.
 - A **dynamic** render target is sized as a fraction of the back buffer and follows its size. A **static** one has a fixed size.
 - Loading starts in the order in which the objects were created. Declaring the slowest first shortens loading.
 - Constructors add the object to a list, destructors remove it. The list is a function-local static, so it works whatever order globals are constructed in.

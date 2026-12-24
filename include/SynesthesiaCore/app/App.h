@@ -86,26 +86,20 @@ namespace SynesthesiaCore
         struct SupportedResolution
         {
             gmtl::Vec2i m_vResolution;
-            char* m_szResolutionDesc;
-
-            gmtl::Vec2i& GetResolution() { return m_vResolution; }
-            char*& GetResolutionDesc() { return m_szResolutionDesc; }
+            std::string m_szResolutionDesc;
 
             const gmtl::Vec2i GetResolution() const { return m_vResolution; }
-            const char* const GetResolutionDesc() const { return m_szResolutionDesc; }
+            const char* const GetResolutionDesc() const { return m_szResolutionDesc.c_str(); }
         };
         std::vector<SupportedResolution> m_arrSupportedResolutionList;
 
         struct SupportedRefreshRate
         {
             unsigned int m_nRefreshRate;
-            char* m_szRefreshRateDesc;
-
-            unsigned int& GetRefreshRate() { return m_nRefreshRate; }
-            char*& GetRefreshRateDesc() { return m_szRefreshRateDesc; }
+            std::string m_szRefreshRateDesc;
 
             const unsigned int GetRefreshRate() const { return m_nRefreshRate; }
-            const char* const GetRefreshRateDesc() const { return m_szRefreshRateDesc; }
+            const char* const GetRefreshRateDesc() const { return m_szRefreshRateDesc.c_str(); }
         };
         std::vector<SupportedRefreshRate> m_arrSupportedRefreshRateList;
 
