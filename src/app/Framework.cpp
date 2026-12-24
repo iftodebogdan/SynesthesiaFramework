@@ -3,6 +3,7 @@
 #include <atomic>
 #include <chrono>
 #include <iostream>
+#include <string>
 #include <thread>
 #include <vector>
 
@@ -73,6 +74,15 @@ namespace SynesthesiaCore
             }
             else if (nThreadsRunning == 0)
             {
+                const std::string loadingError = AppMain->GetLoadingError();
+                if (!loadingError.empty())
+                {
+                    ShowError(loadingError.c_str());
+                    m_nExitCode = EXIT_FAILURE;
+                    Quit();
+                    continue;
+                }
+
                 std::cout << std::endl << "Resources successfully loaded in " << (float)(Time::GetTicks() - startLoadingTicks) / 1000000.f << " seconds. Total CPU time: " << (float)nTotalTicks / 1000000.f << " seconds." << std::endl;
 #ifndef _DEBUG
                 CloseConsole();

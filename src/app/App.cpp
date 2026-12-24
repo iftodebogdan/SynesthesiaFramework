@@ -188,6 +188,25 @@ void App::LoadResources(unsigned int thId, unsigned int thCount)
     }
 }
 
+const std::string App::GetLoadingError() const
+{
+    const unsigned int maxListed = 10;
+    unsigned int failedCount = 0;
+    std::string message;
+
+    ThreadSafeList<RenderResource*>::Reader tRenderResourceListReader = RenderResource::GetResourceList().GetReader();
+    for (RenderResource* const resource : tRenderResourceListReader.GetList())
+        if (resource->HasFailed() && ++failedCount <= maxListed)
+            message += std::string("\n") + resource->GetDesc();
+
+    if (failedCount == 0)
+        return message;
+    if (failedCount > maxListed)
+        message += "\n\nand " + tostr(failedCount - maxListed) + " more";
+
+    return "These files could not be loaded:\n" + message;
+}
+
 void App::Update(const float fDeltaTime)
 {
     if (!Renderer::GetInstance())

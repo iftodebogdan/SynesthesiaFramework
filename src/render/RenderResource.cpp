@@ -647,6 +647,12 @@ namespace SynesthesiaCore
         if (RenderResource::Init())
         {
             nModelIdx = ResMgr->CreateModel(szDesc.c_str());
+            if (nModelIdx == ~0u)
+            {
+                bHasFailed = true;
+                return false;
+            }
+
             pModel = ResMgr->GetModel(nModelIdx);
 
             for (unsigned int tt = Synesthesia3D::Model::TextureDesc::TT_NONE; tt < Synesthesia3D::Model::TextureDesc::TT_UNKNOWN; tt++)
@@ -780,10 +786,13 @@ namespace SynesthesiaCore
         if (RenderResource::Init())
         {
             nTexIdx = ResMgr->CreateTexture(szDesc.c_str());
-            if (nTexIdx != ~0u)
-                pTexture = ResMgr->GetTexture(nTexIdx);
+            if (nTexIdx == ~0u)
+            {
+                bHasFailed = true;
+                return false;
+            }
 
-            assert(nTexIdx != ~0u && pTexture != nullptr);
+            pTexture = ResMgr->GetTexture(nTexIdx);
 
             bIsInitialized = true;
             return true;

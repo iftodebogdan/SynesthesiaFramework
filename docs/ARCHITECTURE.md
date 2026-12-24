@@ -116,11 +116,11 @@ The entry point (`_tWinMain`) is in the library. A client that forgets `CreateAp
 3. `App::Init()`: creates the renderer, then calls `Init()` on every module, then `OnInit()`, then builds the lists of supported resolutions and refresh rates and picks the highest of each.
 4. Starts one loading thread per logical processor. Each runs `App::LoadResources()`: it takes the next resource that nobody has started and initializes it, until none are left.
 5. The first thread to run out of resources calls `OnResourcesLoaded()` on every module, then `OnLoadResources()`.
-6. When all threads have ended, Profile and Release builds close the console. Then the window is shown, maximized.
+6. When all threads have ended, the framework checks that every file could be loaded. Then Profile and Release builds close the console, and the window is shown, maximized.
 
-If the window or the app cannot be initialized, the framework shows an error and exits with a code other than zero, without calling `Release()`.
+If the window or the app cannot be initialized, the framework shows an error and exits with a code other than zero, without calling `Release()`. If a model or texture cannot be loaded, it also shows an error and returns such a code, but goes through the normal exit.
 
-**At step 5, the other threads may still be busy with their last resource.** Code in `OnResourcesLoaded()` or `OnLoadResources()` that reads a resource has to call its `WaitUntilInitialized()` first.
+**At step 5, the other threads may still be busy with their last resource.** Code in `OnResourcesLoaded()` or `OnLoadResources()` that reads a resource has to call its `WaitUntilInitialized()` first, and leave it alone if that returns `false`: the framework only reports missing files after this step.
 
 ### Frame
 
@@ -209,13 +209,13 @@ CREATE_DYNAMIC_RENDER_TARGET_OBJECT(BloomBuffer, PF_A16B16G16R16F, 0.25f, 0.25f,
 - A **dynamic** render target is sized as a fraction of the back buffer and follows its size. A **static** one has a fixed size.
 - Loading starts in the order in which the objects were created. Declaring the slowest first shortens loading.
 - Constructors add the object to a list, destructors remove it. The list is a function-local static, so it works whatever order globals are constructed in.
-- `Init()` returns `false` if another thread has already started the resource. `Free()` undoes `Init()`, after which the resource can be initialized again.
+- `Init()` returns `false` if another thread has already started the resource, or if loading failed. `HasFailed()` tells which. `Free()` undoes a successful `Init()`, after which the resource can be initialized again.
 
 **Rules:**
 
 - `RenderTarget::Enable()` and `Disable()` nest like the engine's: disable only the active one.
 - `RenderTarget::SetOnChangeActiveRenderTarget()` sets a callback for every such change. A null target stands for the back buffer.
-- A client can add a resource type: derive from `RenderResource`, use a type value starting at `RES_CLIENT_BEGIN` and override `GetResourceTypeName()`, `Init()` and `Free()`. `Init()` must call `RenderResource::Init()` first and stop if that returns `false`, and set `bIsInitialized` at the end.
+- A client can add a resource type: derive from `RenderResource`, use a type value starting at `RES_CLIENT_BEGIN` and override `GetResourceTypeName()`, `Init()` and `Free()`. `Init()` must call `RenderResource::Init()` first and stop if that returns `false`, and set `bIsInitialized` at the end. If loading fails, it must set `bHasFailed` instead and return `false`: other threads may be waiting for one of the two.
 
 ## 8. Shaders and their constants
 

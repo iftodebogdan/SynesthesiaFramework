@@ -61,7 +61,14 @@ namespace SynesthesiaCore
 
         const bool IsInitialized() { return bIsInitialized; }
         const bool HasStartedInitialization() { return bHasStartedInitialization; }
-        void WaitUntilInitialized() { while(!bIsInitialized) std::this_thread::yield(); }
+        const bool HasFailed() { return bHasFailed; }
+        // Returns false if the initialization failed
+        const bool WaitUntilInitialized()
+        {
+            while (!bIsInitialized && !bHasFailed)
+                std::this_thread::yield();
+            return bIsInitialized;
+        }
         virtual const bool Init();
         virtual void Free();
 
@@ -80,6 +87,7 @@ namespace SynesthesiaCore
 
         std::atomic<bool>   bHasStartedInitialization{ false };
         std::atomic<bool>   bIsInitialized{ false };
+        std::atomic<bool>   bHasFailed{ false };
     };
 
     class Model : public RenderResource
