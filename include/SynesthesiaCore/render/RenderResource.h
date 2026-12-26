@@ -96,7 +96,7 @@ namespace SynesthesiaCore
         ~Model();
 
         Synesthesia3D::Model* const     GetModel() { return pModel; }
-        const unsigned int  GetTexture(const Synesthesia3D::Model::TextureDesc::TextureType texType, const unsigned int nMatIdx) { return TextureLUT[texType][nMatIdx]; }
+        const Synesthesia3D::Handle<Synesthesia3D::Texture> GetTexture(const Synesthesia3D::Model::TextureDesc::TextureType texType, const unsigned int nMatIdx) { return TextureLUT[texType][nMatIdx]; }
 
         const bool Init();
         void Free();
@@ -104,12 +104,12 @@ namespace SynesthesiaCore
     protected:
         void operator= (const Model& lhs) { assert(0); }
 
-        Synesthesia3D::Model*       pModel;
-        unsigned int                nModelIdx;
+        Synesthesia3D::Model*                           pModel;
+        Synesthesia3D::Handle<Synesthesia3D::Model>     hModel;
 
         // A lookup table for textures (faster than searching everytime by its file name when setting materials)
-        // Usage: TextureIndex = TextureLUT[TextureType][MaterialIndex]
-        std::vector<unsigned int>   TextureLUT[Synesthesia3D::Model::TextureDesc::TT_UNKNOWN];
+        // Usage: Texture = TextureLUT[TextureType][MaterialIndex]
+        std::vector<Synesthesia3D::Handle<Synesthesia3D::Texture>> TextureLUT[Synesthesia3D::Model::TextureDesc::TT_UNKNOWN];
 
         // The model's own textures, created by Init() and deleted by Free()
         std::vector<Texture*>       TextureList;
@@ -125,7 +125,7 @@ namespace SynesthesiaCore
         void Free();
 
         Synesthesia3D::Texture* const       GetTexture() { return pTexture; }
-        const unsigned int  GetTextureIndex() const { return nTexIdx; }
+        const Synesthesia3D::Handle<Synesthesia3D::Texture> GetHandle() const { return hTexture; }
 
         const char* GetFilePath() { return szDesc.c_str(); }
 
@@ -133,7 +133,7 @@ namespace SynesthesiaCore
         void operator= (const Texture& lhs) { assert(0); }
 
         Synesthesia3D::Texture* pTexture;
-        unsigned int nTexIdx;
+        Synesthesia3D::Handle<Synesthesia3D::Texture> hTexture;
     };
 
     template<class T>
@@ -161,8 +161,6 @@ namespace SynesthesiaCore
 
         void operator=(const T& value) { currentValue = value; }
         void operator= (const ShaderConstantTemplate& lhs) { currentValue = lhs.currentValue; }
-        void operator=(const Synesthesia3D::Texture* tex) { assert(0); }
-        void operator=(const Synesthesia3D::Texture& tex) { assert(0); }
         void operator=(const Texture* tex) { assert(0); }
         void operator=(const Texture& tex) { assert(0); }
 
@@ -193,31 +191,9 @@ namespace SynesthesiaCore
     };
 
     template<>
-    inline void ShaderConstantTemplate<Synesthesia3D::s3dSampler>::operator=(const Synesthesia3D::Texture* tex)
-    {
-        const Synesthesia3D::ResourceManager* const resMan = Synesthesia3D::Renderer::GetInstance()->GetResourceManager();
-        const unsigned int texCount = resMan->GetTextureCount();
-        currentValue = ~0u;
-        for (unsigned int i = 0; i < texCount; i++)
-        {
-            if (resMan->GetTexture(i) == tex)
-            {
-                currentValue = i;
-                break;
-            }
-        }
-    }
-
-    template<>
-    inline void ShaderConstantTemplate<Synesthesia3D::s3dSampler>::operator=(const Synesthesia3D::Texture& tex)
-    {
-        operator=(&tex);
-    }
-
-    template<>
     inline void ShaderConstantTemplate<Synesthesia3D::s3dSampler>::operator=(const Texture* tex)
     {
-        currentValue = tex ? tex->GetTextureIndex() : ~0u;
+        currentValue = tex ? tex->GetHandle() : Synesthesia3D::NullHandle;
     }
 
     template<>
@@ -266,15 +242,15 @@ namespace SynesthesiaCore
 
         void operator= (const Shader& lhs) { assert(0); }
 
-        Synesthesia3D::ShaderProgram*   pVertexShaderProg;
-        unsigned int                    nVertexShaderProgIdx;
-        Synesthesia3D::ShaderProgram*   pPixelShaderProg;
-        unsigned int                    nPixelShaderProgIdx;
+        Synesthesia3D::ShaderProgram*                           pVertexShaderProg;
+        Synesthesia3D::Handle<Synesthesia3D::ShaderProgram>     hVertexShaderProg;
+        Synesthesia3D::ShaderProgram*                           pPixelShaderProg;
+        Synesthesia3D::Handle<Synesthesia3D::ShaderProgram>     hPixelShaderProg;
 
-        Synesthesia3D::ShaderInput*     pVertexShaderInput;
-        unsigned int                    nVertexShaderInputIdx;
-        Synesthesia3D::ShaderInput*     pPixelShaderInput;
-        unsigned int                    nPixelShaderInputIdx;
+        Synesthesia3D::ShaderInput*                             pVertexShaderInput;
+        Synesthesia3D::Handle<Synesthesia3D::ShaderInput>       hVertexShaderInput;
+        Synesthesia3D::ShaderInput*                             pPixelShaderInput;
+        Synesthesia3D::Handle<Synesthesia3D::ShaderInput>       hPixelShaderInput;
 
         std::vector<ShaderConstantInstance> arrConstantList;
     };
@@ -310,7 +286,7 @@ namespace SynesthesiaCore
         void operator= (const RenderTarget& lhs) { assert(0); }
 
         Synesthesia3D::RenderTarget*    pRenderTarget;
-        unsigned int nRenderTargetIdx;
+        Synesthesia3D::Handle<Synesthesia3D::RenderTarget> hRenderTarget;
         unsigned int nTargetCount;
         Synesthesia3D::PixelFormat ePixelFormatRT0;
         Synesthesia3D::PixelFormat ePixelFormatRT1;

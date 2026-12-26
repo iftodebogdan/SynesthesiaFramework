@@ -173,10 +173,6 @@ namespace SynesthesiaCore
         , pPixelShaderProg(nullptr)
         , pVertexShaderInput(nullptr)
         , pPixelShaderInput(nullptr)
-        , nVertexShaderProgIdx(~0u)
-        , nPixelShaderProgIdx(~0u)
-        , nVertexShaderInputIdx(~0u)
-        , nPixelShaderInputIdx(~0u)
     {}
 
     const bool Shader::Init()
@@ -189,15 +185,15 @@ namespace SynesthesiaCore
 
         if (RenderResource::Init())
         {
-            nVertexShaderProgIdx = ResMgr->CreateShaderProgram(szDesc.c_str(), SPT_VERTEX);
-            pVertexShaderProg = ResMgr->GetShaderProgram(nVertexShaderProgIdx);
-            nPixelShaderProgIdx = ResMgr->CreateShaderProgram(szDesc.c_str(), SPT_PIXEL);
-            pPixelShaderProg = ResMgr->GetShaderProgram(nPixelShaderProgIdx);
+            hVertexShaderProg = ResMgr->CreateShaderProgram(szDesc.c_str(), SPT_VERTEX);
+            pVertexShaderProg = ResMgr->GetShaderProgram(hVertexShaderProg);
+            hPixelShaderProg = ResMgr->CreateShaderProgram(szDesc.c_str(), SPT_PIXEL);
+            pPixelShaderProg = ResMgr->GetShaderProgram(hPixelShaderProg);
 
-            nVertexShaderInputIdx = ResMgr->CreateShaderInput(pVertexShaderProg);
-            pVertexShaderInput = ResMgr->GetShaderInput(nVertexShaderInputIdx);
-            nPixelShaderInputIdx = ResMgr->CreateShaderInput(pPixelShaderProg);
-            pPixelShaderInput = ResMgr->GetShaderInput(nPixelShaderInputIdx);
+            hVertexShaderInput = ResMgr->CreateShaderInput(pVertexShaderProg);
+            pVertexShaderInput = ResMgr->GetShaderInput(hVertexShaderInput);
+            hPixelShaderInput = ResMgr->CreateShaderInput(pPixelShaderProg);
+            pPixelShaderInput = ResMgr->GetShaderInput(hPixelShaderInput);
 
             for (int spt = SPT_NONE; spt < SPT_MAX; spt++)
             {
@@ -310,22 +306,15 @@ namespace SynesthesiaCore
 
         if (ResMgr)
         {
-            ResMgr->ReleaseShaderInput(nPixelShaderInputIdx);
-            ResMgr->ReleaseShaderInput(nVertexShaderInputIdx);
-            ResMgr->ReleaseShaderProgram(nPixelShaderProgIdx);
-            ResMgr->ReleaseShaderProgram(nVertexShaderProgIdx);
+            ResMgr->ReleaseShaderInput(hPixelShaderInput);
+            ResMgr->ReleaseShaderInput(hVertexShaderInput);
+            ResMgr->ReleaseShaderProgram(hPixelShaderProg);
+            ResMgr->ReleaseShaderProgram(hVertexShaderProg);
         }
 
-        nPixelShaderInputIdx = ~0u;
         pPixelShaderInput = nullptr;
-
-        nVertexShaderInputIdx = ~0u;
         pVertexShaderInput = nullptr;
-
-        nPixelShaderProgIdx = ~0u;
         pPixelShaderProg = nullptr;
-
-        nVertexShaderProgIdx = ~0u;
         pVertexShaderProg = nullptr;
 
         arrConstantList.clear();
@@ -607,7 +596,7 @@ namespace SynesthesiaCore
             case IT_SAMPLERCUBE:
                 shdInput->SetTexture(
                     arrConstantList[i].nShaderConstantHandle,
-                    ((ShaderConstantTemplate<unsigned int>*)arrConstantList[i].pShaderConstantTemplate)->GetCurrentValue());
+                    ((ShaderConstantTemplate<s3dSampler>*)arrConstantList[i].pShaderConstantTemplate)->GetCurrentValue());
                 break;
             default:
                 assert(false);
@@ -628,7 +617,6 @@ namespace SynesthesiaCore
     Model::Model(const char* filePath)
         : RenderResource(filePath, RES_MODEL)
         , pModel(nullptr)
-        , nModelIdx(~0u)
     {}
 
     Model::~Model()
@@ -646,17 +634,17 @@ namespace SynesthesiaCore
 
         if (RenderResource::Init())
         {
-            nModelIdx = ResMgr->CreateModel(szDesc.c_str());
-            if (nModelIdx == ~0u)
+            hModel = ResMgr->CreateModel(szDesc.c_str());
+            if (!hModel)
             {
                 bHasFailed = true;
                 return false;
             }
 
-            pModel = ResMgr->GetModel(nModelIdx);
+            pModel = ResMgr->GetModel(hModel);
 
             for (unsigned int tt = Synesthesia3D::Model::TextureDesc::TT_NONE; tt < Synesthesia3D::Model::TextureDesc::TT_UNKNOWN; tt++)
-                TextureLUT[tt].resize(pModel->arrMaterial.size(), -1);
+                TextureLUT[tt].resize(pModel->arrMaterial.size());
 
             // Populate the TextureList
             for (unsigned int i = 0; i < pModel->arrMaterial.size(); i++)
@@ -703,28 +691,28 @@ namespace SynesthesiaCore
                     if (offset != string::npos)
                         filePath.replace(offset, UINT_MAX, ".s3dtex");
 
-                    unsigned int texIdx = -1;
+                    Handle<Synesthesia3D::Texture> texture;
                     for (unsigned int k = 0; k < TextureList.size(); k++)
                     {
                         if (TextureList[k]->GetFilePath() == filePath)
                         {
                             TextureList[k]->WaitUntilInitialized();
-                            texIdx = TextureList[k]->GetTextureIndex();
+                            texture = TextureList[k]->GetHandle();
                             break;
                         }
                     }
 
                     // The texture could not be loaded
-                    if (texIdx == -1)
+                    if (!texture)
                         continue;
 
-                    ResMgr->GetTexture(texIdx)->SetFilter(SF_MIN_MAG_LINEAR_MIP_LINEAR);
+                    ResMgr->GetTexture(texture)->SetFilter(SF_MIN_MAG_LINEAR_MIP_LINEAR);
 
-                    assert(TextureLUT[pModel->arrMaterial[i]->arrTexture[j]->eTexType][i] == -1 ||
-                        TextureLUT[pModel->arrMaterial[i]->arrTexture[j]->eTexType][i] == texIdx);
+                    assert(!TextureLUT[pModel->arrMaterial[i]->arrTexture[j]->eTexType][i] ||
+                        TextureLUT[pModel->arrMaterial[i]->arrTexture[j]->eTexType][i] == texture);
 
-                    if (TextureLUT[pModel->arrMaterial[i]->arrTexture[j]->eTexType][i] == -1)
-                        TextureLUT[pModel->arrMaterial[i]->arrTexture[j]->eTexType][i] = texIdx;
+                    if (!TextureLUT[pModel->arrMaterial[i]->arrTexture[j]->eTexType][i])
+                        TextureLUT[pModel->arrMaterial[i]->arrTexture[j]->eTexType][i] = texture;
                 }
             }
 
@@ -748,9 +736,9 @@ namespace SynesthesiaCore
         ResourceManager* ResMgr = RenderContext ? RenderContext->GetResourceManager() : nullptr;
 
         if (ResMgr)
-            ResMgr->ReleaseModel(nModelIdx);
+            ResMgr->ReleaseModel(hModel);
 
-        nModelIdx = ~0u;
+        hModel = NullHandle;
         pModel = nullptr;
 
         for (unsigned int i = 0; i < TextureList.size(); i++)
@@ -767,7 +755,6 @@ namespace SynesthesiaCore
     Texture::Texture(const char* filePath)
         : RenderResource(filePath, RES_TEXTURE)
         , pTexture(nullptr)
-        , nTexIdx(~0u)
     {}
 
     const bool Texture::Init()
@@ -780,14 +767,14 @@ namespace SynesthesiaCore
 
         if (RenderResource::Init())
         {
-            nTexIdx = ResMgr->CreateTexture(szDesc.c_str());
-            if (nTexIdx == ~0u)
+            hTexture = ResMgr->CreateTexture(szDesc.c_str());
+            if (!hTexture)
             {
                 bHasFailed = true;
                 return false;
             }
 
-            pTexture = ResMgr->GetTexture(nTexIdx);
+            pTexture = ResMgr->GetTexture(hTexture);
 
             bIsInitialized = true;
             return true;
@@ -807,9 +794,8 @@ namespace SynesthesiaCore
         RenderResource::Free();
 
         if (ResMgr)
-            ResMgr->ReleaseTexture(nTexIdx);
+            ResMgr->ReleaseTexture(hTexture);
 
-        nTexIdx = ~0u;
         pTexture = nullptr;
     }
 
@@ -820,7 +806,6 @@ namespace SynesthesiaCore
         PixelFormat depthStencilFormat)
         : RenderResource(name, RES_RENDERTARGET)
         , pRenderTarget(nullptr)
-        , nRenderTargetIdx(~0u)
         , nTargetCount(targetCount)
         , ePixelFormatRT0(pixelFormatRT0)
         , ePixelFormatRT1(pixelFormatRT1)
@@ -841,7 +826,6 @@ namespace SynesthesiaCore
         PixelFormat depthStencilFormat)
         : RenderResource(name, RES_RENDERTARGET)
         , pRenderTarget(nullptr)
-        , nRenderTargetIdx(~0u)
         , nTargetCount(targetCount)
         , ePixelFormatRT0(pixelFormatRT0)
         , ePixelFormatRT1(pixelFormatRT1)
@@ -867,17 +851,17 @@ namespace SynesthesiaCore
         {
             if (bIsDynamic)
             {
-                nRenderTargetIdx = ResMgr->CreateRenderTarget(nTargetCount,
+                hRenderTarget = ResMgr->CreateRenderTarget(nTargetCount,
                     ePixelFormatRT0, ePixelFormatRT1, ePixelFormatRT2, ePixelFormatRT3,
                     widthRatio, heightRatio, false, eDepthStencilFormat != PF_NONE, eDepthStencilFormat);
-                pRenderTarget = ResMgr->GetRenderTarget(nRenderTargetIdx);
+                pRenderTarget = ResMgr->GetRenderTarget(hRenderTarget);
             }
             else
             {
-                nRenderTargetIdx = ResMgr->CreateRenderTarget(nTargetCount,
+                hRenderTarget = ResMgr->CreateRenderTarget(nTargetCount,
                     ePixelFormatRT0, ePixelFormatRT1, ePixelFormatRT2, ePixelFormatRT3,
                     nWidth, nHeight, false, eDepthStencilFormat != PF_NONE, eDepthStencilFormat);
-                pRenderTarget = ResMgr->GetRenderTarget(nRenderTargetIdx);
+                pRenderTarget = ResMgr->GetRenderTarget(hRenderTarget);
             }
 
             bIsInitialized = true;
@@ -898,10 +882,9 @@ namespace SynesthesiaCore
         RenderResource::Free();
 
         if (ResMgr)
-            ResMgr->ReleaseRenderTarget(nRenderTargetIdx);
+            ResMgr->ReleaseRenderTarget(hRenderTarget);
 
         pRenderTarget = nullptr;
-        nRenderTargetIdx = ~0u;
     }
 
     void RenderTarget::Enable()

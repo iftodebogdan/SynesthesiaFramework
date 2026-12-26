@@ -24,8 +24,7 @@ namespace gainput
 
 namespace SynesthesiaCore
 {
-    // Adds an ImGui user interface.
-    // Texture IDs passed to ImGui are Synesthesia3D::Texture pointers.
+    // Adds an ImGui user interface
     class ImGuiModule : public Module
     {
     public:
@@ -41,6 +40,9 @@ namespace SynesthesiaCore
 
         // Draws to the active render target and restores the render states it changes
         void DrawUI();
+
+        // Converts a texture to the ID that ImGui::Image() expects
+        static void* GetTextureID(const Synesthesia3D::Handle<Synesthesia3D::Texture> texture) { return (void*)(uintptr_t)texture.nValue; }
 
         // Selects which part of a texture ImGui::Image() shows, and whether to ignore its alpha
         // channel. Applies to every image in the UI.
@@ -69,7 +71,7 @@ namespace SynesthesiaCore
         {
             gmtl::Vec4f ClipRect;
             unsigned int ElemCount;
-            Synesthesia3D::Texture* Texture;
+            Synesthesia3D::Handle<Synesthesia3D::Texture> Texture;
         };
 
         struct DrawCommandList
@@ -83,11 +85,11 @@ namespace SynesthesiaCore
 
         // Geometry resource data
         unsigned int m_nCurrBufferIdx;
-        unsigned int m_nVfIdx[BufferCount];
+        Synesthesia3D::Handle<Synesthesia3D::VertexFormat> m_hVf[BufferCount];
         Synesthesia3D::VertexFormat* m_pVf[BufferCount];
-        unsigned int m_nIbIdx[BufferCount];
+        Synesthesia3D::Handle<Synesthesia3D::IndexBuffer> m_hIb[BufferCount];
         Synesthesia3D::IndexBuffer* m_pIb[BufferCount];
-        unsigned int m_nVbIdx[BufferCount];
+        Synesthesia3D::Handle<Synesthesia3D::VertexBuffer> m_hVb[BufferCount];
         Synesthesia3D::VertexBuffer* m_pVb[BufferCount];
 
         // Draw data
@@ -95,11 +97,11 @@ namespace SynesthesiaCore
 
         // Font texture data
         Synesthesia3D::Texture* m_pFontTexture;
-        unsigned int m_nFontTextureIdx;
+        Synesthesia3D::Handle<Synesthesia3D::Texture> m_hFontTexture;
 
         // Placeholder textures
-        Synesthesia3D::s3dSampler m_nDummyTex1DIdx;
-        Synesthesia3D::s3dSampler m_nDummyTex3DIdx;
-        Synesthesia3D::s3dSampler m_nDummyTexCubeIdx;
+        Synesthesia3D::s3dSampler m_hDummyTex1D;
+        Synesthesia3D::s3dSampler m_hDummyTex3D;
+        Synesthesia3D::s3dSampler m_hDummyTexCube;
     };
 }

@@ -172,7 +172,8 @@ class MyApp : public SynesthesiaCore::App
 Notes:
 
 - **The client decides who gets the user's input.** `FlyCameraModule` always listens to it and does not know about the user interface. An app that has both derives its own camera module, takes the `ImGuiModule` as a dependency and overrides `AcceptsInput()` to return `!HasFocus()`. GITechDemo does this.
-- Texture IDs given to ImGui are engine `Texture` pointers. `ImGuiModule::SetTextureView()` selects the mip level, cube face and depth slice for every image in the frame, and whether to ignore the alpha channel.
+- Pass textures to ImGui as `ImGuiModule::GetTextureID(handle)`. An image whose texture is released before it is drawn is skipped.
+- `ImGuiModule::SetTextureView()` selects the mip level, cube face and depth slice for every image in the frame, and whether to ignore the alpha channel.
 - The profiler needs profile markers, so it shows nothing in Release builds. Pass names must be unique within their parent, because passes are told apart by a hash; `SetRootPass()` checks this in Debug builds.
 - `FlyCameraModule::GetPosition()` is the translation of the view matrix, which is the **negated** world position.
 

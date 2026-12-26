@@ -40,18 +40,11 @@ ImGuiModule::ImGuiModule(App& app)
     , m_pMouseDevice(nullptr)
     , m_nCurrBufferIdx(0u)
     , m_pFontTexture(nullptr)
-    , m_nFontTextureIdx(~0u)
-    , m_nDummyTex1DIdx(~0u)
-    , m_nDummyTex3DIdx(~0u)
-    , m_nDummyTexCubeIdx(~0u)
 {
     for (unsigned int i = 0; i < BufferCount; i++)
     {
-        m_nVfIdx[i] = ~0u;
         m_pVf[i] = nullptr;
-        m_nIbIdx[i] = ~0u;
         m_pIb[i] = nullptr;
-        m_nVbIdx[i] = ~0u;
         m_pVb[i] = nullptr;
     }
 }
@@ -120,10 +113,10 @@ void ImGuiModule::EndUI()
 
     UpdateBuffers();
 
-    HLSL::UI_Texture1D = m_nDummyTex1DIdx;
-    HLSL::UI_Texture2D = m_nFontTextureIdx;
-    HLSL::UI_Texture3D = m_nDummyTex3DIdx;
-    HLSL::UI_TextureCube = m_nDummyTexCubeIdx;
+    HLSL::UI_Texture1D = m_hDummyTex1D;
+    HLSL::UI_Texture2D = m_hFontTexture;
+    HLSL::UI_Texture3D = m_hDummyTex3D;
+    HLSL::UI_TextureCube = m_hDummyTexCube;
 
     const ImGuiIO& io = ImGui::GetIO();
     const float L = 0.5f, R = io.DisplaySize.x + 0.5f, T = 0.5f, B = io.DisplaySize.y + 0.5f;
@@ -280,14 +273,14 @@ void ImGuiModule::AllocateResources()
 
     ImGuiIO& io = ImGui::GetIO();
 
-    if (m_nFontTextureIdx == ~0u && !m_pFontTexture)
+    if (!m_hFontTexture)
     {
         unsigned char* pixels;
         int width, height, bytes_per_pixel;
         io.Fonts->GetTexDataAsRGBA32(&pixels, &width, &height, &bytes_per_pixel);
 
-        m_nFontTextureIdx = ResMgr->CreateTexture(PF_A8R8G8B8, TT_2D, width, height);
-        m_pFontTexture = ResMgr->GetTexture(m_nFontTextureIdx);
+        m_hFontTexture = ResMgr->CreateTexture(PF_A8R8G8B8, TT_2D, width, height);
+        m_pFontTexture = ResMgr->GetTexture(m_hFontTexture);
 
         m_pFontTexture->Lock(0, BL_WRITE_ONLY);
         assert(m_pFontTexture->GetMipSizeBytes() == width * height * bytes_per_pixel);
@@ -297,28 +290,28 @@ void ImGuiModule::AllocateResources()
 
         m_pFontTexture->SetFilter(SF_MIN_MAG_LINEAR_MIP_NONE);
 
-        io.Fonts->TexID = m_pFontTexture;
+        io.Fonts->TexID = GetTextureID(m_hFontTexture);
     }
 
     for (unsigned int i = 0; i < BufferCount; i++)
     {
-        m_nVfIdx[i] = ResMgr->CreateVertexFormat(
+        m_hVf[i] = ResMgr->CreateVertexFormat(
             3,
             VAS_POSITION, VAT_FLOAT2, 0,
             VAS_COLOR, VAT_UBYTE4, 0,
             VAS_TEXCOORD, VAT_FLOAT2, 0
         );
-        m_pVf[i] = ResMgr->GetVertexFormat(m_nVfIdx[i]);
+        m_pVf[i] = ResMgr->GetVertexFormat(m_hVf[i]);
     }
 
-    if (m_nDummyTex1DIdx == ~0u)
-        m_nDummyTex1DIdx = ResMgr->CreateTexture(PF_A8, TT_1D, 1);
+    if (!m_hDummyTex1D)
+        m_hDummyTex1D = ResMgr->CreateTexture(PF_A8, TT_1D, 1);
 
-    if (m_nDummyTex3DIdx == ~0u)
-        m_nDummyTex3DIdx = ResMgr->CreateTexture(PF_A8, TT_3D, 1, 1, 1);
+    if (!m_hDummyTex3D)
+        m_hDummyTex3D = ResMgr->CreateTexture(PF_A8, TT_3D, 1, 1, 1);
 
-    if (m_nDummyTexCubeIdx == ~0u)
-        m_nDummyTexCubeIdx = ResMgr->CreateTexture(PF_A8, TT_CUBE, 1, 1);
+    if (!m_hDummyTexCube)
+        m_hDummyTexCube = ResMgr->CreateTexture(PF_A8, TT_CUBE, 1, 1);
 
     SetTextureView(0, 0, 0.f, false);
 }
@@ -332,55 +325,25 @@ void ImGuiModule::ReleaseResources()
     if (!ResMgr)
         return;
 
-    if (m_nFontTextureIdx != ~0u)
-    {
-        ResMgr->ReleaseTexture(m_nFontTextureIdx);
-        m_nFontTextureIdx = ~0u;
-        m_pFontTexture = nullptr;
-        io.Fonts->TexID = nullptr;
-    }
+    ResMgr->ReleaseTexture(m_hFontTexture);
+    m_pFontTexture = nullptr;
+    io.Fonts->TexID = nullptr;
 
     for (unsigned int i = 0; i < BufferCount; i++)
     {
-        if (m_nVfIdx[i] != ~0u)
-        {
-            ResMgr->ReleaseVertexFormat(m_nVfIdx[i]);
-            m_nVfIdx[i] = ~0u;
-            m_pVf[i] = nullptr;
-        }
+        ResMgr->ReleaseVertexFormat(m_hVf[i]);
+        m_pVf[i] = nullptr;
 
-        if (m_nIbIdx[i] != ~0u)
-        {
-            ResMgr->ReleaseIndexBuffer(m_nIbIdx[i]);
-            m_nIbIdx[i] = ~0u;
-            m_pIb[i] = nullptr;
-        }
+        ResMgr->ReleaseIndexBuffer(m_hIb[i]);
+        m_pIb[i] = nullptr;
 
-        if (m_nVbIdx[i] != ~0u)
-        {
-            ResMgr->ReleaseVertexBuffer(m_nVbIdx[i]);
-            m_nVbIdx[i] = ~0u;
-            m_pVb[i] = nullptr;
-        }
+        ResMgr->ReleaseVertexBuffer(m_hVb[i]);
+        m_pVb[i] = nullptr;
     }
 
-    if (m_nDummyTex1DIdx != ~0u)
-    {
-        ResMgr->ReleaseTexture(m_nDummyTex1DIdx);
-        m_nDummyTex1DIdx = ~0u;
-    }
-
-    if (m_nDummyTex3DIdx != ~0u)
-    {
-        ResMgr->ReleaseTexture(m_nDummyTex3DIdx);
-        m_nDummyTex3DIdx = ~0u;
-    }
-
-    if (m_nDummyTexCubeIdx != ~0u)
-    {
-        ResMgr->ReleaseTexture(m_nDummyTexCubeIdx);
-        m_nDummyTexCubeIdx = ~0u;
-    }
+    ResMgr->ReleaseTexture(m_hDummyTex1D);
+    ResMgr->ReleaseTexture(m_hDummyTex3D);
+    ResMgr->ReleaseTexture(m_hDummyTexCube);
 }
 
 void ImGuiModule::SetTextureView(const unsigned int mipLevel, const unsigned int cubeFace, const float depthSlice, const bool bOpaque)
@@ -410,13 +373,13 @@ void ImGuiModule::UpdateBuffers()
     const bool needsIbReallocation = !m_pIb[m_nCurrBufferIdx] || m_pIb[m_nCurrBufferIdx]->GetElementCount() < (unsigned int)drawData->TotalIdxCount;
     if (needsIbReallocation)
     {
-        if (m_nIbIdx[m_nCurrBufferIdx] != ~0u)
+        if (m_hIb[m_nCurrBufferIdx])
         {
-            ResMgr->ReleaseIndexBuffer(m_nIbIdx[m_nCurrBufferIdx]);
+            ResMgr->ReleaseIndexBuffer(m_hIb[m_nCurrBufferIdx]);
         }
 
-        m_nIbIdx[m_nCurrBufferIdx] = ResMgr->CreateIndexBuffer(drawData->TotalIdxCount * 2u, sizeof(ImDrawIdx) == 2 ? IBF_INDEX16 : IBF_INDEX32, BU_DYNAMIC);
-        m_pIb[m_nCurrBufferIdx] = ResMgr->GetIndexBuffer(m_nIbIdx[m_nCurrBufferIdx]);
+        m_hIb[m_nCurrBufferIdx] = ResMgr->CreateIndexBuffer(drawData->TotalIdxCount * 2u, sizeof(ImDrawIdx) == 2 ? IBF_INDEX16 : IBF_INDEX32, BU_DYNAMIC);
+        m_pIb[m_nCurrBufferIdx] = ResMgr->GetIndexBuffer(m_hIb[m_nCurrBufferIdx]);
         assert(sizeof(ImDrawIdx) == m_pIb[m_nCurrBufferIdx]->GetElementSize());
 
         //cout << "UI index buffer reallocation: " << drawData->TotalIdxCount << "/" << m_pIb[m_nCurrBufferIdx]->GetElementCount() << " indices req/alloc" << endl;
@@ -425,13 +388,13 @@ void ImGuiModule::UpdateBuffers()
     const bool needsVbReallocation = !m_pVb[m_nCurrBufferIdx] || m_pVb[m_nCurrBufferIdx]->GetElementCount() < (unsigned int)drawData->TotalVtxCount;
     if (needsVbReallocation)
     {
-        if (m_nVbIdx[m_nCurrBufferIdx] != ~0u)
+        if (m_hVb[m_nCurrBufferIdx])
         {
-            ResMgr->ReleaseVertexBuffer(m_nVbIdx[m_nCurrBufferIdx]);
+            ResMgr->ReleaseVertexBuffer(m_hVb[m_nCurrBufferIdx]);
         }
 
-        m_nVbIdx[m_nCurrBufferIdx] = ResMgr->CreateVertexBuffer(m_pVf[m_nCurrBufferIdx], drawData->TotalVtxCount * 2u, m_pIb[m_nCurrBufferIdx], BU_DYNAMIC);
-        m_pVb[m_nCurrBufferIdx] = ResMgr->GetVertexBuffer(m_nVbIdx[m_nCurrBufferIdx]);
+        m_hVb[m_nCurrBufferIdx] = ResMgr->CreateVertexBuffer(m_pVf[m_nCurrBufferIdx], drawData->TotalVtxCount * 2u, m_pIb[m_nCurrBufferIdx], BU_DYNAMIC);
+        m_pVb[m_nCurrBufferIdx] = ResMgr->GetVertexBuffer(m_hVb[m_nCurrBufferIdx]);
 
         //cout << "UI vertex buffer reallocation: " << drawData->TotalVtxCount << "/" << m_pVb[m_nCurrBufferIdx]->GetElementCount() << " vertices req/alloc" << endl;
     }
@@ -486,7 +449,7 @@ void ImGuiModule::UpdateBuffers()
             const ImVec4 clipRect = drawData->CmdLists[n]->CmdBuffer[i].ClipRect;
             cmd.ClipRect = Vec4f(clipRect.x, clipRect.y, clipRect.z, clipRect.w);
             cmd.ElemCount = drawData->CmdLists[n]->CmdBuffer[i].ElemCount;
-            cmd.Texture = (Synesthesia3D::Texture*)(drawData->CmdLists[n]->CmdBuffer[i].TextureId);
+            cmd.Texture.nValue = (unsigned int)(uintptr_t)drawData->CmdLists[n]->CmdBuffer[i].TextureId;
         }
         cmdList.VtxBufferSize = drawData->CmdLists[n]->VtxBuffer.Size;
     }
@@ -499,7 +462,8 @@ void ImGuiModule::DrawUI()
         return;
 
     RenderState* RSMgr = RenderContext->GetRenderStateManager();
-    if (!RSMgr)
+    ResourceManager* ResMgr = RenderContext->GetResourceManager();
+    if (!RSMgr || !ResMgr)
         return;
 
     if (!m_pVb[m_nCurrBufferIdx])
@@ -534,14 +498,21 @@ void ImGuiModule::DrawUI()
         for (unsigned int i = 0; i < cmdList.DrawCmd.size(); i++)
         {
             const DrawCommand& cmd = cmdList.DrawCmd[i];
+            const Synesthesia3D::Texture* const texture = ResMgr->GetTexture(cmd.Texture);
+            if (!texture)
+            {
+                idxOffset += cmd.ElemCount;
+                continue;
+            }
+
             RSMgr->SetScissor(Vec2i(int(cmd.ClipRect[2] - cmd.ClipRect[0]), int(cmd.ClipRect[3] - cmd.ClipRect[1])), Vec2i(int(cmd.ClipRect[0]), int(cmd.ClipRect[1])));
-            RSMgr->SetSRGBWriteEnabled(cmd.Texture->GetSRGBEnabled());
+            RSMgr->SetSRGBWriteEnabled(texture->GetSRGBEnabled());
 
-            const bool invalidateShaderConstants = cmd.Texture != m_pFontTexture || HLSL::UI_Texture2D != m_nFontTextureIdx || HLSL::UIParams->TextureSwitch[0] != 2;
+            const bool invalidateShaderConstants = cmd.Texture != m_hFontTexture || HLSL::UI_Texture2D != m_hFontTexture || HLSL::UIParams->TextureSwitch[0] != 2;
 
-            RSMgr->SetColorBlendEnabled(cmd.Texture == m_pFontTexture || !m_bOpaqueImages);
+            RSMgr->SetColorBlendEnabled(cmd.Texture == m_hFontTexture || !m_bOpaqueImages);
 
-            switch (cmd.Texture->GetTextureType())
+            switch (texture->GetTextureType())
             {
             case TT_1D:
                 HLSL::UIParams->TextureSwitch = 1;

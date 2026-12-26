@@ -33,9 +33,9 @@ protected:
 private:
     SynesthesiaCore::FlyCameraModule m_tCamera { *this };
 
-    unsigned int m_nVertexFormatIdx = ~0u;
-    unsigned int m_nIndexBufferIdx = ~0u;
-    unsigned int m_nVertexBufferIdx = ~0u;
+    Handle<VertexFormat> m_hVertexFormat;
+    Handle<IndexBuffer> m_hIndexBuffer;
+    Handle<VertexBuffer> m_hVertexBuffer;
     VertexBuffer* m_pCube = nullptr;
 
     float m_fAngle = 0.f;
@@ -57,11 +57,11 @@ void HelloShader::OnLoadResources()
 {
     ResourceManager* const resMan = Renderer::GetInstance()->GetResourceManager();
 
-    m_nVertexFormatIdx = resMan->CreateVertexFormat(1, VAS_POSITION, VAT_FLOAT3, 0);
-    m_nIndexBufferIdx = resMan->CreateIndexBuffer(36);
-    IndexBuffer* const indexBuffer = resMan->GetIndexBuffer(m_nIndexBufferIdx);
-    m_nVertexBufferIdx = resMan->CreateVertexBuffer(resMan->GetVertexFormat(m_nVertexFormatIdx), 8, indexBuffer);
-    m_pCube = resMan->GetVertexBuffer(m_nVertexBufferIdx);
+    m_hVertexFormat = resMan->CreateVertexFormat(1, VAS_POSITION, VAT_FLOAT3, 0);
+    m_hIndexBuffer = resMan->CreateIndexBuffer(36);
+    IndexBuffer* const indexBuffer = resMan->GetIndexBuffer(m_hIndexBuffer);
+    m_hVertexBuffer = resMan->CreateVertexBuffer(resMan->GetVertexFormat(m_hVertexFormat), 8, indexBuffer);
+    m_pCube = resMan->GetVertexBuffer(m_hVertexBuffer);
 
     const unsigned short indices[] = {
         0, 2, 1, 1, 2, 3,   // left
@@ -110,13 +110,9 @@ void HelloShader::OnRelease()
 {
     ResourceManager* const resMan = Renderer::GetInstance()->GetResourceManager();
 
-    if (m_nVertexBufferIdx != ~0u)
-        resMan->ReleaseVertexBuffer(m_nVertexBufferIdx);
-    if (m_nIndexBufferIdx != ~0u)
-        resMan->ReleaseIndexBuffer(m_nIndexBufferIdx);
-    if (m_nVertexFormatIdx != ~0u)
-        resMan->ReleaseVertexFormat(m_nVertexFormatIdx);
+    resMan->ReleaseVertexBuffer(m_hVertexBuffer);
+    resMan->ReleaseIndexBuffer(m_hIndexBuffer);
+    resMan->ReleaseVertexFormat(m_hVertexFormat);
 
-    m_nVertexBufferIdx = m_nIndexBufferIdx = m_nVertexFormatIdx = ~0u;
     m_pCube = nullptr;
 }
