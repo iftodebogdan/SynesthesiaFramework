@@ -20,7 +20,7 @@ namespace Synesthesia3D
     class RenderTarget;
 }
 
-#include <Synesthesia3D/utils/ThreadSafeList.h>
+#include <SynesthesiaCore/utils/ThreadSafeList.h>
 
 namespace SynesthesiaCore
 {
@@ -73,7 +73,7 @@ namespace SynesthesiaCore
 
         // A function-local static, so that it is ready to use no matter in what order the
         // resource objects of the application and the framework get constructed
-        static Synesthesia3D::ThreadSafeList<RenderResource*>& GetResourceList();
+        static ThreadSafeList<RenderResource*>& GetResourceList();
 
     protected:
         RenderResource(const char* filePath, ResourceType resType);

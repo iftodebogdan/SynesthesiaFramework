@@ -49,7 +49,7 @@ A complete client is [samples/HelloShader](../samples/HelloShader/src/HelloShade
 include/SynesthesiaCore/app/      App, Framework, Time, Windows resource IDs
 include/SynesthesiaCore/modules/  Module and the modules
 include/SynesthesiaCore/render/   render resources, render passes, artist parameters
-include/SynesthesiaCore/utils/    Perlin noise, Poisson points, Gaussian filter
+include/SynesthesiaCore/utils/    Perlin noise, Poisson points, Gaussian filter, a list with a lock
 src/                              the implementations, in matching folders, and the precompiled header
 src/platform/windows/             entry point, window, main loop, default icon and resource script
 shaders/SynesthesiaCore/          Common.hlsli (for every shader), ImGui.hlsl
@@ -215,6 +215,7 @@ CREATE_DYNAMIC_RENDER_TARGET_OBJECT(BloomBuffer, PF_A16B16G16R16F, 0.25f, 0.25f,
 **Rules:**
 
 - `RenderTarget::Enable()` and `Disable()` nest like the engine's: disable only the active one.
+- `RenderResource::GetResourceList()` is a `ThreadSafeList`: a `Reader` or `Writer` keeps it locked for as long as it exists. Meanwhile, don't create or delete a resource, and don't call `GetResourceCountByType()`: they lock the list too.
 - `RenderTarget::SetOnChangeActiveRenderTarget()` sets a callback for every such change. A null target stands for the back buffer.
 - A client can add a resource type: derive from `RenderResource`, use a type value starting at `RES_CLIENT_BEGIN` and override `GetResourceTypeName()`, `Init()` and `Free()`. `Init()` must call `RenderResource::Init()` first and stop if that returns `false`, and set `bIsInitialized` at the end. If loading fails, it must set `bHasFailed` instead and return `false`: other threads may be waiting for one of the two.
 

@@ -46,6 +46,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\utils\GaussianFilter.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\utils\PerlinNoise.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\utils\Poisson.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\utils\ThreadSafeList.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)src\stdafx.h" />
   </ItemGroup>
   <ItemGroup>
