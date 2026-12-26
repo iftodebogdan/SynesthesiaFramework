@@ -331,14 +331,14 @@ void ImGuiModule::ReleaseResources()
 
     for (unsigned int i = 0; i < BufferCount; i++)
     {
-        ResMgr->ReleaseVertexFormat(m_hVf[i]);
-        m_pVf[i] = nullptr;
+        ResMgr->ReleaseVertexBuffer(m_hVb[i]);
+        m_pVb[i] = nullptr;
 
         ResMgr->ReleaseIndexBuffer(m_hIb[i]);
         m_pIb[i] = nullptr;
 
-        ResMgr->ReleaseVertexBuffer(m_hVb[i]);
-        m_pVb[i] = nullptr;
+        ResMgr->ReleaseVertexFormat(m_hVf[i]);
+        m_pVf[i] = nullptr;
     }
 
     ResMgr->ReleaseTexture(m_hDummyTex1D);
