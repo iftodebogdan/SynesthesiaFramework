@@ -4,7 +4,6 @@
 #include <sstream>
 
 #include <Synesthesia3D/Renderer.h>
-#include <Synesthesia3D/ResourceManager.h>
 using namespace Synesthesia3D;
 
 #include <SynesthesiaCore/app/App.h>
@@ -47,10 +46,8 @@ App::~App()
     delete m_pInputManager;
 }
 
-bool App::Init(void* hWnd)
+bool App::InitRenderer(void* hWnd)
 {
-    Framework* const pFW = Framework::GetInstance();
-
     // Renderer MUST be initialized on the SAME thread as the target window
     Renderer::CreateInstance(API_D3D9);
     //Renderer::CreateInstance(API_D3D9On12);
@@ -60,11 +57,13 @@ bool App::Init(void* hWnd)
     if (!RenderContext)
         return false;
 
-    RenderContext->Initialize(hWnd);
+    return RenderContext->Initialize(hWnd);
+}
 
-    ResourceManager* ResourceMgr = RenderContext->GetResourceManager();
-    if (!ResourceMgr)
-        return false;
+bool App::Init()
+{
+    Framework* const pFW = Framework::GetInstance();
+    Renderer* const RenderContext = Renderer::GetInstance();
 
     for (Module* const module : m_arrModules)
         if (!module->Init())

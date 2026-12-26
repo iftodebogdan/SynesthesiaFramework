@@ -105,7 +105,7 @@ The entry point (`_tWinMain`) is in the library. A client that forgets `CreateAp
 
 `Init()`, `Release()`, `LoadResources()`, `Update()` and `Draw()` are called by the framework, not by the client.
 
-`App` always owns a renderer. An application that draws nothing would use the engine's null renderer; `App::Init()` has the call, commented out, but no setting for it yet.
+`App` always owns a renderer. An application that draws nothing would use the engine's null renderer; `App::InitRenderer()` has the call, commented out, but no setting for it yet.
 
 ### Startup
 
@@ -113,12 +113,12 @@ The entry point (`_tWinMain`) is in the library. A client that forgets `CreateAp
 
 1. Calls `CreateApp()`. The app's constructor runs here, after every global object exists. It can set `StartupSettings`. Modules register themselves; nothing is initialized yet.
 2. Creates the window (hidden) and, if `StartupSettings::ShowConsole` is set, the console that shows the loading log.
-3. `App::Init()`: creates the renderer, then calls `Init()` on every module, then `OnInit()`, then builds the lists of supported resolutions and refresh rates and picks the highest of each.
+3. `App::InitRenderer()` creates the renderer. `App::Init()` calls `Init()` on every module, then `OnInit()`, then builds the lists of supported resolutions and refresh rates and picks the highest of each.
 4. Starts one loading thread per logical processor. Each runs `App::LoadResources()`: it takes the next resource that nobody has started and initializes it, until none are left.
 5. The first thread to run out of resources calls `OnResourcesLoaded()` on every module, then `OnLoadResources()`.
 6. When all threads have ended, the framework checks that every file could be loaded. Then Profile and Release builds close the console, and the window is shown, maximized.
 
-If the window or the app cannot be initialized, the framework shows an error and exits with a code other than zero, without calling `Release()`. If a model or texture cannot be loaded, it also shows an error and returns such a code, but goes through the normal exit.
+If the window, the renderer or the app cannot be initialized, the framework shows an error and exits with a code other than zero, without calling `Release()`. If a model or texture cannot be loaded, it also shows an error and returns such a code, but goes through the normal exit.
 
 **At step 5, the other threads may still be busy with their last resource.** Code in `OnResourcesLoaded()` or `OnLoadResources()` that reads a resource has to call its `WaitUntilInitialized()` first, and leave it alone if that returns `false`: the framework only reports missing files after this step.
 

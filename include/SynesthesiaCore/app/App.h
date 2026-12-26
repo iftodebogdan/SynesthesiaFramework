@@ -38,7 +38,8 @@ namespace SynesthesiaCore
         virtual ~App();
 
         // Called by the framework
-        bool Init(void* hWnd);
+        bool InitRenderer(void* hWnd);
+        bool Init();
         void Release();
         void LoadResources(unsigned int thId, unsigned int thCount);
         // Lists the files that could not be loaded. Empty if there are none

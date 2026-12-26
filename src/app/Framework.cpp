@@ -25,9 +25,19 @@ namespace SynesthesiaCore
             KeepDisplayAwake(true);
 
         void* const pWindow = OpenMainWindow();
-        if (!pWindow || !AppMain->Init(pWindow))
+        const char* szError = nullptr;
+        if (!pWindow)
+            szError = "The window could not be created.";
+        else if (!AppMain->InitRenderer(pWindow))
+            szError = "The graphics device could not be created.\n\n"
+                "Make sure that the graphics driver is installed. This can also happen while the PC is locked, "
+                "or when a Remote Desktop session is disconnected.";
+        else if (!AppMain->Init())
+            szError = "The application could not be initialized.";
+
+        if (szError)
         {
-            ShowError(pWindow ? "The application could not be initialized." : "The window could not be created.");
+            ShowError(szError);
             // Exit without cleaning up, since parts of the application may not have been set up
             std::_Exit(EXIT_FAILURE);
         }
