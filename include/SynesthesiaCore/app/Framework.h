@@ -30,6 +30,12 @@ namespace SynesthesiaCore
         const bool  IsWindowed() const { return m_eWindowMode == WM_WINDOWED; }
         const bool  IsBorderlessWindow() const { return m_eWindowMode == WM_BORDERLESS; }
 
+        // While the mouse is captured, the cursor is hidden and GetMouseMovement() returns how far
+        // the mouse has moved since the last frame, in pixels. Losing the focus ends the capture.
+        virtual void CaptureMouse(const bool bCapture) = 0;
+        const bool  IsMouseCaptured() const { return m_bMouseCaptured; }
+        void        GetMouseMovement(int& x, int& y) const { x = m_nMouseMovementX; y = m_nMouseMovementY; }
+
         // Low level, platform specific functionality required by the application
         virtual void ShowCursor(const bool bShow) = 0;
         virtual bool IsCursorHidden() = 0;
@@ -77,6 +83,9 @@ namespace SynesthesiaCore
         bool m_bAppReady;       // All resources are loaded
         bool m_bPauseRendering; // Pause rendering when not in focus
         bool m_bPauseUpdate;
+        bool m_bMouseCaptured = false;
+        int m_nMouseMovementX = 0;
+        int m_nMouseMovementY = 0;
         std::string m_szTitle;
         static Framework* m_pInstance;
 

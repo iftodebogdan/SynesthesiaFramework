@@ -64,10 +64,7 @@ namespace SynesthesiaCore
             CMD_CTRL_YAW    =           1,              // Enable yaw control
             CMD_CTRL_PITCH  = CMD_CTRL_YAW      << 1,   // Enable pitch control
             CMD_CTRL_ROLL   = CMD_CTRL_PITCH    << 1,   // Enable roll control
-            CMD_YAW_AXIS    = CMD_CTRL_ROLL     << 1,   // Analog yaw input
-            CMD_PITCH_AXIS  = CMD_YAW_AXIS      << 1,   // Analog pitch input
-            CMD_ROLL_AXIS   = CMD_PITCH_AXIS    << 1,   // Analog roll input
-            CMD_FORWARD     = CMD_ROLL_AXIS     << 1,   // Camera move forward
+            CMD_FORWARD     = CMD_CTRL_ROLL     << 1,   // Camera move forward
             CMD_BACKWARD    = CMD_FORWARD       << 1,   // Camera move backward
             CMD_LEFT        = CMD_BACKWARD      << 1,   // Camera move left
             CMD_RIGHT       = CMD_LEFT          << 1,   // Camera move right

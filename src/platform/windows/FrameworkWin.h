@@ -16,6 +16,7 @@ namespace SynesthesiaCore
         void SetCursorAtPos(const int x, const int y);
         void GetClientArea(int& left, int& top, int& right, int& bottom);
         void GetWindowArea(int& left, int& top, int& right, int& bottom);
+        void CaptureMouse(const bool bCapture) override;
 
         void OnSwitchToFullscreenMode();
         void OnSwitchToWindowedMode();
@@ -33,6 +34,10 @@ namespace SynesthesiaCore
 
     private:
         // Windows specific stuff
+        void                HandleMessage(MSG& msg);
+        void                ReadRawInput();
+        void                HandleRawInput(HRAWINPUT hRawInput);
+        void                HandleRawMouse(const RAWMOUSE& mouse);
         ATOM                MyRegisterClass(HINSTANCE hInstance);
         LRESULT CALLBACK    WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam);
         INT_PTR CALLBACK    About(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam);
@@ -42,6 +47,10 @@ namespace SynesthesiaCore
         HWND        m_hWnd;
         HACCEL      m_hAccelTable;
         bool        m_bConsoleOpen;
+        POINT       m_tCapturePos = {};         // Where the cursor was when the mouse was captured
+        POINT       m_tLastMousePos = {};       // Only for devices that send positions
+        bool        m_bHasLastMousePos = false;
+        bool        m_bCursorLocked = false;
 
         void OnSetFullscreenCursor();
         void OnSetWindowedCursor();

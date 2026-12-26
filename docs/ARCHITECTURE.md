@@ -67,7 +67,7 @@ Headers are included with their full path: `<SynesthesiaCore/app/App.h>`.
 | Header | Declares |
 |---|---|
 | `app/App.h` | `App`, `StartupSettings`, `WindowSettings`, `CreateApp()`, `AppMain` |
-| `app/Framework.h` | `Framework`: runs the application, and is its interface to the platform (window, cursor, pausing, quitting) |
+| `app/Framework.h` | `Framework`: runs the application, and is its interface to the platform (window, cursor, mouse capture, pausing, quitting) |
 | `app/Time.h` | `Time`: the application's clock |
 | `app/FrameworkResource.h` | IDs of the Windows resources that a client has to supply |
 | `modules/Module.h` | `Module` |
@@ -124,7 +124,7 @@ If the window, the renderer or the app cannot be initialized, the framework show
 
 ### Frame
 
-1. Window messages, which are also passed to gainput, then gainput's own update. At most one mouse move is handled per frame, because a fast mouse sends them quicker than they can be handled.
+1. Window messages, which are also passed to gainput, then gainput's own update. A mouse move that arrives while this runs ends it, and the rest waits for the next frame, because a fast mouse sends moves quicker than they can be handled. The same happens after a mouse button is pressed, so that a click shorter than a frame is not missed. While the mouse is captured, all of its raw input is read at once, before the messages. This also takes the raw input of any other device that an application registers.
 2. `Framework::UpdateApp()`: advances `Time`, then `App::Update()`:
    - reads the size of the window (`GetViewportSize()`);
    - applies changes in `WindowSettings` or the window's size (`HasDisplayModeChanged()` tells the rest of the frame);
@@ -175,6 +175,7 @@ Notes:
 - Pass textures to ImGui as `ImGuiModule::GetTextureID(handle)`. An image whose texture is released before it is drawn is skipped.
 - `ImGuiModule::SetTextureView()` selects the mip level, cube face and depth slice for every image in the frame, and whether to ignore the alpha channel.
 - The profiler needs profile markers, so it shows nothing in Release builds. Pass names must be unique within their parent, because passes are told apart by a hash; `SetRootPass()` checks this in Debug builds.
+- `FlyCameraModule` captures the mouse (`Framework::CaptureMouse()`) while the user looks around. The framework then reads raw input, so the pointer speed and acceleration set in Windows do not apply, and locks the cursor in place. Remote Desktop and virtual machines send positions instead of movements: there the cursor is hidden but not locked, and looking around stops at the edge of the screen.
 - `FlyCameraModule::GetPosition()` is the translation of the view matrix, which is the **negated** world position.
 
 All modules are in the one library. The linker takes only the object files that an application needs, so an app without `ImGuiModule` contains no ImGui code.

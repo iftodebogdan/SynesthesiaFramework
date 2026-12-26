@@ -46,9 +46,6 @@ bool FlyCameraModule::Init()
         m_pInputMap->MapBool(CMD_CTRL_YAW, mouseId, gainput::MouseButtonLeft);
         m_pInputMap->MapBool(CMD_CTRL_PITCH, mouseId, gainput::MouseButtonLeft);
         m_pInputMap->MapBool(CMD_CTRL_ROLL, mouseId, gainput::MouseButtonRight);
-        m_pInputMap->MapFloat(CMD_YAW_AXIS, mouseId, gainput::MouseAxisX);
-        m_pInputMap->MapFloat(CMD_PITCH_AXIS, mouseId, gainput::MouseAxisY);
-        m_pInputMap->MapFloat(CMD_ROLL_AXIS, mouseId, gainput::MouseAxisX);
         m_pInputMap->MapBool(CMD_FORWARD, keyboardId, gainput::KeyW);
         m_pInputMap->MapBool(CMD_BACKWARD, keyboardId, gainput::KeyS);
         m_pInputMap->MapBool(CMD_LEFT, keyboardId, gainput::KeyA);
@@ -71,8 +68,6 @@ void FlyCameraModule::Update(const float /*fDeltaTime*/)
     Framework* const pFW = Framework::GetInstance();
     if (!pFW || !m_pInputMap)
         return;
-
-    const Vec2i viewportSize = GetApp().GetViewportSize();
 
     // Handle user input
     unsigned int cmd = CMD_NONE;
@@ -101,44 +96,25 @@ void FlyCameraModule::Update(const float /*fDeltaTime*/)
             cmd |= CMD_CTRL_ROLL;
     }
 
-    // If any mouse button was just pressed, the mouse is unlikely to be in
-    // the center of the screen and this might result in a "jump" in the
-    // rotation of the camera. Ignore this frame's mouse movement.
-    // This will introduce a one frame lag.
-    Vec3f rotateDelta;
-    if (m_pInputMap->GetBoolIsNew(CMD_CTRL_YAW) ||
-        m_pInputMap->GetBoolIsNew(CMD_CTRL_PITCH) ||
-        m_pInputMap->GetBoolIsNew(CMD_CTRL_ROLL))
-    {
-        rotateDelta *= 0.f;
-    }
-    else
-    {
-        // When we have an even number of pixels on one axis, the center is between
-        // two adjacent pixels. Because of this, the normalized value we obtain
-        // below can never be exactly 0.5f, so we apply a half-pixel offset.
-        const Vec2f halfPixel(
-            0.5f / (float)(viewportSize[0] - 1) * (float)(viewportSize[0] % 2 == 0),
-            0.5f / (float)(viewportSize[1] - 1) * (float)(viewportSize[1] % 2 == 0)
-            );
-        rotateDelta.set(
-            m_pInputMap->GetFloat(CMD_PITCH_AXIS),
-            m_pInputMap->GetFloat(CMD_YAW_AXIS),
-            m_pInputMap->GetFloat(CMD_ROLL_AXIS)
-            );
-        rotateDelta -= Vec3f(0.5f - halfPixel[1], 0.5f - halfPixel[0], 0.5f - halfPixel[0]);
-        rotateDelta *= CameraSettings::RotationSpeed;
-    }
+    const bool bRotate = (cmd & (CMD_CTRL_PITCH | CMD_CTRL_YAW | CMD_CTRL_ROLL)) != 0;
+    if (bRotate != pFW->IsMouseCaptured())
+        pFW->CaptureMouse(bRotate);
+
+    int mouseX, mouseY;
+    pFW->GetMouseMovement(mouseX, mouseY);
+    const Vec2i viewportSize = GetApp().GetViewportSize();
+    const float horizontalAngle = (float)mouseX / (float)viewportSize[0] * CameraSettings::RotationSpeed;
+    const float verticalAngle = (float)mouseY / (float)viewportSize[1] * CameraSettings::RotationSpeed;
 
     // Update camera rotation matrix
     if (cmd & CMD_CTRL_PITCH)
-        m_mRot = makeRot(EulerAngleXYZf(Math::deg2Rad(-rotateDelta[0]), 0.f, 0.f), Type2Type<Matrix44f>()) * m_mRot;
+        m_mRot = makeRot(EulerAngleXYZf(Math::deg2Rad(-verticalAngle), 0.f, 0.f), Type2Type<Matrix44f>()) * m_mRot;
 
     if (cmd & CMD_CTRL_YAW)
-        m_mRot = makeRot(EulerAngleXYZf(0.f, Math::deg2Rad(-rotateDelta[1]), 0.f), Type2Type<Matrix44f>()) * m_mRot;
+        m_mRot = makeRot(EulerAngleXYZf(0.f, Math::deg2Rad(-horizontalAngle), 0.f), Type2Type<Matrix44f>()) * m_mRot;
 
     if (cmd & CMD_CTRL_ROLL)
-        m_mRot = makeRot(EulerAngleXYZf(0.f, 0.f, Math::deg2Rad(rotateDelta[2])), Type2Type<Matrix44f>()) * m_mRot;
+        m_mRot = makeRot(EulerAngleXYZf(0.f, 0.f, Math::deg2Rad(horizontalAngle)), Type2Type<Matrix44f>()) * m_mRot;
 
     // Update camera position vector
     if (cmd & CMD_FORWARD)
@@ -167,23 +143,6 @@ void FlyCameraModule::Update(const float /*fDeltaTime*/)
     m_vPos -=
         Vec3f(m_mRot[2][0] * m_vMoveVec[2], m_mRot[2][1] * m_vMoveVec[2], m_mRot[2][2] * m_vMoveVec[2]) +
         Vec3f(m_mRot[0][0] * m_vMoveVec[0], m_mRot[0][1] * m_vMoveVec[0], m_mRot[0][2] * m_vMoveVec[0]);
-
-    // Update mouse cursor
-    if (cmd & (CMD_CTRL_PITCH | CMD_CTRL_YAW | CMD_CTRL_ROLL))
-    {
-        int wLeft, wTop, wRight, wBottom;
-        pFW->GetWindowArea(wLeft, wTop, wRight, wBottom);
-        const int sideBorderSize = (wRight - wLeft) - viewportSize[0];
-        const int topBorderSize = (wBottom - wTop) - viewportSize[1] - sideBorderSize;
-        pFW->SetCursorAtPos((wRight + wLeft - 1) / 2, (wBottom + wTop + topBorderSize - 1) / 2);
-        if (!pFW->IsCursorHidden())
-            pFW->ShowCursor(false);
-    }
-    else
-    {
-        if (pFW->IsCursorHidden())
-            pFW->ShowCursor(true);
-    }
 
     m_bUserInControl = cmd != CMD_NONE;
 }
