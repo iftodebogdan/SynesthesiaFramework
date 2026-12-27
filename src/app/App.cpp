@@ -17,6 +17,7 @@ using namespace std;
 
 App* SynesthesiaCore::AppMain = nullptr;
 
+const char* StartupSettings::WindowTitle = "";
 bool StartupSettings::ShowConsole = false;
 bool StartupSettings::KeepDisplayAwake = false;
 bool StartupSettings::ShowBuildInfo = false;
@@ -36,14 +37,13 @@ template <typename T> string tostr(const T& t) {
 App::App()
     : m_bDisplayModeChanged(false)
     , m_bAppResourcesLoaded(false)
-    , m_pInputManager(new gainput::InputManager())
 {
 
 }
 
 App::~App()
 {
-    delete m_pInputManager;
+
 }
 
 bool App::InitRenderer(void* hWnd)

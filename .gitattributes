@@ -67,7 +67,3 @@
 *.inl               linguist-language=C++
 tools/**       linguist-vendored
 external/**    linguist-vendored
-
-# Resource files are UTF-16 for the Visual Studio resource editor. Git stores them
-# as UTF-8, so that their diffs are readable.
-src/platform/windows/Framework.rc   working-tree-encoding=UTF-16LE-BOM eol=crlf

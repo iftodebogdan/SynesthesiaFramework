@@ -4,11 +4,6 @@
 
 #include <SynesthesiaCore/modules/Module.h>
 
-namespace gainput
-{
-    class InputMap;
-}
-
 namespace SynesthesiaCore
 {
     struct CameraSettings
@@ -29,7 +24,6 @@ namespace SynesthesiaCore
     {
     public:
         FlyCameraModule(App& app);
-        ~FlyCameraModule();
 
         const bool IsUserInControl() const { return m_bUserInControl; }
 
@@ -43,9 +37,7 @@ namespace SynesthesiaCore
         const gmtl::Matrix44f GetProjectionMatrix(const float aspectRatio) const;
 
     protected:
-        bool Init() override;
         void Update(const float fDeltaTime) override;
-        void Release() override;
 
         // Override this to leave the user's input to something else, such as the UI
         virtual bool AcceptsInput() const { return true; }
@@ -56,7 +48,6 @@ namespace SynesthesiaCore
         gmtl::Vec3f m_vMoveVec;
         float m_fSpeedFactor;
         bool m_bUserInControl;
-        gainput::InputMap* m_pInputMap;
 
         enum Command
         {

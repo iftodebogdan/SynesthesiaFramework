@@ -16,7 +16,7 @@ Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before reading sources: sectio
 
 - **Nothing here may depend on a client**: no client names, folders, shaders or constants. Client-specific behaviour goes through a virtual function, a callback or a setting.
 - **No engine changes and no workarounds for engine problems** without asking. The engine is a submodule in `external/Synesthesia3D`, with its own `AGENTS.md`.
-- **No wrappers around external libraries.** One owner sets a library up; everyone then uses the library's own API (section 6 of the architecture document).
+- **Each external library has one owner that sets it up** (section 6 of the architecture document). Wrap a library when that makes it easier to replace or to use, not when the wrapper would only repeat its functions. SDL3 is wrapped: only `src/platform/sdl/` uses it, behind `Framework` and `Input`. ImGui is used directly.
 - Optional features are modules, not base classes.
 - Prefer a direct call over an extension point that would have one or two users.
 
@@ -24,7 +24,7 @@ Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before reading sources: sectio
 
 - Folder names are lowercase. Public headers go in `include/SynesthesiaCore/<app|modules|render|utils>/`, sources in the matching folder of `src/`.
 - Everything is in the namespace `SynesthesiaCore`. New macros in public headers start with `SYN_`. Public headers contain no using-directives.
-- Windows code goes in `src/platform/windows/`, and `<windows.h>` stays out of the public headers.
+- Code that uses SDL3 goes in `src/platform/sdl/`. Only what SDL3 does not have goes in `src/platform/windows/`. `<windows.h>` and SDL's headers stay out of the public headers.
 - A new source file goes into `SynesthesiaFramework.vcxitems` **and** its `.filters` file. Files in `src/platform/windows/` go into `SynesthesiaFramework_win.vcxproj` and its `.filters` file.
 - C++14. Warnings are errors.
 - C++ headers start with `#pragma once`. Files that shaders include (`.hlsli`) need include guards, because `fxc` ignores it.

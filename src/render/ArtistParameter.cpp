@@ -1,7 +1,6 @@
 #include "stdafx.h"
 
 #include <typeinfo>
-#include <gainput/gainput.h>
 #include <gmtl/gmtl.h>
 #include <Synesthesia3D/utils/Hash.h>
 

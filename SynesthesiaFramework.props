@@ -10,7 +10,9 @@
     Provides:
       FrameworkRoot             the folder containing this file
       the include paths         <SynesthesiaCore/...> headers, the engine's public headers,
-                                gainput, ImGui and the shared shader headers
+                                ImGui and the shared shader headers
+      CopySDL3Runtime           links SDL3 and copies its DLL next to the built output. Its
+                                headers are left out: only the framework itself uses SDL.
   -->
   <Import Project="$(MSBuildThisFileDirectory)external\Synesthesia3D\Synesthesia3D.props" />
 
@@ -20,7 +22,14 @@
 
   <ItemDefinitionGroup>
     <ClCompile>
-      <AdditionalIncludeDirectories>$(FrameworkRoot)include;$(FrameworkRoot)shaders;$(S3DPublicIncludeDirs);$(FrameworkRoot)external\gainput\include;$(FrameworkRoot)external\imgui\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(FrameworkRoot)include;$(FrameworkRoot)shaders;$(S3DPublicIncludeDirs);$(FrameworkRoot)external\imgui\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
+    <Link>
+      <AdditionalDependencies>$(FrameworkRoot)external\SDL3\lib\$(PlatformTarget)\SDL3_$(PlatformTarget).lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
   </ItemDefinitionGroup>
+
+  <Target Name="CopySDL3Runtime" AfterTargets="Build" Condition="'$(ConfigurationType)' == 'Application'">
+    <Copy SourceFiles="$(FrameworkRoot)external\SDL3\bin\$(PlatformTarget)\SDL3_$(PlatformTarget).dll" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  </Target>
 </Project>

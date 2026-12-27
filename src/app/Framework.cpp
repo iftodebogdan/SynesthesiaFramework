@@ -9,6 +9,7 @@
 
 #include <SynesthesiaCore/app/Framework.h>
 #include <SynesthesiaCore/app/App.h>
+#include <SynesthesiaCore/app/Input.h>
 #include <SynesthesiaCore/app/Time.h>
 
 namespace SynesthesiaCore
@@ -21,8 +22,10 @@ namespace SynesthesiaCore
 
         if (StartupSettings::ShowConsole)
             OpenConsole();
-        if (StartupSettings::KeepDisplayAwake)
-            KeepDisplayAwake(true);
+
+        m_szTitle = StartupSettings::WindowTitle;
+        if (StartupSettings::ShowBuildInfo)
+            m_szTitle += std::string(" (") + _CONFIGURATION + "|" + _PLATFORM + " - " + GetBuildTimestamp() + ")";
 
         void* const pWindow = OpenMainWindow();
         const char* szError = nullptr;
@@ -41,6 +44,8 @@ namespace SynesthesiaCore
             // Exit without cleaning up, since parts of the application may not have been set up
             std::_Exit(EXIT_FAILURE);
         }
+
+        KeepDisplayAwake(StartupSettings::KeepDisplayAwake);
 
         unsigned int nThreadCount = std::thread::hardware_concurrency();
         if (nThreadCount < 1)
@@ -66,15 +71,11 @@ namespace SynesthesiaCore
 
         while (!m_bQuit)
         {
+            Input::NewFrame();
             ProcessMessages();
 
             if (m_bAppReady)
             {
-                int left, top, right, bottom;
-                GetClientArea(left, top, right, bottom);
-                AppMain->GetInputManager()->SetDisplaySize(right - left - 1, bottom - top - 1);
-                AppMain->GetInputManager()->Update();
-
                 UpdateApp();
 
                 if (!IsRenderingPaused())
@@ -106,8 +107,6 @@ namespace SynesthesiaCore
 
         for (std::thread& thread : arrThreads)
             thread.join();
-
-        KeepDisplayAwake(false);
 
         AppMain->Release();
         delete AppMain;

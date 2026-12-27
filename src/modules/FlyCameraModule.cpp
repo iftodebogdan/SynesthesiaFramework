@@ -1,13 +1,12 @@
 #include "stdafx.h"
 
-#include <gainput/gainput.h>
-
 #include <Synesthesia3D/Renderer.h>
 using namespace Synesthesia3D;
 
 #include <SynesthesiaCore/modules/FlyCameraModule.h>
 #include <SynesthesiaCore/app/Framework.h>
 #include <SynesthesiaCore/app/App.h>
+#include <SynesthesiaCore/app/Input.h>
 #include <SynesthesiaCore/app/Time.h>
 using namespace SynesthesiaCore;
 using namespace gmtl;
@@ -25,48 +24,12 @@ FlyCameraModule::FlyCameraModule(App& app)
     : Module(app)
     , m_fSpeedFactor(1.f)
     , m_bUserInControl(false)
-    , m_pInputMap(nullptr)
 {}
-
-FlyCameraModule::~FlyCameraModule()
-{
-    Release();
-}
-
-bool FlyCameraModule::Init()
-{
-    gainput::InputManager& inputManager = *GetApp().GetInputManager();
-    gainput::DeviceId mouseId = inputManager.CreateDevice<gainput::InputDeviceMouse>();
-    gainput::DeviceId keyboardId = inputManager.CreateDevice<gainput::InputDeviceKeyboard>();
-
-    m_pInputMap = new gainput::InputMap(inputManager);
-    if (mouseId != gainput::InvalidDeviceId && keyboardId != gainput::InvalidDeviceId)
-    {
-        // Key bindings
-        m_pInputMap->MapBool(CMD_CTRL_YAW, mouseId, gainput::MouseButtonLeft);
-        m_pInputMap->MapBool(CMD_CTRL_PITCH, mouseId, gainput::MouseButtonLeft);
-        m_pInputMap->MapBool(CMD_CTRL_ROLL, mouseId, gainput::MouseButtonRight);
-        m_pInputMap->MapBool(CMD_FORWARD, keyboardId, gainput::KeyW);
-        m_pInputMap->MapBool(CMD_BACKWARD, keyboardId, gainput::KeyS);
-        m_pInputMap->MapBool(CMD_LEFT, keyboardId, gainput::KeyA);
-        m_pInputMap->MapBool(CMD_RIGHT, keyboardId, gainput::KeyD);
-        m_pInputMap->MapBool(CMD_SPEED_UP, keyboardId, gainput::KeyShiftL);
-        m_pInputMap->MapBool(CMD_SLOW_DOWN, keyboardId, gainput::KeyCtrlL);
-    }
-
-    return true;
-}
-
-void FlyCameraModule::Release()
-{
-    delete m_pInputMap;
-    m_pInputMap = nullptr;
-}
 
 void FlyCameraModule::Update(const float /*fDeltaTime*/)
 {
     Framework* const pFW = Framework::GetInstance();
-    if (!pFW || !m_pInputMap)
+    if (!pFW)
         return;
 
     // Handle user input
@@ -74,25 +37,23 @@ void FlyCameraModule::Update(const float /*fDeltaTime*/)
     if (AcceptsInput())
     {
         // Handle user input for camera movement
-        if (m_pInputMap->GetBool(CMD_FORWARD))
+        if (Input::IsDown(Key::W))
             cmd |= CMD_FORWARD;
-        if (m_pInputMap->GetBool(CMD_BACKWARD))
+        if (Input::IsDown(Key::S))
             cmd |= CMD_BACKWARD;
-        if (m_pInputMap->GetBool(CMD_LEFT))
+        if (Input::IsDown(Key::A))
             cmd |= CMD_LEFT;
-        if (m_pInputMap->GetBool(CMD_RIGHT))
+        if (Input::IsDown(Key::D))
             cmd |= CMD_RIGHT;
-        if (m_pInputMap->GetBool(CMD_SPEED_UP))
+        if (Input::IsDown(Key::LeftShift))
             cmd |= CMD_SPEED_UP;
-        if (m_pInputMap->GetBool(CMD_SLOW_DOWN))
+        if (Input::IsDown(Key::LeftCtrl))
             cmd |= CMD_SLOW_DOWN;
 
         // Handle user input for camera rotation
-        if (m_pInputMap->GetBool(CMD_CTRL_YAW))
-            cmd |= CMD_CTRL_YAW;
-        if (m_pInputMap->GetBool(CMD_CTRL_PITCH))
-            cmd |= CMD_CTRL_PITCH;
-        if (m_pInputMap->GetBool(CMD_CTRL_ROLL))
+        if (Input::IsDown(MouseButton::Left))
+            cmd |= CMD_CTRL_YAW | CMD_CTRL_PITCH;
+        if (Input::IsDown(MouseButton::Right))
             cmd |= CMD_CTRL_ROLL;
     }
 
@@ -100,11 +61,11 @@ void FlyCameraModule::Update(const float /*fDeltaTime*/)
     if (bRotate != pFW->IsMouseCaptured())
         pFW->CaptureMouse(bRotate);
 
-    int mouseX, mouseY;
-    pFW->GetMouseMovement(mouseX, mouseY);
+    float mouseX, mouseY;
+    Input::GetMouseMovement(mouseX, mouseY);
     const Vec2i viewportSize = GetApp().GetViewportSize();
-    const float horizontalAngle = (float)mouseX / (float)viewportSize[0] * CameraSettings::RotationSpeed;
-    const float verticalAngle = (float)mouseY / (float)viewportSize[1] * CameraSettings::RotationSpeed;
+    const float horizontalAngle = mouseX / (float)viewportSize[0] * CameraSettings::RotationSpeed;
+    const float verticalAngle = mouseY / (float)viewportSize[1] * CameraSettings::RotationSpeed;
 
     // Update camera rotation matrix
     if (cmd & CMD_CTRL_PITCH)

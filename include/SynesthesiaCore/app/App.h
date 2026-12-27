@@ -4,8 +4,6 @@
 #include <string>
 #include <vector>
 
-#include <gainput/gainput.h>
-
 #include <gmtl/gmtl.h>
 
 namespace SynesthesiaCore
@@ -24,6 +22,7 @@ namespace SynesthesiaCore
     // Read at startup, so set these in the constructor of the application
     struct StartupSettings
     {
+        static const char* WindowTitle;
         static bool ShowConsole;        // Show the loading log. Debug builds keep the console open until exit
         static bool KeepDisplayAwake;   // Keep the display and the system from going to sleep
         static bool ShowBuildInfo;      // Add the configuration, platform and build time to the window's title
@@ -46,8 +45,6 @@ namespace SynesthesiaCore
         const std::string GetLoadingError() const;
         void Update(const float fDeltaTime);
         void Draw();
-
-        gainput::InputManager* GetInputManager() { return m_pInputManager; }
 
         // The size of the window's client area at the beginning of this frame's update
         const gmtl::Vec2i GetViewportSize() const { return m_vViewportSize; }
@@ -105,8 +102,6 @@ namespace SynesthesiaCore
 
         std::mutex m_tResInitMutex;
         bool m_bAppResourcesLoaded;
-
-        gainput::InputManager* m_pInputManager;
 
         std::vector<Module*> m_arrModules;
 

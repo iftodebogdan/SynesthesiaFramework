@@ -3,6 +3,7 @@
 
 A static library with the parts that every application built on [Synesthesia3D](external/Synesthesia3D/README.md) needs besides its own rendering:
 - Window, main loop, clock and startup, with resources loaded on all CPU cores
+- Keyboard, mouse and touch input
 - Fullscreen, borderless and windowed modes, resolution, refresh rate and VSync
 - Render resources (models, textures, shaders, render targets) declared as global objects
 - Shader constants shared between HLSL and C++: a shader's constants are C++ variables

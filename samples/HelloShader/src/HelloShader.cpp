@@ -23,6 +23,9 @@ static SynesthesiaCore::Shader HelloShaderProgram("shaders/HelloShader.hlsl");
 // The smallest useful application: a spinning cube, a shader and a camera to fly around with
 class HelloShader : public SynesthesiaCore::App
 {
+public:
+    HelloShader() { SynesthesiaCore::StartupSettings::WindowTitle = "HelloShader"; }
+
 protected:
     bool OnInit() override;
     void OnLoadResources() override;

@@ -2,21 +2,18 @@
 
 #include <string>
 
+struct SDL_Window;
+union SDL_Event;
+struct tagMSG;
+
 namespace SynesthesiaCore
 {
+    // The application's window and its main loop
     class Framework
     {
     public:
-        Framework()
-            : m_nExitCode(0)
-            , m_bQuit(false)
-            , m_bAppReady(false)
-            , m_bPauseRendering(false)
-            , m_bPauseUpdate(false)
-            , m_eWindowMode(WM_WINDOWED)
-            , m_szTitle("PLACEHOLDER")
-        { m_pInstance = this; };
-        virtual ~Framework() { m_pInstance = nullptr; };
+        Framework() { m_pInstance = this; }
+        ~Framework() { m_pInstance = nullptr; }
 
         // Runs the application from start to exit and returns the exit code
         int Run();
@@ -30,22 +27,24 @@ namespace SynesthesiaCore
         const bool  IsWindowed() const { return m_eWindowMode == WM_WINDOWED; }
         const bool  IsBorderlessWindow() const { return m_eWindowMode == WM_BORDERLESS; }
 
-        // While the mouse is captured, the cursor is hidden and GetMouseMovement() returns how far
-        // the mouse has moved since the last frame, in pixels. Losing the focus ends the capture.
-        virtual void CaptureMouse(const bool bCapture) = 0;
+        // While the mouse is captured, the cursor is hidden and Input::GetMouseMovement()
+        // returns how far the mouse has moved. Losing the focus ends the capture.
+        void        CaptureMouse(const bool bCapture);
         const bool  IsMouseCaptured() const { return m_bMouseCaptured; }
-        void        GetMouseMovement(int& x, int& y) const { x = m_nMouseMovementX; y = m_nMouseMovementY; }
 
-        // Low level, platform specific functionality required by the application
-        virtual void ShowCursor(const bool bShow) = 0;
-        virtual bool IsCursorHidden() = 0;
-        virtual void SetCursorAtPos(const int x, const int y) = 0;
-        virtual void GetClientArea(int& left, int& top, int& right, int& bottom) = 0;
-        virtual void GetWindowArea(int& left, int& top, int& right, int& bottom) = 0;
+        // Input::GetText() only returns text while this is enabled. On devices
+        // without a keyboard, it also shows the one on the screen.
+        void        EnableTextInput(const bool bEnable);
 
-        virtual void OnSwitchToFullscreenMode() { m_eWindowMode = WM_FULLSCREEN; }
-        virtual void OnSwitchToWindowedMode() { m_eWindowMode = WM_WINDOWED; }
-        virtual void OnSwitchToBorderlessWindowedMode() { m_eWindowMode = WM_BORDERLESS; }
+        void ShowCursor(const bool bShow);
+        bool IsCursorHidden();
+        void SetCursorAtPos(const int x, const int y);
+        void GetClientArea(int& left, int& top, int& right, int& bottom);
+        void GetWindowArea(int& left, int& top, int& right, int& bottom);
+
+        void OnSwitchToFullscreenMode();
+        void OnSwitchToWindowedMode();
+        void OnSwitchToBorderlessWindowedMode();
 
         void Quit() { m_bQuit = true; }
         const std::string& GetWindowTitle() { return m_szTitle; }
@@ -53,22 +52,31 @@ namespace SynesthesiaCore
         void PauseRendering(const bool pauseEnable) { m_bPauseRendering = pauseEnable; }
         void PauseUpdate(const bool pauseEnable) { m_bPauseUpdate = pauseEnable; }
 
-    protected:
+    private:
         // Creates the main window, hidden, and returns its native handle, or null if that fails
-        virtual void* OpenMainWindow() = 0;
-        virtual void ShowMainWindow() = 0;
-        virtual void CloseMainWindow() = 0;
+        void* OpenMainWindow();
+        void ShowMainWindow();
+        void CloseMainWindow();
 
-        // Handles the messages that have arrived since the last call and passes them to the
-        // application's input manager. Sets m_bQuit and m_nExitCode when asked to quit.
-        virtual void ProcessMessages() = 0;
+        // Handles what has happened since the last call and passes the user's input to Input
+        void ProcessMessages();
+        void HandleEvent(const SDL_Event& event);
+        void PumpWindowMessages();
+        bool HandleTouch(const tagMSG& msg);
+        static bool IsAnyKeyHeld();
+        void OnMouseMove(const float x, const float y);
+        void OnTouch(const float x, const float y, const bool bDown);
 
         // The console that shows the loading log. Closing it does nothing if it isn't open.
-        virtual void OpenConsole() = 0;
-        virtual void CloseConsole() = 0;
+        void OpenConsole();
+        void CloseConsole();
 
-        virtual void KeepDisplayAwake(const bool bEnable) = 0;
-        virtual void ShowError(const char* const szMessage) = 0;
+        void KeepDisplayAwake(const bool bEnable);
+        void ShowError(const char* const szMessage);
+        static std::string GetBuildTimestamp();
+
+        // Advances the application's clock, then updates the application
+        void UpdateApp();
 
         enum WindowMode
         {
@@ -76,21 +84,26 @@ namespace SynesthesiaCore
             WM_BORDERLESS,
             WM_FULLSCREEN,
             WM_MAX
-        } m_eWindowMode;
+        } m_eWindowMode = WM_WINDOWED;
 
-        int m_nExitCode;
-        bool m_bQuit;
-        bool m_bAppReady;       // All resources are loaded
-        bool m_bPauseRendering; // Pause rendering when not in focus
-        bool m_bPauseUpdate;
-        bool m_bMouseCaptured = false;
-        int m_nMouseMovementX = 0;
-        int m_nMouseMovementY = 0;
+        SDL_Window* m_pWindow = nullptr;
         std::string m_szTitle;
-        static Framework* m_pInstance;
+        int m_nExitCode = 0;
+        bool m_bQuit = false;
+        bool m_bAppReady = false;       // All resources are loaded
+        bool m_bPauseRendering = false; // Pause rendering when not in focus
+        bool m_bPauseUpdate = false;
+        bool m_bConsoleOpen = false;
 
-    private:
-        // Advances the application's clock, then updates the application
-        void UpdateApp();
+        bool m_bMouseCaptured = false;
+        bool m_bSkipMouseMovement = false;
+        bool m_bTouch = false;          // The last click was a finger
+        bool m_bFingerDown = false;
+        float m_fFingerX = 0.f;
+        float m_fFingerY = 0.f;
+        float m_fCaptureX = 0.f;        // Where the cursor was when the mouse was captured
+        float m_fCaptureY = 0.f;
+
+        static Framework* m_pInstance;
     };
 }

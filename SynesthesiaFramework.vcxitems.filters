@@ -40,6 +40,12 @@
     <Filter Include="src\modules">
       <UniqueIdentifier>{7fddc6ed-9936-532f-8a76-704d0f4f03e4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\platform">
+      <UniqueIdentifier>{2d6b7f04-93c1-4b58-a7de-5f0c8e1a4b37}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\platform\sdl">
+      <UniqueIdentifier>{c85e1a92-4f7d-4e06-b3a1-6d2f9b70c5e8}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\render">
       <UniqueIdentifier>{0b414b92-ee60-53c7-a047-0e0b556523fc}</UniqueIdentifier>
     </Filter>
@@ -52,6 +58,9 @@
       <Filter>src\app</Filter>
     </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)src\app\Framework.cpp">
+      <Filter>src\app</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\app\Input.cpp">
       <Filter>src\app</Filter>
     </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)src\app\Time.cpp">
@@ -68,6 +77,12 @@
     </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)src\modules\ProfilerModule.cpp">
       <Filter>src\modules</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\platform\sdl\FrameworkSDL.cpp">
+      <Filter>src\platform\sdl</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\platform\sdl\main.cpp">
+      <Filter>src\platform\sdl</Filter>
     </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)src\render\ArtistParameter.cpp">
       <Filter>src\render</Filter>
@@ -98,7 +113,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\app\Framework.h">
       <Filter>include\SynesthesiaCore\app</Filter>
     </ClInclude>
-    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\app\FrameworkResource.h">
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\app\Input.h">
       <Filter>include\SynesthesiaCore\app</Filter>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\app\Time.h">

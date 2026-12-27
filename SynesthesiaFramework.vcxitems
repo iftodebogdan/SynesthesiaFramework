@@ -14,11 +14,14 @@
   <ItemGroup>
     <ClCompile Include="$(MSBuildThisFileDirectory)src\app\App.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)src\app\Framework.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\app\Input.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)src\app\Time.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)src\modules\FlyCameraModule.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)src\modules\ImGuiModule.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)src\modules\Module.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)src\modules\ProfilerModule.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\platform\sdl\FrameworkSDL.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\platform\sdl\main.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)src\render\ArtistParameter.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)src\render\RenderPass.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)src\render\RenderResource.cpp" />
@@ -32,7 +35,7 @@
   <ItemGroup>
     <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\app\App.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\app\Framework.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\app\FrameworkResource.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\app\Input.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\app\Time.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\modules\FlyCameraModule.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\modules\ImGuiModule.h" />

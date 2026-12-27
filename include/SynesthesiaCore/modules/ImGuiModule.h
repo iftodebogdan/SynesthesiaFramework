@@ -16,12 +16,6 @@ namespace Synesthesia3D
     class VertexBuffer;
 }
 
-namespace gainput
-{
-    class InputDeviceMouse;
-    class InputDeviceKeyboard;
-}
-
 namespace SynesthesiaCore
 {
     // Adds an ImGui user interface
@@ -62,10 +56,6 @@ namespace SynesthesiaCore
 
         bool m_bHasFocus;
         bool m_bOpaqueImages;
-
-        // Input devices
-        gainput::InputDeviceKeyboard* m_pKeyboardDevice;
-        gainput::InputDeviceMouse* m_pMouseDevice;
 
         struct DrawCommand
         {

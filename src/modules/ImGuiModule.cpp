@@ -1,7 +1,5 @@
 #include "stdafx.h"
 
-#include <gainput/gainput.h>
-
 #include <imgui.h>
 #include <imgui_internal.h>
 
@@ -16,6 +14,8 @@ using namespace Synesthesia3D;
 
 #include <SynesthesiaCore/modules/ImGuiModule.h>
 #include <SynesthesiaCore/app/App.h>
+#include <SynesthesiaCore/app/Framework.h>
+#include <SynesthesiaCore/app/Input.h>
 #include <SynesthesiaCore/render/RenderResource.h>
 #include <SynesthesiaCore/render/ResourceDeclarations.h>
 #include <SynesthesiaCore/app/Time.h>
@@ -36,8 +36,6 @@ ImGuiModule::ImGuiModule(App& app)
     : Module(app)
     , m_bHasFocus(false)
     , m_bOpaqueImages(false)
-    , m_pKeyboardDevice(nullptr)
-    , m_pMouseDevice(nullptr)
     , m_nCurrBufferIdx(0u)
     , m_pFontTexture(nullptr)
 {
@@ -51,33 +49,29 @@ ImGuiModule::ImGuiModule(App& app)
 
 bool ImGuiModule::Init()
 {
-    gainput::InputManager& inputManager = *GetApp().GetInputManager();
-    m_pMouseDevice = inputManager.CreateAndGetDevice<gainput::InputDeviceMouse>();
-    m_pKeyboardDevice = inputManager.CreateAndGetDevice<gainput::InputDeviceKeyboard>();
-
     ImGuiIO& io = ImGui::GetIO();
     io.IniFilename = nullptr;
     io.RenderDrawListsFn = nullptr;
 
-    io.KeyMap[ImGuiKey_Tab]         = gainput::KeyTab;
-    io.KeyMap[ImGuiKey_LeftArrow]   = gainput::KeyLeft;
-    io.KeyMap[ImGuiKey_RightArrow]  = gainput::KeyRight;
-    io.KeyMap[ImGuiKey_UpArrow]     = gainput::KeyUp;
-    io.KeyMap[ImGuiKey_DownArrow]   = gainput::KeyDown;
-    io.KeyMap[ImGuiKey_PageUp]      = gainput::KeyPageUp;
-    io.KeyMap[ImGuiKey_PageDown]    = gainput::KeyPageDown;
-    io.KeyMap[ImGuiKey_Home]        = gainput::KeyHome;
-    io.KeyMap[ImGuiKey_End]         = gainput::KeyEnd;
-    io.KeyMap[ImGuiKey_Delete]      = gainput::KeyDelete;
-    io.KeyMap[ImGuiKey_Backspace]   = gainput::KeyBackSpace;
-    io.KeyMap[ImGuiKey_Enter]       = gainput::KeyReturn;
-    io.KeyMap[ImGuiKey_Escape]      = gainput::KeyEscape;
-    io.KeyMap[ImGuiKey_A]           = gainput::KeyA;
-    io.KeyMap[ImGuiKey_C]           = gainput::KeyC;
-    io.KeyMap[ImGuiKey_V]           = gainput::KeyV;
-    io.KeyMap[ImGuiKey_X]           = gainput::KeyX;
-    io.KeyMap[ImGuiKey_Y]           = gainput::KeyY;
-    io.KeyMap[ImGuiKey_Z]           = gainput::KeyZ;
+    io.KeyMap[ImGuiKey_Tab]         = (int)Key::Tab;
+    io.KeyMap[ImGuiKey_LeftArrow]   = (int)Key::Left;
+    io.KeyMap[ImGuiKey_RightArrow]  = (int)Key::Right;
+    io.KeyMap[ImGuiKey_UpArrow]     = (int)Key::Up;
+    io.KeyMap[ImGuiKey_DownArrow]   = (int)Key::Down;
+    io.KeyMap[ImGuiKey_PageUp]      = (int)Key::PageUp;
+    io.KeyMap[ImGuiKey_PageDown]    = (int)Key::PageDown;
+    io.KeyMap[ImGuiKey_Home]        = (int)Key::Home;
+    io.KeyMap[ImGuiKey_End]         = (int)Key::End;
+    io.KeyMap[ImGuiKey_Delete]      = (int)Key::Delete;
+    io.KeyMap[ImGuiKey_Backspace]   = (int)Key::Backspace;
+    io.KeyMap[ImGuiKey_Enter]       = (int)Key::Enter;
+    io.KeyMap[ImGuiKey_Escape]      = (int)Key::Escape;
+    io.KeyMap[ImGuiKey_A]           = (int)Key::A;
+    io.KeyMap[ImGuiKey_C]           = (int)Key::C;
+    io.KeyMap[ImGuiKey_V]           = (int)Key::V;
+    io.KeyMap[ImGuiKey_X]           = (int)Key::X;
+    io.KeyMap[ImGuiKey_Y]           = (int)Key::Y;
+    io.KeyMap[ImGuiKey_Z]           = (int)Key::Z;
 
     return true;
 }
@@ -105,6 +99,8 @@ void ImGuiModule::BeginUI()
     UpdateImGuiInput();
 
     ImGui::NewFrame();
+
+    Framework::GetInstance()->EnableTextInput(io.WantTextInput);
 }
 
 void ImGuiModule::EndUI()
@@ -132,43 +128,9 @@ void ImGuiModule::EndUI()
 
 void ImGuiModule::Update(const float /*fDeltaTime*/)
 {
-    if (const gainput::InputManager* const pInputManager = GetApp().GetInputManager())
-    {
-        const unsigned int maxButtonsDown = 32;
-        gainput::DeviceButtonSpec buttonsDown[maxButtonsDown];
-        const unsigned int reportedNumButtonsDown = (unsigned int)pInputManager->GetAnyButtonDown(buttonsDown, maxButtonsDown);
-
-        // Ignore mouse axes, they're always active
-        unsigned int numButtonsDown = reportedNumButtonsDown;
-        for (unsigned int i = 0; i < reportedNumButtonsDown; i++)
-        {
-            if (pInputManager->GetDevice(buttonsDown[i].deviceId)->GetType() == gainput::InputDevice::DT_MOUSE)
-            {
-                if (buttonsDown[i].buttonId == gainput::MouseAxisX || buttonsDown[i].buttonId == gainput::MouseAxisY)
-                {
-                    numButtonsDown--;
-                }
-            }
-        }
-
-        if (numButtonsDown == 0)
-        {
-            if (m_bHasFocus)
-            {
-                if (!ImGui::IsAnyWindowHovered() && !ImGui::IsAnyItemActive())
-                {
-                    m_bHasFocus = false;
-                }
-            }
-            else
-            {
-                if (ImGui::IsAnyWindowHovered() || ImGui::IsAnyItemActive())
-                {
-                    m_bHasFocus = true;
-                }
-            }
-        }
-    }
+    // The focus does not change hands in the middle of a click or a key press
+    if (!Input::IsAnythingDown())
+        m_bHasFocus = ImGui::IsAnyWindowHovered() || ImGui::IsAnyItemActive();
 
     if (const ImGuiWindow* const navWindow = ImGui::GetCurrentContext()->NavWindow)
     {
@@ -186,78 +148,29 @@ void ImGuiModule::UpdateImGuiInput()
 {
     ImGuiIO& io = ImGui::GetIO();
 
-    // Pass current mouse position to ImGui
-    io.MousePos.x = m_pMouseDevice->GetFloat(gainput::MouseAxisX) * io.DisplaySize.x;
-    io.MousePos.y = m_pMouseDevice->GetFloat(gainput::MouseAxisY) * io.DisplaySize.y;
+    // The backbuffer can have another size than the window
+    const Vec2i viewportSize = GetApp().GetViewportSize();
+    Input::GetMousePosition(io.MousePos.x, io.MousePos.y);
+    io.MousePos.x *= io.DisplaySize.x / viewportSize[0];
+    io.MousePos.y *= io.DisplaySize.y / viewportSize[1];
 
-    // Pass input to ImGui
+    // Without the focus, nothing is pressed as far as the UI is concerned
+    io.MouseDown[0] = m_bHasFocus && Input::IsDown(MouseButton::Left);
+    io.MouseDown[1] = m_bHasFocus && Input::IsDown(MouseButton::Right);
+    io.MouseDown[2] = m_bHasFocus && Input::IsDown(MouseButton::Middle);
+
+    for (int key = 0; key < (int)Key::Count; key++)
+        io.KeysDown[key] = m_bHasFocus && Input::IsDown((Key)key);
+
+    io.KeyCtrl = io.KeysDown[(int)Key::LeftCtrl] || io.KeysDown[(int)Key::RightCtrl];
+    io.KeyShift = io.KeysDown[(int)Key::LeftShift] || io.KeysDown[(int)Key::RightShift];
+    io.KeyAlt = io.KeysDown[(int)Key::LeftAlt] || io.KeysDown[(int)Key::RightAlt];
+    io.KeySuper = io.KeysDown[(int)Key::LeftSuper] || io.KeysDown[(int)Key::RightSuper];
+
     if (m_bHasFocus)
     {
-        io.MouseDown[0] = m_pMouseDevice->GetBool(gainput::MouseButtonLeft);
-        io.MouseDown[1] = m_pMouseDevice->GetBool(gainput::MouseButtonRight);
-        io.MouseDown[2] = m_pMouseDevice->GetBool(gainput::MouseButtonMiddle);
-
-        io.MouseWheel += m_pMouseDevice->GetBool(gainput::MouseButtonWheelUp) ? 1.f : 0.f;
-        io.MouseWheel -= m_pMouseDevice->GetBool(gainput::MouseButtonWheelDown) ? 1.f : 0.f;
-
-        io.AddInputCharacter(m_pKeyboardDevice->GetNextCharacter());
-
-        io.KeysDown[gainput::KeyTab] = m_pKeyboardDevice->GetBool(gainput::KeyTab);
-        io.KeysDown[gainput::KeyLeft] = m_pKeyboardDevice->GetBool(gainput::KeyLeft);
-        io.KeysDown[gainput::KeyRight] = m_pKeyboardDevice->GetBool(gainput::KeyRight);
-        io.KeysDown[gainput::KeyUp] = m_pKeyboardDevice->GetBool(gainput::KeyUp);
-        io.KeysDown[gainput::KeyDown] = m_pKeyboardDevice->GetBool(gainput::KeyDown);
-        io.KeysDown[gainput::KeyPageUp] = m_pKeyboardDevice->GetBool(gainput::KeyPageUp);
-        io.KeysDown[gainput::KeyPageDown] = m_pKeyboardDevice->GetBool(gainput::KeyPageDown);
-        io.KeysDown[gainput::KeyHome] = m_pKeyboardDevice->GetBool(gainput::KeyHome);
-        io.KeysDown[gainput::KeyEnd] = m_pKeyboardDevice->GetBool(gainput::KeyEnd);
-        io.KeysDown[gainput::KeyDelete] = m_pKeyboardDevice->GetBool(gainput::KeyDelete);
-        io.KeysDown[gainput::KeyBackSpace] = m_pKeyboardDevice->GetBool(gainput::KeyBackSpace);
-        io.KeysDown[gainput::KeyReturn] = m_pKeyboardDevice->GetBool(gainput::KeyReturn);
-        io.KeysDown[gainput::KeyEscape] = m_pKeyboardDevice->GetBool(gainput::KeyEscape);
-        io.KeysDown[gainput::KeyA] = m_pKeyboardDevice->GetBool(gainput::KeyA) && (m_pKeyboardDevice->GetBool(gainput::KeyCtrlL) || m_pKeyboardDevice->GetBool(gainput::KeyCtrlR));
-        io.KeysDown[gainput::KeyC] = m_pKeyboardDevice->GetBool(gainput::KeyC) && (m_pKeyboardDevice->GetBool(gainput::KeyCtrlL) || m_pKeyboardDevice->GetBool(gainput::KeyCtrlR));
-        io.KeysDown[gainput::KeyV] = m_pKeyboardDevice->GetBool(gainput::KeyV) && (m_pKeyboardDevice->GetBool(gainput::KeyCtrlL) || m_pKeyboardDevice->GetBool(gainput::KeyCtrlR));
-        io.KeysDown[gainput::KeyX] = m_pKeyboardDevice->GetBool(gainput::KeyX) && (m_pKeyboardDevice->GetBool(gainput::KeyCtrlL) || m_pKeyboardDevice->GetBool(gainput::KeyCtrlR));
-        io.KeysDown[gainput::KeyY] = m_pKeyboardDevice->GetBool(gainput::KeyY) && (m_pKeyboardDevice->GetBool(gainput::KeyCtrlL) || m_pKeyboardDevice->GetBool(gainput::KeyCtrlR));
-        io.KeysDown[gainput::KeyZ] = m_pKeyboardDevice->GetBool(gainput::KeyZ) && (m_pKeyboardDevice->GetBool(gainput::KeyCtrlL) || m_pKeyboardDevice->GetBool(gainput::KeyCtrlR));
-
-        io.KeyCtrl = m_pKeyboardDevice->GetBool(gainput::KeyCtrlL) || m_pKeyboardDevice->GetBool(gainput::KeyCtrlR);
-        io.KeyShift = m_pKeyboardDevice->GetBool(gainput::KeyShiftL) || m_pKeyboardDevice->GetBool(gainput::KeyShiftR);
-        io.KeyAlt = m_pKeyboardDevice->GetBool(gainput::KeyAltL) || m_pKeyboardDevice->GetBool(gainput::KeyAltR) || m_pKeyboardDevice->GetBool(gainput::KeyAltGr);
-        io.KeySuper = m_pKeyboardDevice->GetBool(gainput::KeySuperL) || m_pKeyboardDevice->GetBool(gainput::KeySuperR);
-    }
-    else
-    {
-        // Reset input if UI is not in focus
-        io.MouseDown[0] = false;
-        io.MouseDown[1] = false;
-        io.MouseDown[2] = false;
-
-        io.KeysDown[gainput::KeyTab] = false;
-        io.KeysDown[gainput::KeyLeft] = false;
-        io.KeysDown[gainput::KeyRight] = false;
-        io.KeysDown[gainput::KeyUp] = false;
-        io.KeysDown[gainput::KeyDown] = false;
-        io.KeysDown[gainput::KeyPageUp] = false;
-        io.KeysDown[gainput::KeyPageDown] = false;
-        io.KeysDown[gainput::KeyHome] = false;
-        io.KeysDown[gainput::KeyEnd] = false;
-        io.KeysDown[gainput::KeyDelete] = false;
-        io.KeysDown[gainput::KeyBackSpace] = false;
-        io.KeysDown[gainput::KeyReturn] = false;
-        io.KeysDown[gainput::KeyEscape] = false;
-        io.KeysDown[gainput::KeyA] = false;
-        io.KeysDown[gainput::KeyC] = false;
-        io.KeysDown[gainput::KeyV] = false;
-        io.KeysDown[gainput::KeyX] = false;
-        io.KeysDown[gainput::KeyY] = false;
-        io.KeysDown[gainput::KeyZ] = false;
-
-        io.KeyCtrl = false;
-        io.KeyShift = false;
-        io.KeyAlt = false;
-        io.KeySuper = false;
+        io.MouseWheel += Input::GetMouseWheel();
+        io.AddInputCharactersUTF8(Input::GetText().c_str());
     }
 }
 

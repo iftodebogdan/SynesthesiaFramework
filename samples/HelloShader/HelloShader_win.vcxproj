@@ -59,9 +59,6 @@
       <PreprocessorDefinitions>WIN32;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AdditionalIncludeDirectories>$(ProjectDir)shaders;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
-    <ResourceCompile>
-      <AdditionalIncludeDirectories>$(FrameworkRoot)include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-    </ResourceCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
@@ -93,9 +90,6 @@
   <ItemGroup>
     <ProjectReference Include="..\..\SynesthesiaFramework_win.vcxproj">
       <Project>{5e1d3b6a-8c2f-4f0e-9a47-3d7b2c61f0a8}</Project>
-    </ProjectReference>
-    <ProjectReference Include="..\..\external\gainput\gainput_win.vcxproj">
-      <Project>{84a40273-6042-41ce-8da8-cd1d538e1fc1}</Project>
     </ProjectReference>
     <ProjectReference Include="..\..\external\Synesthesia3D\Synesthesia3D_win.vcxproj">
       <Project>{42b90f7f-e5d8-4b7f-be74-cac4da86c76f}</Project>

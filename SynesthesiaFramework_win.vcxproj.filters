@@ -15,14 +15,8 @@
     <ClCompile Include="src\platform\windows\FrameworkWin.cpp">
       <Filter>src\platform\windows</Filter>
     </ClCompile>
-    <ClCompile Include="src\platform\windows\main.cpp">
-      <Filter>src\platform\windows</Filter>
-    </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="src\platform\windows\FrameworkWin.h">
-      <Filter>src\platform\windows</Filter>
-    </ClInclude>
     <ClInclude Include="src\platform\windows\targetver.h">
       <Filter>src\platform\windows</Filter>
     </ClInclude>
