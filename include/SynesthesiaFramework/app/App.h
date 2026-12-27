@@ -36,6 +36,8 @@ namespace SynesthesiaFramework
         App();
         virtual ~App();
 
+        static App* const GetInstance() { return m_pInstance; }
+
         // Called by the framework
         bool InitRenderer(void* hWnd);
         bool Init();
@@ -113,11 +115,11 @@ namespace SynesthesiaFramework
 
         std::vector<Module*> m_arrModules;
 
+        static App* m_pInstance;
+
         friend class Module;
     };
 
     // Defined by the client. The framework calls it once at startup and deletes the application at exit.
     App* CreateApp();
-
-    extern App* AppMain;
 }

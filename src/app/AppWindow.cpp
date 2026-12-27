@@ -18,7 +18,7 @@ namespace SynesthesiaFramework
 
     int AppWindow::Run()
     {
-        AppMain = CreateApp();
+        App* const pApp = CreateApp();
 
         if (StartupSettings::ShowConsole)
             OpenConsole();
@@ -31,11 +31,11 @@ namespace SynesthesiaFramework
         const char* szError = nullptr;
         if (!pWindow)
             szError = "The window could not be created.";
-        else if (!AppMain->InitRenderer(pWindow))
+        else if (!pApp->InitRenderer(pWindow))
             szError = "The graphics device could not be created.\n\n"
                 "Make sure that the graphics driver is installed. This can also happen while the PC is locked, "
                 "or when a Remote Desktop session is disconnected.";
-        else if (!AppMain->Init())
+        else if (!pApp->Init())
             szError = "The application could not be initialized.";
 
         if (szError)
@@ -60,10 +60,10 @@ namespace SynesthesiaFramework
         std::vector<std::thread> arrThreads;
         for (unsigned int i = 0; i < nThreadCount; i++)
         {
-            arrThreads.emplace_back([i, nThreadCount, &nThreadsRunning, &nTotalTicks]
+            arrThreads.emplace_back([pApp, i, nThreadCount, &nThreadsRunning, &nTotalTicks]
             {
                 const unsigned long long startTicks = Time::GetTicks();
-                AppMain->LoadResources(i, nThreadCount);
+                pApp->LoadResources(i, nThreadCount);
                 nTotalTicks += Time::GetTicks() - startTicks;
                 nThreadsRunning--;
             });
@@ -79,13 +79,13 @@ namespace SynesthesiaFramework
                 UpdateApp();
 
                 if (!IsRenderingPaused())
-                    AppMain->Draw();
+                    pApp->Draw();
                 else
                     std::this_thread::sleep_for(std::chrono::milliseconds(1));
             }
             else if (nThreadsRunning == 0)
             {
-                const std::string loadingError = AppMain->GetLoadingError();
+                const std::string loadingError = pApp->GetLoadingError();
                 if (!loadingError.empty())
                 {
                     ShowError(loadingError.c_str());
@@ -108,9 +108,8 @@ namespace SynesthesiaFramework
         for (std::thread& thread : arrThreads)
             thread.join();
 
-        AppMain->Release();
-        delete AppMain;
-        AppMain = nullptr;
+        pApp->Release();
+        delete pApp;
 
         CloseMainWindow();
         CloseConsole();
@@ -121,6 +120,6 @@ namespace SynesthesiaFramework
     void AppWindow::UpdateApp()
     {
         Time::NewFrame(IsUpdatePaused());
-        AppMain->Update(Time::GetDeltaTime());
+        App::GetInstance()->Update(Time::GetDeltaTime());
     }
 }

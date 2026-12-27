@@ -15,7 +15,7 @@ Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before reading sources: sectio
 ## Rules
 
 - **Nothing here may depend on a client**: no client names, folders, shaders or constants. Client-specific behaviour goes through a virtual function, a callback or a setting.
-- **No engine changes and no workarounds for engine problems** without asking. The engine is a submodule in `external/Synesthesia3D`, with its own `AGENTS.md`.
+- **No workarounds for engine problems.** The engine is a submodule in `external/Synesthesia3D`, with its own `AGENTS.md`. Change it when a clean solution needs that, and ask first if the change is large or touches its public API.
 - **Each external library has one owner that sets it up** (section 6 of the architecture document). Wrap a library when that makes it easier to replace or to use, not when the wrapper would only repeat its functions. SDL3 is wrapped: only `src/platform/sdl/` uses it, behind `AppWindow` and `Input`. ImGui is used directly.
 - Optional features are modules, not base classes.
 - Prefer a direct call over an extension point that would have one or two users.

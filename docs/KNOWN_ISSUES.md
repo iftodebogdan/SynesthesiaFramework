@@ -7,3 +7,4 @@ Unless an entry says otherwise, it was found by reading the code and has **not b
 | Where | Problem | Suggested fix |
 |---|---|---|
 | Debug builds | the Visual Leak Detector bundled with the engine can crash in its own startup, before any framework code runs. Seen once in about 18 launches on x64 | needs a change in the engine |
+| `AppWindow::CaptureMouse()` | when alt-tab ends looking around, the cursor appears in the middle of the window instead of where it was. Seen in the input tests, not investigated | |

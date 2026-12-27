@@ -15,7 +15,7 @@ using namespace SynesthesiaFramework;
 using namespace gmtl;
 using namespace std;
 
-App* SynesthesiaFramework::AppMain = nullptr;
+App* App::m_pInstance = nullptr;
 
 const char* StartupSettings::WindowTitle = "";
 bool StartupSettings::ShowConsole = false;
@@ -38,12 +38,12 @@ App::App()
     : m_bDisplayModeChanged(false)
     , m_bAppResourcesLoaded(false)
 {
-
+    m_pInstance = this;
 }
 
 App::~App()
 {
-
+    m_pInstance = nullptr;
 }
 
 bool App::InitRenderer(void* hWnd)

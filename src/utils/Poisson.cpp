@@ -1,3 +1,18 @@
+/**
+ * \file Poisson.cpp
+ * \brief
+ *
+ * Poisson Disk Points Generator
+ *
+ * \version 1.1.2
+ * \date 09/04/2015
+ * \author Sergey Kosarevsky, 2014-2015
+ * \author support@linderdaum.com   http://www.linderdaum.com   http://blog.linderdaum.com
+ *
+ * https://github.com/corporateshark/poisson-disk-generator
+ * MIT license, see Poisson.LICENSE.txt
+ */
+
 // Fast Poisson Disk Sampling in Arbitrary Dimensions
 // http://people.cs.ubc.ca/~rbridson/docs/bridson-siggraph07-poissondisk.pdf
 
@@ -23,6 +38,9 @@
 #include <SynesthesiaFramework/utils/Poisson.h>
 
 namespace SynesthesiaFramework
+{
+
+namespace
 {
 
 ///////////////// User selectable parameters ///////////////////////////////
@@ -146,6 +164,8 @@ sPoint GenerateRandomPointAround( const sPoint& P, float MinDist )
     return sPoint( X, Y );
 }
 
+}
+
 std::vector<sPoint> GeneratePoissonPoints( float MinDist, int NewPointsCount, size_t NumPoints )
 {
     rd = new std::random_device();
@@ -202,6 +222,9 @@ std::vector<sPoint> GeneratePoissonPoints( float MinDist, int NewPointsCount, si
 
     return SamplePoints;
 }
+
+namespace
+{
 
 #if defined( __GNUC__ )
 #   define GCC_PACK(n) __attribute__((packed,aligned(n)))
@@ -322,6 +345,8 @@ void PrintBanner()
     std::cout << std::endl;
     std::cout << "Usage: Poisson [density-map-rgb24.bmp]" << std::endl;
     std::cout << std::endl;
+}
+
 }
 
 }

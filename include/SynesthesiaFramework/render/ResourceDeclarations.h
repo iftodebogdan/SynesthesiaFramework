@@ -9,11 +9,10 @@
 
 #include <SynesthesiaFramework/render/RenderResource.h>
 
-#define CREATE_MODEL_HANDLE(NAME) extern SynesthesiaFramework::Model NAME
-#define CREATE_TEXTURE_HANDLE(NAME) extern SynesthesiaFramework::Texture NAME
-#define CREATE_SHADER_HANDLE(NAME) extern SynesthesiaFramework::Shader NAME
-#define CREATE_RENDER_TARGET_HANDLE(NAME) extern SynesthesiaFramework::RenderTarget NAME
-#define SWAP_RENDER_TARGET_HANDLES(RT1, RT2) { SynesthesiaFramework::RenderTarget* const TEMP = RT1; RT1 = RT2; RT2 = TEMP; }
+#define SYN_DECLARE_MODEL(NAME) extern SynesthesiaFramework::Model NAME
+#define SYN_DECLARE_TEXTURE(NAME) extern SynesthesiaFramework::Texture NAME
+#define SYN_DECLARE_SHADER(NAME) extern SynesthesiaFramework::Shader NAME
+#define SYN_DECLARE_RENDER_TARGET(NAME) extern SynesthesiaFramework::RenderTarget NAME
 
 namespace SynesthesiaFramework
 {
@@ -32,18 +31,18 @@ namespace SynesthesiaFramework
     };
 }
 
-#define SHADER_RESOURCE(NAME, TYPE) \
+#define SYN_SHADER_RESOURCE(NAME, TYPE) \
 struct NAME##Tag { static const char* Name() { return #NAME; } }; \
 static SynesthesiaFramework::ShaderConstantTemplate<TYPE>& NAME = SynesthesiaFramework::ShaderResource<NAME##Tag, TYPE>::Get()
 
 // These are also what the shaders use to declare their textures and constant buffers
-#define TEXTURE_1D_RESOURCE(TEX_NAME) SHADER_RESOURCE(TEX_NAME, Synesthesia3D::s3dSampler1D)
-#define TEXTURE_2D_RESOURCE(TEX_NAME) SHADER_RESOURCE(TEX_NAME, Synesthesia3D::s3dSampler2D)
-#define TEXTURE_3D_RESOURCE(TEX_NAME) SHADER_RESOURCE(TEX_NAME, Synesthesia3D::s3dSampler3D)
-#define TEXTURE_CUBE_RESOURCE(TEX_NAME) SHADER_RESOURCE(TEX_NAME, Synesthesia3D::s3dSamplerCUBE)
+#define TEXTURE_1D_RESOURCE(TEX_NAME) SYN_SHADER_RESOURCE(TEX_NAME, Synesthesia3D::s3dSampler1D)
+#define TEXTURE_2D_RESOURCE(TEX_NAME) SYN_SHADER_RESOURCE(TEX_NAME, Synesthesia3D::s3dSampler2D)
+#define TEXTURE_3D_RESOURCE(TEX_NAME) SYN_SHADER_RESOURCE(TEX_NAME, Synesthesia3D::s3dSampler3D)
+#define TEXTURE_CUBE_RESOURCE(TEX_NAME) SYN_SHADER_RESOURCE(TEX_NAME, Synesthesia3D::s3dSamplerCUBE)
 #define CBUFFER_RESOURCE(CBUFFER_NAME, CBUFFER_BODY) \
 struct CBUFFER_NAME##ConstantTable \
 { \
     CBUFFER_BODY \
 }; \
-SHADER_RESOURCE(CBUFFER_NAME##Params, CBUFFER_NAME##ConstantTable)
+SYN_SHADER_RESOURCE(CBUFFER_NAME##Params, CBUFFER_NAME##ConstantTable)

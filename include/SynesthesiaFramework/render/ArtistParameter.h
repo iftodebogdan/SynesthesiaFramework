@@ -2,6 +2,7 @@
 
 #include <assert.h>
 #include <string>
+#include <typeinfo>
 #include <vector>
 
 namespace SynesthesiaFramework
@@ -70,3 +71,12 @@ namespace SynesthesiaFramework
         static const unsigned long long*        GetTypeHashes();
     };
 }
+
+#define SYN_CONCAT2(x, y) x##y
+#define SYN_CONCAT(x, y) SYN_CONCAT2(x, y)
+#define SYN_UNIQUE_NAME SYN_CONCAT(ArtistParam, __COUNTER__)
+
+// For source files only: in a header, every file that includes it would create the parameter again
+#define SYN_DEFINE_ARTIST_PARAMETER(Name, Desc, Category, Param, StepVal, DefaultVal) SynesthesiaFramework::ArtistParameter SYN_UNIQUE_NAME (Name, Desc, Category, & Param, nullptr, StepVal, typeid(Param).hash_code(), DefaultVal)
+#define SYN_DEFINE_ARTIST_BOOLPARAM(Name, Desc, Category, Param, DefaultVal) SYN_DEFINE_ARTIST_PARAMETER(Name, Desc, Category, Param, 1.f, DefaultVal)
+#define SYN_DEFINE_ARTIST_DROPDOWN(Name, Desc, Category, ItemList, SelectedItemIdx) SynesthesiaFramework::ArtistParameter SYN_UNIQUE_NAME (Name, Desc, Category, & ItemList, & SelectedItemIdx, 0.f, SynesthesiaFramework::ArtistParameter::GetDropdownTypeHash(), 0.f)

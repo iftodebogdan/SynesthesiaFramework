@@ -67,7 +67,7 @@ Headers are included with their full path: `<SynesthesiaFramework/app/App.h>`.
 
 | Header | Declares |
 |---|---|
-| `app/App.h` | `App`, `StartupSettings`, `WindowSettings`, `CreateApp()`, `AppMain` |
+| `app/App.h` | `App`, `StartupSettings`, `WindowSettings`, `CreateApp()` |
 | `app/AppWindow.h` | `AppWindow`: runs the application, and is its interface to the platform (window, cursor, mouse capture, text input, pausing, quitting) |
 | `app/Input.h` | `Input`: the keyboard and the mouse, with `Key` and `MouseButton` |
 | `app/Time.h` | `Time`: the application's clock |
@@ -75,9 +75,9 @@ Headers are included with their full path: `<SynesthesiaFramework/app/App.h>`.
 | `modules/ImGuiModule.h`, `ProfilerModule.h`, `FlyCameraModule.h` | the modules, and `CameraSettings` |
 | `render/RenderResource.h` | `RenderResource`, `Model`, `Texture`, `Shader`, `RenderTarget`, `ShaderConstantTemplate` |
 | `render/ResourceDeclarations.h` | macros for declaring resources; also what a shader needs to be included from C++ |
-| `render/ResourceDefinitions.h` | macros for creating resources and artist parameters |
+| `render/ResourceDefinitions.h` | macros for creating resources |
 | `render/RenderPass.h` | `RenderPass`, `IMPLEMENT_RENDER_PASS` |
-| `render/ArtistParameter.h` | `ArtistParameter` |
+| `render/ArtistParameter.h` | `ArtistParameter`, and the macros for creating one |
 
 The names `Model`, `Texture` and `RenderTarget` exist both here and in the engine. The framework's classes wrap the engine's, so a file that opens both namespaces has to qualify them.
 
@@ -202,12 +202,12 @@ A render resource is a **global object** that describes what to load. The framew
 
 ```cpp
 // In a header, for everyone who uses them
-CREATE_SHADER_HANDLE(BloomShader);
-CREATE_RENDER_TARGET_HANDLE(BloomBuffer);
+SYN_DECLARE_SHADER(BloomShader);
+SYN_DECLARE_RENDER_TARGET(BloomBuffer);
 
 // In exactly one source file, which includes ResourceDefinitions.h
-CREATE_SHADER_OBJECT(BloomShader, "shaders/Bloom.hlsl");
-CREATE_DYNAMIC_RENDER_TARGET_OBJECT(BloomBuffer, PF_A16B16G16R16F, 0.25f, 0.25f, PF_NONE);
+SYN_DEFINE_SHADER(BloomShader, "shaders/Bloom.hlsl");
+SYN_DEFINE_DYNAMIC_RENDER_TARGET(BloomBuffer, PF_A16B16G16R16F, 0.25f, 0.25f, PF_NONE);
 ```
 
 - Paths are relative to the working directory, which is the run folder (section 11).
@@ -294,7 +294,7 @@ The macro declares the constructor, the destructor and the four functions below.
 
 An `ArtistParameter` gives a variable a name, a description, a category, a step size and a default value, so that a user interface can list and edit it. The framework keeps the list (`GetParameterCount()`, `GetParameterByIdx()`); displaying it is up to the client.
 
-- Create them with `CREATE_ARTIST_PARAMETER_OBJECT`, `CREATE_ARTIST_BOOLPARAM_OBJECT` and `CREATE_ARTIST_DROPDOWN_OBJECT` from `ResourceDefinitions.h`.
+- Create them with `SYN_DEFINE_ARTIST_PARAMETER`, `SYN_DEFINE_ARTIST_BOOLPARAM` and `SYN_DEFINE_ARTIST_DROPDOWN`.
 - The variable can be a `float`, `int`, `bool` or a shader's `GPU_float`.
 - **The constructor writes the default value into the variable.** A default given anywhere else is overwritten.
 
