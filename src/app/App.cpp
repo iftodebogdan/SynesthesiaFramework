@@ -72,33 +72,10 @@ bool App::Init()
     if (!OnInit())
         return false;
 
-    // Build a list of all available resolutions
     BuildSupportedResolutionList();
-
-    // Set the highest resolution available (hopefully it's the native one...)
-    for (unsigned int i = 0, bestRes = 0; i < m_arrSupportedResolutionList.size(); i++)
-    {
-        const unsigned int resolution = m_arrSupportedResolutionList[i].GetResolution()[0] * m_arrSupportedResolutionList[i].GetResolution()[1];
-        if (bestRes < resolution)
-        {
-            bestRes = resolution;
-            WindowSettings::ResolutionIdx = i;
-        }
-    }
-
-    // Build a list of all available refresh rates for the specified resolution
+    SelectResolution(Vec2i(0, 0));
     BuildSupportedRefreshRateList(m_arrSupportedResolutionList[WindowSettings::ResolutionIdx].GetResolution());
-
-    // Set the highest available refresh rate for the selected resolution
-    for (unsigned int i = 0, bestRefreshRate = 0; i < m_arrSupportedRefreshRateList.size(); i++)
-    {
-        const unsigned int refreshRate = m_arrSupportedRefreshRateList[i].GetRefreshRate();
-        if (bestRefreshRate < refreshRate)
-        {
-            bestRefreshRate = refreshRate;
-            WindowSettings::RefreshRateIdx = i;
-        }
-    }
+    SelectRefreshRate(0);
 
     m_nLastFrameRes = -1;
     m_vLastFrameViewport = Vec2i(-1, -1);
@@ -229,6 +206,12 @@ void App::UpdateDisplayMode()
 
     m_bDisplayModeChanged = false;
 
+    if (m_bDeviceLost && RenderContext->GetDeviceState() != DS_NOT_READY)
+    {
+        m_bDeviceLost = false;
+        UpdateSupportedDisplayModes();
+    }
+
     // Update fullscreen resolution setting
     if (m_nLastFrameRes != -1 ||
         m_vLastFrameViewport != Vec2i(-1, -1) ||
@@ -238,22 +221,14 @@ void App::UpdateDisplayMode()
         {
             BuildSupportedRefreshRateList(m_arrSupportedResolutionList[WindowSettings::ResolutionIdx].GetResolution());
 
-            // Set the highest available refresh rate for the selected resolution
-            for (unsigned int i = 0, bestRefreshRate = 0; i < m_arrSupportedRefreshRateList.size(); i++)
-            {
-                const unsigned int refreshRate = m_arrSupportedRefreshRateList[i].GetRefreshRate();
-                if (bestRefreshRate < refreshRate)
-                {
-                    bestRefreshRate = refreshRate;
-                    WindowSettings::RefreshRateIdx = i;
-                }
-            }
+            SelectRefreshRate(0);
         }
     }
 
     // Set the size of the backbuffer accordingly
     if (!pFW->IsRenderingPaused() &&
-        (m_nLastFrameRes != WindowSettings::ResolutionIdx ||
+        (m_bDisplayModePending ||
+        m_nLastFrameRes != WindowSettings::ResolutionIdx ||
         m_nLastFrameRefreshRate != WindowSettings::RefreshRateIdx ||
         (m_vLastFrameViewport != m_vViewportSize && !WindowSettings::Fullscreen) ||
         m_bLastFrameFullscreen != WindowSettings::Fullscreen ||
@@ -274,7 +249,7 @@ void App::UpdateDisplayMode()
         else if (m_bLastFrameBorderless && !WindowSettings::Borderless && !WindowSettings::Fullscreen)
             pFW->OnSwitchToWindowedMode();
 
-        RenderContext->SetDisplayResolution(
+        const bool bSuccess = RenderContext->SetDisplayResolution(
             WindowSettings::Fullscreen ? m_arrSupportedResolutionList[WindowSettings::ResolutionIdx].GetResolution() : m_vViewportSize,
             Vec2i(0, 0),
             WindowSettings::Fullscreen,
@@ -289,6 +264,14 @@ void App::UpdateDisplayMode()
         m_bLastFrameVSync = WindowSettings::VSync;
 
         m_bDisplayModeChanged = true;
+
+        // Try again when the device is back, but not if the display refuses the mode
+        m_bDisplayModePending = !bSuccess && RenderContext->GetDeviceState() == DS_NOT_READY;
+        if (!bSuccess && !m_bDisplayModePending && WindowSettings::Fullscreen)
+        {
+            WindowSettings::Fullscreen = false;
+            WindowSettings::Borderless = true;
+        }
     }
 }
 
@@ -309,6 +292,62 @@ void App::Draw()
     {
         OnDraw();
         RenderContext->EndFrame();
+    }
+    else
+        m_bDeviceLost = true;
+}
+
+void App::UpdateSupportedDisplayModes()
+{
+    const Vec2i resolution = m_arrSupportedResolutionList[WindowSettings::ResolutionIdx].GetResolution();
+    const unsigned int refreshRate = m_arrSupportedRefreshRateList[WindowSettings::RefreshRateIdx].GetRefreshRate();
+
+    BuildSupportedResolutionList();
+    SelectResolution(resolution);
+    BuildSupportedRefreshRateList(m_arrSupportedResolutionList[WindowSettings::ResolutionIdx].GetResolution());
+    SelectRefreshRate(refreshRate);
+
+    m_nLastFrameRes = WindowSettings::ResolutionIdx;
+    m_bDisplayModePending = true;
+}
+
+void App::SelectResolution(const Vec2i preferred)
+{
+    int highest = 0;
+    for (unsigned int i = 0; i < m_arrSupportedResolutionList.size(); i++)
+    {
+        const Vec2i resolution = m_arrSupportedResolutionList[i].GetResolution();
+        if (resolution == preferred)
+        {
+            WindowSettings::ResolutionIdx = i;
+            return;
+        }
+
+        if (resolution[0] * resolution[1] > highest)
+        {
+            highest = resolution[0] * resolution[1];
+            WindowSettings::ResolutionIdx = i;
+        }
+    }
+}
+
+void App::SelectRefreshRate(const unsigned int preferred)
+{
+    unsigned int highest = 0;
+    for (unsigned int i = 0; i < m_arrSupportedRefreshRateList.size(); i++)
+    {
+        const unsigned int refreshRate = m_arrSupportedRefreshRateList[i].GetRefreshRate();
+        if (refreshRate == preferred)
+        {
+            WindowSettings::RefreshRateIdx = i;
+            return;
+        }
+
+        if (refreshRate > highest)
+        {
+            highest = refreshRate;
+            WindowSettings::RefreshRateIdx = i;
+        }
     }
 }
 

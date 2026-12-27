@@ -68,6 +68,8 @@ namespace SynesthesiaCore
 
     private:
         void UpdateDisplayMode();
+        // The display may be another one after the device was lost
+        void UpdateSupportedDisplayModes();
 
         bool GetSupportedResolutionListImpl(unsigned int idx, const char** out_text);
         bool GetSupportedRefreshRateListImpl(unsigned int idx, const char** out_text);
@@ -75,10 +77,16 @@ namespace SynesthesiaCore
         void BuildSupportedResolutionList();
         void BuildSupportedRefreshRateList(const gmtl::Vec2i resolution);
 
+        // These pick the highest entry of the list if the preferred one is not in it
+        void SelectResolution(const gmtl::Vec2i preferred);
+        void SelectRefreshRate(const unsigned int preferred);
+
         int m_nLastFrameRes, m_nLastFrameRefreshRate;
         gmtl::Vec2i m_vViewportSize, m_vLastFrameViewport;
         bool m_bLastFrameFullscreen, m_bLastFrameBorderless, m_bLastFrameVSync;
         bool m_bDisplayModeChanged;
+        bool m_bDisplayModePending = false;
+        bool m_bDeviceLost = false;
 
         struct SupportedResolution
         {
