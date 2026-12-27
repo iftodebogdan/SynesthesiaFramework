@@ -1,6 +1,6 @@
 # Instructions for AI agents
 
-The Synesthesia framework: a static library (C++, Windows) with everything an application built on the [Synesthesia3D](https://github.com/iftodebogdan/Synesthesia3D) engine needs besides its own rendering. Its first client is [GITechDemo](https://github.com/iftodebogdan/GITechDemo).
+The Synesthesia framework: a static library (C++, Windows) with everything an application built on the [Synesthesia3D](https://github.com/iftodebogdan/Synesthesia3D) graphics layer needs besides its own rendering. Its first client is [GITechDemo](https://github.com/iftodebogdan/GITechDemo).
 
 ## Start here
 
@@ -16,7 +16,7 @@ The Synesthesia framework: a static library (C++, Windows) with everything an ap
 ## Rules
 
 - **Nothing here may depend on a client**: no client names, folders, shaders or constants. Client-specific behaviour goes through a virtual function, a callback or a setting.
-- **No workarounds for engine problems.** The engine is a submodule in `external/Synesthesia3D`, with its own `AGENTS.md`. Change it when a clean solution needs that, and ask first if the change is large or touches its public API.
+- **No workarounds for problems of the graphics layer.** Synesthesia3D is a submodule in `external/Synesthesia3D`, with its own `AGENTS.md`. Change it when a clean solution needs that, and ask first if the change is large or touches its public API.
 - **Each external library has one owner that sets it up** (section 6 of the architecture document). Wrap a library when that makes it easier to replace or to use, not when the wrapper would only repeat its functions. SDL3 is wrapped: only `src/platform/sdl/` uses it, behind `AppWindow` and `Input`. ImGui is used directly.
 - Optional features are modules, not base classes.
 - Prefer a direct call over an extension point that would have one or two users.
@@ -42,7 +42,7 @@ MSBuild.exe samples\HelloShader\HelloShader.sln -m -p:Configuration=<Debug|Profi
 
 ## Changes in more than one repository
 
-- Applications pin a commit of the framework, and the framework pins a commit of the engine. When a change here needs one in the engine, commit and push the engine first, and move the pin in the same commit as the change.
+- Applications pin a commit of the framework, and the framework pins a commit of Synesthesia3D. When a change here needs one there, commit and push that one first, and move the pin in the same commit as the change.
 - Never rewrite published history, because a pinned commit must not disappear.
 - Links to other repositories are full GitHub links. Relative ones do not work across submodules there.
 

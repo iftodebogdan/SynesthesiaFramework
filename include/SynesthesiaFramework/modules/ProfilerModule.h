@@ -11,7 +11,7 @@ namespace SynesthesiaFramework
     class RenderPass;
 
     // Shows the CPU and GPU time of every render pass. GPU timings are only available when
-    // the engine's profile markers are enabled, i.e. in Debug and Profile builds.
+    // Synesthesia3D's profile markers are enabled, i.e. in Debug and Profile builds.
     class ProfilerModule : public Module
     {
     public:

@@ -28,12 +28,12 @@ The framework's structure, contracts and pitfalls, so that a change can start he
 
 ## 2. Overview
 
-The framework sits between the engine and an application (the "client"):
+The framework sits between the graphics layer and an application (the "client"):
 
 ```text
 client        its App class, render passes, pipeline, shaders, user interface content
 framework     window, main loop, loading, display modes, render resources, passes, modules
-engine        Synesthesia3D: thin abstraction over Direct3D 9
+Synesthesia3D thin graphics layer over Direct3D 9
 ```
 
 - It is one **static library**, `SynesthesiaFramework`, with its public headers in `include/SynesthesiaFramework/` and everything in the namespace `SynesthesiaFramework`.
@@ -56,7 +56,7 @@ src/platform/windows/                  what SDL3 does not have (message loop, lo
 shaders/SynesthesiaFramework/          Common.hlsli (for every shader), ImGui.hlsl
 external/                              Synesthesia3D (git submodule), SDL3 (headers and binaries), imgui
 samples/HelloShader/                   the smallest client, with its own solution
-scripts/                               Python: helpers, and the build of the engine's asset tools
+scripts/                               Python: helpers, and the build of Synesthesia3D's asset tools
 tools/                                 Python 2.7 and vswhere, used by the scripts
 docs/                                  this document and the known issues
 ```
@@ -79,7 +79,7 @@ Headers are included with their full path: `<SynesthesiaFramework/app/App.h>`.
 | `render/RenderPass.h` | `RenderPass`, `IMPLEMENT_RENDER_PASS` |
 | `render/ArtistParameter.h` | `ArtistParameter`, and the macros for creating one |
 
-The names `Model`, `Texture` and `RenderTarget` exist both here and in the engine. The framework's classes wrap the engine's, so a file that opens both namespaces has to qualify them.
+The names `Model`, `Texture` and `RenderTarget` exist both here and in Synesthesia3D. The framework's classes wrap those, so a file that opens both namespaces has to qualify them.
 
 ## 4. Application and lifecycle
 
@@ -101,12 +101,12 @@ The entry point (`main()` in `src/platform/sdl/main.cpp`) is in the library. A c
 | `OnInit()` | once, on the main thread. The renderer exists, but no resources are loaded. Returning `false` ends the application with an error |
 | `OnLoadResources()` | once, **on a loading thread** |
 | `OnUpdate(fDeltaTime)` | every frame. Required |
-| `OnDraw()` | every frame, between the engine's `BeginFrame()` and `EndFrame()`. Skipped while the device is lost. Required |
+| `OnDraw()` | every frame, between the renderer's `BeginFrame()` and `EndFrame()`. Skipped while the device is lost. Required |
 | `OnRelease()` | once, at exit. The renderer and the resources still exist |
 
 `Init()`, `Release()`, `LoadResources()`, `Update()` and `Draw()` are called by the framework, not by the client.
 
-`App` always owns a renderer. An application that draws nothing would use the engine's null renderer; `App::InitRenderer()` has the call, commented out, but no setting for it yet.
+`App` always owns a renderer. An application that draws nothing would use Synesthesia3D's null renderer; `App::InitRenderer()` has the call, commented out, but no setting for it yet.
 
 ### Startup
 
@@ -219,7 +219,7 @@ SYN_DEFINE_DYNAMIC_RENDER_TARGET(BloomBuffer, PF_A16B16G16R16F, 0.25f, 0.25f, PF
 
 **Rules:**
 
-- `RenderTarget::Enable()` and `Disable()` nest like the engine's: disable only the active one.
+- `RenderTarget::Enable()` and `Disable()` nest like Synesthesia3D's: disable only the active one.
 - `RenderResource::GetResourceList()` is a `ThreadSafeList`: a `Reader` or `Writer` keeps it locked for as long as it exists. Meanwhile, don't create or delete a resource, and don't call `GetResourceCountByType()`: they lock the list too.
 - `RenderTarget::SetOnChangeActiveRenderTarget()` sets a callback for every such change. A null target stands for the back buffer.
 - A client can add a resource type: derive from `RenderResource`, use a type value starting at `RES_CLIENT_BEGIN` and override `GetResourceTypeName()`, `Init()` and `Free()`. `Init()` must call `RenderResource::Init()` first and stop if that returns `false`, and set `bIsInitialized` at the end. If loading fails, it must set `bHasFailed` instead and return `false`: other threads may be waiting for one of the two.
@@ -306,7 +306,7 @@ Visual Studio 2022 or later, toolset v143, C++14. The configurations are Debug, 
 |---|---|
 | `SynesthesiaFramework.vcxitems` (+`.filters`) | the list of platform independent files; no settings |
 | `SynesthesiaFramework_win.vcxproj` (+`.filters`) | library settings and the Windows files; imports the `.vcxitems` |
-| `SynesthesiaFramework.props` | for clients: include paths of the framework, the engine and ImGui, and `FrameworkRoot`. Links SDL3 and copies its DLL next to the application. Also imports the engine's `.props`, which does the same for the engine's DLL |
+| `SynesthesiaFramework.props` | for clients: include paths of the framework, Synesthesia3D and ImGui, and `FrameworkRoot`. Links SDL3 and copies its DLL next to the application. Also imports `Synesthesia3D.props`, which does the same for Synesthesia3D's DLL |
 | `SynesthesiaFramework.targets` | for clients: shader rules. Import it **after** `Microsoft.Cpp.targets` |
 
 Every project builds into a `build` folder next to itself:
@@ -331,11 +331,11 @@ Visual Studio's shader editor (HLSL Tools) ignores the project. It finds include
 
 ### Things to know
 
-- `_DEBUG` and `_PROFILE` decide whether the engine's profile markers, and the framework's timers, exist. A client must define them as the framework's project does.
+- `_DEBUG` and `_PROFILE` decide whether Synesthesia3D's profile markers, and the framework's timers, exist. A client must define them as the framework's project does.
 - The library is built without whole program optimization. With it, linking a client took minutes, and the 32-bit linker ran out of memory.
 - `Directory.Build.props` selects the 64-bit build tools for the same reason. A client should have such a file for its own projects.
-- SDL's DLL has the architecture in its name, like the engine's, so that 32-bit and 64-bit programs can share a folder.
-- `scripts/build_tools.py [x86|x64]` builds the engine's asset tools in Release, for clients that compile assets.
+- SDL's DLL has the architecture in its name, like Synesthesia3D's, so that 32-bit and 64-bit programs can share a folder.
+- `scripts/build_tools.py [x86|x64]` builds Synesthesia3D's asset tools in Release, for clients that compile assets.
 
 ## 12. How to make common changes
 
@@ -372,6 +372,6 @@ Known defects are listed in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
 The window and input code uses SDL3, which also runs on Linux, macOS, Android and iOS. A port would add a sibling of `src/platform/windows/` with the few functions that are there, and SDL's library for that platform. What currently stands in the way:
 
-- the engine's only real backend is Direct3D 9, and `AppWindow::OpenMainWindow()` gives it a Windows handle;
+- Synesthesia3D's only real backend is Direct3D 9, and `AppWindow::OpenMainWindow()` gives it a Windows handle;
 - ImGui's clipboard functions are its own Windows ones; SDL has portable ones;
 - the build is Visual Studio only.

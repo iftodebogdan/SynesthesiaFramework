@@ -893,7 +893,7 @@ namespace SynesthesiaFramework
         RenderTarget* const pOldTarget = GetActiveRenderTarget();
         pRenderTarget->Enable();
         ms_vActiveRenderTargets.push_back(this);
-        // The engine keeps its own stack; both must agree on what is being rendered to
+        // Synesthesia3D keeps its own stack; both must agree on what is being rendered to
         assert((GetActiveRenderTarget() ? GetActiveRenderTarget()->pRenderTarget : nullptr) == Synesthesia3D::RenderTarget::GetActiveRenderTarget());
 
         if (ms_pfnOnChangeActiveRT)
@@ -907,7 +907,7 @@ namespace SynesthesiaFramework
 
         pRenderTarget->Disable();
         ms_vActiveRenderTargets.pop_back();
-        // The engine keeps its own stack; both must agree on what is being rendered to
+        // Synesthesia3D keeps its own stack; both must agree on what is being rendered to
         assert((GetActiveRenderTarget() ? GetActiveRenderTarget()->pRenderTarget : nullptr) == Synesthesia3D::RenderTarget::GetActiveRenderTarget());
 
         if (ms_pfnOnChangeActiveRT)

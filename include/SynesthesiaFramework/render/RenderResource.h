@@ -299,7 +299,7 @@ namespace SynesthesiaFramework
         Synesthesia3D::PixelFormat eDepthStencilFormat;
         bool bIsDynamic;
 
-        // Mirrors the engine's own stack of active render targets, holding the framework's objects
+        // Mirrors Synesthesia3D's own stack of active render targets, holding the framework's objects
         static std::vector<RenderTarget*> ms_vActiveRenderTargets;
         static RenderTarget* const GetActiveRenderTarget() { return ms_vActiveRenderTargets.empty() ? nullptr : ms_vActiveRenderTargets.back(); }
         static OnChangeActiveRTFn ms_pfnOnChangeActiveRT;

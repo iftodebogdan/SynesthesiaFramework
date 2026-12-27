@@ -1,5 +1,5 @@
 ## Synesthesia framework
-###### Application framework for the Synesthesia3D rendering engine
+###### Application framework for the Synesthesia3D graphics layer
 
 A static library with the parts that every application built on [Synesthesia3D](https://github.com/iftodebogdan/Synesthesia3D) needs besides its own rendering:
 - Window, main loop, clock and startup, with resources loaded on all CPU cores
@@ -15,13 +15,13 @@ A static library with the parts that every application built on [Synesthesia3D](
 It contains no render passes and no rendering pipeline: those belong to the application. The first one built on it is [GITechDemo](https://github.com/iftodebogdan/GITechDemo), a global illumination demo.
 
 ### Getting started
-You will need Visual Studio 2022 (or a newer version with the v143 platform toolset installed). The engine is a git submodule, so clone the repository together with it, or run `git submodule update --init` afterwards:
+You will need Visual Studio 2022 (or a newer version with the v143 platform toolset installed). Synesthesia3D is a git submodule, so clone the repository together with it, or run `git submodule update --init` afterwards:
 
 ```
 git clone --recursive https://github.com/iftodebogdan/SynesthesiaFramework.git
 ```
 
-The engine's [README](https://github.com/iftodebogdan/Synesthesia3D#readme) lists the hardware requirements and the runtimes needed to run an application.
+Synesthesia3D's [README](https://github.com/iftodebogdan/Synesthesia3D#readme) lists the hardware requirements and the runtimes needed to run an application.
 
 ###### Try the sample
 Open "samples\HelloShader\HelloShader.sln" and press F5, or build it from a Developer Command Prompt:
