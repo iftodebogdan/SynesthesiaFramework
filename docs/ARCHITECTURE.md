@@ -61,7 +61,7 @@ tools/                                 Python 2.7 and vswhere, used by the scrip
 docs/                                  this document and the known issues
 ```
 
-At the root: `SynesthesiaFramework.vcxitems` (file list), `SynesthesiaFramework_win.vcxproj` (library settings and the Windows files), `SynesthesiaFramework.props` and `SynesthesiaFramework.targets` (for clients).
+At the root: `SynesthesiaFramework.vcxitems` (file list), `SynesthesiaFramework_win.vcxproj` (library settings and the Windows files), `SynesthesiaFramework.props` and `SynesthesiaFramework.targets` (for clients), `Directory.Build.props` (64-bit build tools for every project).
 
 Headers are included with their full path: `<SynesthesiaFramework/app/App.h>`.
 
@@ -333,7 +333,7 @@ Visual Studio's shader editor (HLSL Tools) ignores the project. It finds include
 
 - `_DEBUG` and `_PROFILE` decide whether the engine's profile markers, and the framework's timers, exist. A client must define them as the framework's project does.
 - The library is built without whole program optimization. With it, linking a client took minutes, and the 32-bit linker ran out of memory.
-- Prefer the 64-bit build tools (`PreferredToolArchitecture` set to `x64`) for the same reason.
+- `Directory.Build.props` selects the 64-bit build tools for the same reason. A client should have such a file for its own projects.
 - SDL's DLL has the architecture in its name, like the engine's, so that 32-bit and 64-bit programs can share a folder.
 - `scripts/build_tools.py [x86|x64]` builds the engine's asset tools in Release, for clients that compile assets.
 
@@ -343,12 +343,12 @@ Source files have no licence header.
 
 ### Create a client
 
-1. Copy `samples/HelloShader` and rename the files, the project and the class. Give the project a new GUID, in the `.vcxproj` and the `.sln`.
+1. Add the framework to the repository of the client as a git submodule. Copy `samples/HelloShader` and rename the files, the project and the class. Give the project a new GUID, in the `.vcxproj` and the `.sln`.
 2. Correct the `..\..\` paths to the framework in both files.
 3. List your sources as `ClCompile` and your shaders as `AppShader` items.
 4. If you use `ImGuiModule`, add a project reference to `external/imgui/ImGui_win.vcxproj`.
 5. Set your own title (`StartupSettings::WindowTitle`), and supply your own icon with a resource script like the framework's `Framework.rc`, which the sample borrows. The window uses the first icon in the executable.
-6. Copy the `build/` line of `.gitignore`.
+6. Copy the `build/` line of `.gitignore`, and `Directory.Build.props`.
 7. Correct the path in `shaders/shadertoolsconfig.json`, which Visual Studio's shader editor uses.
 
 ### Add a module

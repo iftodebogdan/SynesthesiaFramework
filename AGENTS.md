@@ -1,16 +1,17 @@
 # Instructions for AI agents
 
-The Synesthesia framework: a static library (C++, Windows) with everything an application built on the Synesthesia3D engine needs besides its own rendering. Its first client is GITechDemo.
+The Synesthesia framework: a static library (C++, Windows) with everything an application built on the [Synesthesia3D](https://github.com/iftodebogdan/Synesthesia3D) engine needs besides its own rendering. Its first client is [GITechDemo](https://github.com/iftodebogdan/GITechDemo).
 
 ## Start here
 
-Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before reading sources: sections 1 to 4, then those your task touches.
+1. Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before reading sources: sections 1 to 4, then those your task touches.
+2. For why things are the way they are, see GITechDemo's [work journal](https://github.com/iftodebogdan/GITechDemo/blob/main/docs/ai/journal/README.md): the framework was developed there until 2026-12-27.
 
 ## Keep the records current
 
 - **Update `docs/ARCHITECTURE.md` in the same change** whenever files, structure, public headers, build rules or behaviour change. If it disagrees with the code, the code wins: fix the document.
 - Known defects are in [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md). Delete an entry when you fix it; add defects you find and do not fix.
-- These documents are written for a public repository. No user names, email addresses or machine-specific paths.
+- This repository is public. No user names, email addresses or machine-specific paths in documents.
 
 ## Rules
 
@@ -38,6 +39,12 @@ MSBuild.exe samples\HelloShader\HelloShader.sln -m -p:Configuration=<Debug|Profi
 
 - A change to the framework needs a build of this sample **and** of the client, in all three configurations on both platforms. The sample is not part of any client's solution, so it is easily forgotten.
 - There are no automated tests. A change in behaviour is verified by running the sample and the client.
+
+## Changes in more than one repository
+
+- Applications pin a commit of the framework, and the framework pins a commit of the engine. When a change here needs one in the engine, commit and push the engine first, and move the pin in the same commit as the change.
+- Never rewrite published history, because a pinned commit must not disappear.
+- Links to other repositories are full GitHub links. Relative ones do not work across submodules there.
 
 ## Git
 
