@@ -7,15 +7,15 @@
 // Shader textures and constants are the exception: the macros below create them
 // directly, so any translation unit can include a shader's .hlsl file.
 
-#include <SynesthesiaCore/render/RenderResource.h>
+#include <SynesthesiaFramework/render/RenderResource.h>
 
-#define CREATE_MODEL_HANDLE(NAME) extern SynesthesiaCore::Model NAME
-#define CREATE_TEXTURE_HANDLE(NAME) extern SynesthesiaCore::Texture NAME
-#define CREATE_SHADER_HANDLE(NAME) extern SynesthesiaCore::Shader NAME
-#define CREATE_RENDER_TARGET_HANDLE(NAME) extern SynesthesiaCore::RenderTarget NAME
-#define SWAP_RENDER_TARGET_HANDLES(RT1, RT2) { SynesthesiaCore::RenderTarget* const TEMP = RT1; RT1 = RT2; RT2 = TEMP; }
+#define CREATE_MODEL_HANDLE(NAME) extern SynesthesiaFramework::Model NAME
+#define CREATE_TEXTURE_HANDLE(NAME) extern SynesthesiaFramework::Texture NAME
+#define CREATE_SHADER_HANDLE(NAME) extern SynesthesiaFramework::Shader NAME
+#define CREATE_RENDER_TARGET_HANDLE(NAME) extern SynesthesiaFramework::RenderTarget NAME
+#define SWAP_RENDER_TARGET_HANDLES(RT1, RT2) { SynesthesiaFramework::RenderTarget* const TEMP = RT1; RT1 = RT2; RT2 = TEMP; }
 
-namespace SynesthesiaCore
+namespace SynesthesiaFramework
 {
     // Holds one shader texture or constant, shared by every translation unit that includes
     // the shader. A class template's members can be defined in a header and the linker keeps
@@ -34,7 +34,7 @@ namespace SynesthesiaCore
 
 #define SHADER_RESOURCE(NAME, TYPE) \
 struct NAME##Tag { static const char* Name() { return #NAME; } }; \
-static SynesthesiaCore::ShaderConstantTemplate<TYPE>& NAME = SynesthesiaCore::ShaderResource<NAME##Tag, TYPE>::Get()
+static SynesthesiaFramework::ShaderConstantTemplate<TYPE>& NAME = SynesthesiaFramework::ShaderResource<NAME##Tag, TYPE>::Get()
 
 // These are also what the shaders use to declare their textures and constant buffers
 #define TEXTURE_1D_RESOURCE(TEX_NAME) SHADER_RESOURCE(TEX_NAME, Synesthesia3D::s3dSampler1D)

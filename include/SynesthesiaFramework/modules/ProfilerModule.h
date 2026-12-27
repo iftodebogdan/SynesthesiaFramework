@@ -4,9 +4,9 @@
 #include <unordered_map>
 #include <vector>
 
-#include <SynesthesiaCore/modules/ImGuiModule.h>
+#include <SynesthesiaFramework/modules/ImGuiModule.h>
 
-namespace SynesthesiaCore
+namespace SynesthesiaFramework
 {
     class RenderPass;
 

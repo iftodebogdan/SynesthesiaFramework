@@ -2,7 +2,7 @@
 
 #include <stdlib.h>
 
-namespace SynesthesiaCore
+namespace SynesthesiaFramework
 {
     class Perlin
     {

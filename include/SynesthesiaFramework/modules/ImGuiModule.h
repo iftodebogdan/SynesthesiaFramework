@@ -6,7 +6,7 @@
 
 #include <Synesthesia3D/ResourceData.h>
 
-#include <SynesthesiaCore/modules/Module.h>
+#include <SynesthesiaFramework/modules/Module.h>
 
 namespace Synesthesia3D
 {
@@ -16,7 +16,7 @@ namespace Synesthesia3D
     class VertexBuffer;
 }
 
-namespace SynesthesiaCore
+namespace SynesthesiaFramework
 {
     // Adds an ImGui user interface
     class ImGuiModule : public Module

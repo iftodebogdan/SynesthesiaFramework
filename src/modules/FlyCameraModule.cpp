@@ -3,12 +3,12 @@
 #include <Synesthesia3D/Renderer.h>
 using namespace Synesthesia3D;
 
-#include <SynesthesiaCore/modules/FlyCameraModule.h>
-#include <SynesthesiaCore/app/Framework.h>
-#include <SynesthesiaCore/app/App.h>
-#include <SynesthesiaCore/app/Input.h>
-#include <SynesthesiaCore/app/Time.h>
-using namespace SynesthesiaCore;
+#include <SynesthesiaFramework/modules/FlyCameraModule.h>
+#include <SynesthesiaFramework/app/AppWindow.h>
+#include <SynesthesiaFramework/app/App.h>
+#include <SynesthesiaFramework/app/Input.h>
+#include <SynesthesiaFramework/app/Time.h>
+using namespace SynesthesiaFramework;
 using namespace gmtl;
 
 bool CameraSettings::InfiniteProjection = true;
@@ -28,8 +28,8 @@ FlyCameraModule::FlyCameraModule(App& app)
 
 void FlyCameraModule::Update(const float /*fDeltaTime*/)
 {
-    Framework* const pFW = Framework::GetInstance();
-    if (!pFW)
+    AppWindow* const pWindow = AppWindow::GetInstance();
+    if (!pWindow)
         return;
 
     // Handle user input
@@ -58,8 +58,8 @@ void FlyCameraModule::Update(const float /*fDeltaTime*/)
     }
 
     const bool bRotate = (cmd & (CMD_CTRL_PITCH | CMD_CTRL_YAW | CMD_CTRL_ROLL)) != 0;
-    if (bRotate != pFW->IsMouseCaptured())
-        pFW->CaptureMouse(bRotate);
+    if (bRotate != pWindow->IsMouseCaptured())
+        pWindow->CaptureMouse(bRotate);
 
     float mouseX, mouseY;
     Input::GetMouseMovement(mouseX, mouseY);

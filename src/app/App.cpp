@@ -6,16 +6,16 @@
 #include <Synesthesia3D/Renderer.h>
 using namespace Synesthesia3D;
 
-#include <SynesthesiaCore/app/App.h>
-#include <SynesthesiaCore/app/Framework.h>
-#include <SynesthesiaCore/modules/Module.h>
-#include <SynesthesiaCore/render/RenderResource.h>
-#include <SynesthesiaCore/app/Time.h>
-using namespace SynesthesiaCore;
+#include <SynesthesiaFramework/app/App.h>
+#include <SynesthesiaFramework/app/AppWindow.h>
+#include <SynesthesiaFramework/modules/Module.h>
+#include <SynesthesiaFramework/render/RenderResource.h>
+#include <SynesthesiaFramework/app/Time.h>
+using namespace SynesthesiaFramework;
 using namespace gmtl;
 using namespace std;
 
-App* SynesthesiaCore::AppMain = nullptr;
+App* SynesthesiaFramework::AppMain = nullptr;
 
 const char* StartupSettings::WindowTitle = "";
 bool StartupSettings::ShowConsole = false;
@@ -62,7 +62,7 @@ bool App::InitRenderer(void* hWnd)
 
 bool App::Init()
 {
-    Framework* const pFW = Framework::GetInstance();
+    AppWindow* const pWindow = AppWindow::GetInstance();
     Renderer* const RenderContext = Renderer::GetInstance();
 
     for (Module* const module : m_arrModules)
@@ -80,8 +80,8 @@ bool App::Init()
     m_nLastFrameRes = -1;
     m_vLastFrameViewport = Vec2i(-1, -1);
     m_nLastFrameRefreshRate = -1;
-    m_bLastFrameFullscreen = pFW->IsFullscreen();
-    m_bLastFrameBorderless = pFW->IsBorderlessWindow();
+    m_bLastFrameFullscreen = pWindow->IsFullscreen();
+    m_bLastFrameBorderless = pWindow->IsBorderlessWindow();
     m_bLastFrameVSync = RenderContext->GetVSyncStatus();
 
     return true;
@@ -101,8 +101,8 @@ void App::Release()
 
 void App::LoadResources(unsigned int thId, unsigned int thCount)
 {
-    Framework* const pFW = Framework::GetInstance();
-    if (!pFW)
+    AppWindow* const pWindow = AppWindow::GetInstance();
+    if (!pWindow)
         return;
 
     bool bAllInitialized = false;
@@ -189,7 +189,7 @@ void App::Update(const float fDeltaTime)
         return;
 
     int cLeft, cTop, cRight, cBottom;
-    Framework::GetInstance()->GetClientArea(cLeft, cTop, cRight, cBottom);
+    AppWindow::GetInstance()->GetClientArea(cLeft, cTop, cRight, cBottom);
     m_vViewportSize = Vec2i(cRight - cLeft, cBottom - cTop);
 
     UpdateDisplayMode();
@@ -202,7 +202,7 @@ void App::Update(const float fDeltaTime)
 void App::UpdateDisplayMode()
 {
     Renderer* RenderContext = Renderer::GetInstance();
-    Framework* const pFW = Framework::GetInstance();
+    AppWindow* const pWindow = AppWindow::GetInstance();
 
     m_bDisplayModeChanged = false;
 
@@ -226,7 +226,7 @@ void App::UpdateDisplayMode()
     }
 
     // Set the size of the backbuffer accordingly
-    if (!pFW->IsRenderingPaused() &&
+    if (!pWindow->IsRenderingPaused() &&
         (m_bDisplayModePending ||
         m_nLastFrameRes != WindowSettings::ResolutionIdx ||
         m_nLastFrameRefreshRate != WindowSettings::RefreshRateIdx ||
@@ -236,18 +236,18 @@ void App::UpdateDisplayMode()
         m_bLastFrameVSync != WindowSettings::VSync))
     {
         if (!m_bLastFrameFullscreen && WindowSettings::Fullscreen)
-            pFW->OnSwitchToFullscreenMode();
+            pWindow->OnSwitchToFullscreenMode();
         else if (m_bLastFrameFullscreen && !WindowSettings::Fullscreen)
         {
             if (WindowSettings::Borderless)
-                pFW->OnSwitchToBorderlessWindowedMode();
+                pWindow->OnSwitchToBorderlessWindowedMode();
             else
-                pFW->OnSwitchToWindowedMode();
+                pWindow->OnSwitchToWindowedMode();
         }
         else if (!m_bLastFrameBorderless && WindowSettings::Borderless && !WindowSettings::Fullscreen)
-            pFW->OnSwitchToBorderlessWindowedMode();
+            pWindow->OnSwitchToBorderlessWindowedMode();
         else if (m_bLastFrameBorderless && !WindowSettings::Borderless && !WindowSettings::Fullscreen)
-            pFW->OnSwitchToWindowedMode();
+            pWindow->OnSwitchToWindowedMode();
 
         const bool bSuccess = RenderContext->SetDisplayResolution(
             WindowSettings::Fullscreen ? m_arrSupportedResolutionList[WindowSettings::ResolutionIdx].GetResolution() : m_vViewportSize,

@@ -2,7 +2,7 @@
 
 #include <string>
 
-namespace SynesthesiaCore
+namespace SynesthesiaFramework
 {
     // Letters, digits and symbols follow the user's keyboard layout. The keys of the number
     // pad count as the keys that do the same, depending on Num Lock.
@@ -49,13 +49,13 @@ namespace SynesthesiaCore
         static void GetMousePosition(float& x, float& y) { x = ms_fMouseX; y = ms_fMouseY; }
 
         // How far the mouse has moved since the last frame, in pixels, while it is captured
-        // (Framework::CaptureMouse()), and zero otherwise
+        // (AppWindow::CaptureMouse()), and zero otherwise
         static void GetMouseMovement(float& x, float& y) { x = ms_fMouseMovementX; y = ms_fMouseMovementY; }
 
         // How far the wheel has turned since the last frame, in notches. Positive is away from the user.
         static float GetMouseWheel() { return ms_fMouseWheel; }
 
-        // What was typed since the last frame, in UTF-8. Needs Framework::EnableTextInput().
+        // What was typed since the last frame, in UTF-8. Needs AppWindow::EnableTextInput().
         static const std::string& GetText() { return ms_szText; }
 
     private:
@@ -71,6 +71,6 @@ namespace SynesthesiaCore
         static float ms_fMouseWheel;
         static std::string ms_szText;
 
-        friend class Framework;
+        friend class AppWindow;
     };
 }

@@ -12,7 +12,7 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="src\platform\windows\FrameworkWin.cpp">
+    <ClCompile Include="src\platform\windows\AppWindowWin.cpp">
       <Filter>src\platform\windows</Filter>
     </ClCompile>
   </ItemGroup>

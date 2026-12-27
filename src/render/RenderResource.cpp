@@ -15,10 +15,10 @@ using namespace gmtl;
 
 #include <Synesthesia3D/utils/Hash.h>
 
-#include <SynesthesiaCore/render/RenderResource.h>
-using namespace SynesthesiaCore;
+#include <SynesthesiaFramework/render/RenderResource.h>
+using namespace SynesthesiaFramework;
 
-namespace SynesthesiaCore
+namespace SynesthesiaFramework
 {
     std::vector<RenderTarget*> RenderTarget::ms_vActiveRenderTargets;
     RenderTarget::OnChangeActiveRTFn RenderTarget::ms_pfnOnChangeActiveRT = nullptr;

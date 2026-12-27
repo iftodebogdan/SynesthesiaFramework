@@ -30,16 +30,16 @@ It shows a spinning cube. Move with W, A, S and D, hold the left mouse button to
 Copy the sample, which is one source file, one shader and a project file. [Create a client](docs/ARCHITECTURE.md#create-a-client) lists what to change. The smallest application is:
 
 ```cpp
-#include <SynesthesiaCore/app/App.h>
+#include <SynesthesiaFramework/app/App.h>
 
-class MyApp : public SynesthesiaCore::App
+class MyApp : public SynesthesiaFramework::App
 {
 protected:
     void OnUpdate(const float fDeltaTime) override {}
     void OnDraw() override {}
 };
 
-SynesthesiaCore::App* SynesthesiaCore::CreateApp()
+SynesthesiaFramework::App* SynesthesiaFramework::CreateApp()
 {
     return new MyApp;
 }

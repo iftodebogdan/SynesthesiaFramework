@@ -1,4 +1,4 @@
-#include "SynesthesiaCore/Common.hlsli"
+#include "SynesthesiaFramework/Common.hlsli"
 
 CBUFFER_RESOURCE(Hello,
     GPU_float4x4 WorldViewProjMat;

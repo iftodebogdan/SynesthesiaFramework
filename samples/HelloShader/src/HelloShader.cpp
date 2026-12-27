@@ -8,9 +8,9 @@ using namespace gmtl;
 #include <Synesthesia3D/VertexBuffer.h>
 using namespace Synesthesia3D;
 
-#include <SynesthesiaCore/app/App.h>
-#include <SynesthesiaCore/modules/FlyCameraModule.h>
-#include <SynesthesiaCore/render/ResourceDeclarations.h>
+#include <SynesthesiaFramework/app/App.h>
+#include <SynesthesiaFramework/modules/FlyCameraModule.h>
+#include <SynesthesiaFramework/render/ResourceDeclarations.h>
 
 // The shader's constants, as C++ variables
 namespace HLSL
@@ -18,13 +18,13 @@ namespace HLSL
     #include "HelloShader.hlsl"
 }
 
-static SynesthesiaCore::Shader HelloShaderProgram("shaders/HelloShader.hlsl");
+static SynesthesiaFramework::Shader HelloShaderProgram("shaders/HelloShader.hlsl");
 
 // The smallest useful application: a spinning cube, a shader and a camera to fly around with
-class HelloShader : public SynesthesiaCore::App
+class HelloShader : public SynesthesiaFramework::App
 {
 public:
-    HelloShader() { SynesthesiaCore::StartupSettings::WindowTitle = "HelloShader"; }
+    HelloShader() { SynesthesiaFramework::StartupSettings::WindowTitle = "HelloShader"; }
 
 protected:
     bool OnInit() override;
@@ -34,7 +34,7 @@ protected:
     void OnRelease() override;
 
 private:
-    SynesthesiaCore::FlyCameraModule m_tCamera { *this };
+    SynesthesiaFramework::FlyCameraModule m_tCamera { *this };
 
     Handle<VertexFormat> m_hVertexFormat;
     Handle<IndexBuffer> m_hIndexBuffer;
@@ -44,7 +44,7 @@ private:
     float m_fAngle = 0.f;
 };
 
-SynesthesiaCore::App* SynesthesiaCore::CreateApp()
+SynesthesiaFramework::App* SynesthesiaFramework::CreateApp()
 {
     return new HelloShader;
 }

@@ -2,9 +2,9 @@
 
 #include <gmtl/gmtl.h>
 
-#include <SynesthesiaCore/modules/Module.h>
+#include <SynesthesiaFramework/modules/Module.h>
 
-namespace SynesthesiaCore
+namespace SynesthesiaFramework
 {
     struct CameraSettings
     {

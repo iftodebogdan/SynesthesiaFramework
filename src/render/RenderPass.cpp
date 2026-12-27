@@ -5,9 +5,9 @@
 #include <Synesthesia3D/utils/Hash.h>
 using namespace Synesthesia3D;
 
-#include <SynesthesiaCore/app/Time.h>
-#include <SynesthesiaCore/render/RenderPass.h>
-using namespace SynesthesiaCore;
+#include <SynesthesiaFramework/app/Time.h>
+#include <SynesthesiaFramework/render/RenderPass.h>
+using namespace SynesthesiaFramework;
 
 #if ENABLE_PROFILE_MARKERS
 #define SCOPED_CPU_TIMER(ticks) RenderPass::ScopedCPUTimer scopedCPUTimer(ticks)

@@ -1,6 +1,6 @@
 #pragma once
 
-namespace SynesthesiaCore
+namespace SynesthesiaFramework
 {
     class App;
 

@@ -12,25 +12,25 @@
 #include <Synesthesia3D/VertexBuffer.h>
 using namespace Synesthesia3D;
 
-#include <SynesthesiaCore/modules/ImGuiModule.h>
-#include <SynesthesiaCore/app/App.h>
-#include <SynesthesiaCore/app/Framework.h>
-#include <SynesthesiaCore/app/Input.h>
-#include <SynesthesiaCore/render/RenderResource.h>
-#include <SynesthesiaCore/render/ResourceDeclarations.h>
-#include <SynesthesiaCore/app/Time.h>
+#include <SynesthesiaFramework/modules/ImGuiModule.h>
+#include <SynesthesiaFramework/app/App.h>
+#include <SynesthesiaFramework/app/AppWindow.h>
+#include <SynesthesiaFramework/app/Input.h>
+#include <SynesthesiaFramework/render/RenderResource.h>
+#include <SynesthesiaFramework/render/ResourceDeclarations.h>
+#include <SynesthesiaFramework/app/Time.h>
 using namespace gmtl;
 
-namespace SynesthesiaCore
+namespace SynesthesiaFramework
 {
     namespace HLSL
     {
-        #include "SynesthesiaCore/ImGui.hlsl"
+        #include "SynesthesiaFramework/ImGui.hlsl"
     }
 
-    static Shader UIShader("shaders/SynesthesiaCore/ImGui.hlsl");
+    static Shader UIShader("shaders/SynesthesiaFramework/ImGui.hlsl");
 }
-using namespace SynesthesiaCore;
+using namespace SynesthesiaFramework;
 
 ImGuiModule::ImGuiModule(App& app)
     : Module(app)
@@ -100,7 +100,7 @@ void ImGuiModule::BeginUI()
 
     ImGui::NewFrame();
 
-    Framework::GetInstance()->EnableTextInput(io.WantTextInput);
+    AppWindow::GetInstance()->EnableTextInput(io.WantTextInput);
 }
 
 void ImGuiModule::EndUI()

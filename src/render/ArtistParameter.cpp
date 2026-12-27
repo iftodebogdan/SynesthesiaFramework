@@ -4,8 +4,8 @@
 #include <gmtl/gmtl.h>
 #include <Synesthesia3D/utils/Hash.h>
 
-#include <SynesthesiaCore/render/ArtistParameter.h>
-using namespace SynesthesiaCore;
+#include <SynesthesiaFramework/render/ArtistParameter.h>
+using namespace SynesthesiaFramework;
 using namespace std;
 
 vector<ArtistParameter*>& ArtistParameter::GetParameterList()

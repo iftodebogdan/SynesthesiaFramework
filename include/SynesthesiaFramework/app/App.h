@@ -6,7 +6,7 @@
 
 #include <gmtl/gmtl.h>
 
-namespace SynesthesiaCore
+namespace SynesthesiaFramework
 {
     class Module;
 

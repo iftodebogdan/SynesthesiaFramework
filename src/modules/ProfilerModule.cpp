@@ -9,11 +9,11 @@
 #include <Synesthesia3D/Profiler.h>
 using namespace Synesthesia3D;
 
-#include <SynesthesiaCore/modules/ProfilerModule.h>
-#include <SynesthesiaCore/app/App.h>
-#include <SynesthesiaCore/render/RenderPass.h>
-#include <SynesthesiaCore/app/Time.h>
-using namespace SynesthesiaCore;
+#include <SynesthesiaFramework/modules/ProfilerModule.h>
+#include <SynesthesiaFramework/app/App.h>
+#include <SynesthesiaFramework/render/RenderPass.h>
+#include <SynesthesiaFramework/app/Time.h>
+using namespace SynesthesiaFramework;
 using namespace gmtl;
 
 #define FRAMETIME_GRAPH_HEIGHT (100.f)

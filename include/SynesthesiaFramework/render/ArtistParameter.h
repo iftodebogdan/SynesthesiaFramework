@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-namespace SynesthesiaCore
+namespace SynesthesiaFramework
 {
     class ArtistParameter
     {

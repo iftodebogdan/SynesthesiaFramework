@@ -36,7 +36,7 @@ framework     window, main loop, loading, display modes, render resources, passe
 engine        Synesthesia3D: thin abstraction over Direct3D 9
 ```
 
-- It is one **static library**, `SynesthesiaFramework`, with its public headers in `include/SynesthesiaCore/` and everything in the namespace `SynesthesiaCore`.
+- It is one **static library**, `SynesthesiaFramework`, with its public headers in `include/SynesthesiaFramework/` and everything in the namespace `SynesthesiaFramework`.
 - It holds only what is not a render pass or a pipeline. Each client writes those itself.
 - Nothing in it knows about a particular client. Its include paths contain no client folder, so a wrong dependency does not compile.
 - Optional features are **modules**: the client gets one by declaring it as a member of its app. There is no base class per feature.
@@ -46,29 +46,29 @@ A complete client is [samples/HelloShader](../samples/HelloShader/src/HelloShade
 ## 3. Layout
 
 ```text
-include/SynesthesiaCore/app/      App, Framework, Input, Time
-include/SynesthesiaCore/modules/  Module and the modules
-include/SynesthesiaCore/render/   render resources, render passes, artist parameters
-include/SynesthesiaCore/utils/    Perlin noise, Poisson points, Gaussian filter, a list with a lock
-src/                              the implementations, in matching folders, and the precompiled header
-src/platform/sdl/                 entry point, window, input, cursor: everything that uses SDL3
-src/platform/windows/             what SDL3 does not have (message loop, loading console, build time), default icon
-shaders/SynesthesiaCore/          Common.hlsli (for every shader), ImGui.hlsl
-external/                         Synesthesia3D (git submodule), SDL3 (headers and binaries), imgui
-samples/HelloShader/              the smallest client, with its own solution
-scripts/                          Python: helpers, and the build of the engine's asset tools
-tools/                            Python 2.7 and vswhere, used by the scripts
-docs/                             this document and the known issues
+include/SynesthesiaFramework/app/      App, AppWindow, Input, Time
+include/SynesthesiaFramework/modules/  Module and the modules
+include/SynesthesiaFramework/render/   render resources, render passes, artist parameters
+include/SynesthesiaFramework/utils/    Perlin noise, Poisson points, Gaussian filter, a list with a lock
+src/                                   the implementations, in matching folders, and the precompiled header
+src/platform/sdl/                      entry point, window, input, cursor: everything that uses SDL3
+src/platform/windows/                  what SDL3 does not have (message loop, loading console, build time), default icon
+shaders/SynesthesiaFramework/          Common.hlsli (for every shader), ImGui.hlsl
+external/                              Synesthesia3D (git submodule), SDL3 (headers and binaries), imgui
+samples/HelloShader/                   the smallest client, with its own solution
+scripts/                               Python: helpers, and the build of the engine's asset tools
+tools/                                 Python 2.7 and vswhere, used by the scripts
+docs/                                  this document and the known issues
 ```
 
 At the root: `SynesthesiaFramework.vcxitems` (file list), `SynesthesiaFramework_win.vcxproj` (library settings and the Windows files), `SynesthesiaFramework.props` and `SynesthesiaFramework.targets` (for clients).
 
-Headers are included with their full path: `<SynesthesiaCore/app/App.h>`.
+Headers are included with their full path: `<SynesthesiaFramework/app/App.h>`.
 
 | Header | Declares |
 |---|---|
 | `app/App.h` | `App`, `StartupSettings`, `WindowSettings`, `CreateApp()`, `AppMain` |
-| `app/Framework.h` | `Framework`: runs the application, and is its interface to the platform (window, cursor, mouse capture, text input, pausing, quitting) |
+| `app/AppWindow.h` | `AppWindow`: runs the application, and is its interface to the platform (window, cursor, mouse capture, text input, pausing, quitting) |
 | `app/Input.h` | `Input`: the keyboard and the mouse, with `Key` and `MouseButton` |
 | `app/Time.h` | `Time`: the application's clock |
 | `modules/Module.h` | `Module` |
@@ -88,7 +88,7 @@ The names `Model`, `Texture` and `RenderTarget` exist both here and in the engin
 A client derives from `App` and defines `CreateApp()`:
 
 ```cpp
-SynesthesiaCore::App* SynesthesiaCore::CreateApp()
+SynesthesiaFramework::App* SynesthesiaFramework::CreateApp()
 {
     return new MyApp;
 }
@@ -110,7 +110,7 @@ The entry point (`main()` in `src/platform/sdl/main.cpp`) is in the library. A c
 
 ### Startup
 
-`Framework::Run()` drives everything. `Framework` is one class, but its functions are spread over three files: `src/app/Framework.cpp` has what does not depend on the platform, `src/platform/sdl/FrameworkSDL.cpp` what SDL provides, and `src/platform/windows/FrameworkWin.cpp` the rest.
+`AppWindow::Run()` drives everything. `AppWindow` is one class, but its functions are spread over three files: `src/app/AppWindow.cpp` has what does not depend on the platform, `src/platform/sdl/AppWindowSDL.cpp` what SDL provides, and `src/platform/windows/AppWindowWin.cpp` the rest.
 
 1. Calls `CreateApp()`. The app's constructor runs here, after every global object exists. It can set `StartupSettings`. Modules register themselves; nothing is initialized yet.
 2. Creates the window (hidden) and, if `StartupSettings::ShowConsole` is set, the console that shows the loading log.
@@ -125,8 +125,8 @@ If the window, the renderer or the app cannot be initialized, the framework show
 
 ### Frame
 
-1. `Framework::ProcessMessages()` handles SDL's events and passes the user's input to `Input`. It stops after a key or a mouse button is pressed, and the rest waits for the next frame, so that a press shorter than a frame is not missed. The loop over Windows' messages is our own (`PumpWindowMessages()`), because a fast mouse can keep SDL's loop busy for longer than a frame. It passes the messages of a finger directly to `OnTouch()`, which sends the events that SDL would send. Windows would turn them into mouse messages, which takes several milliseconds per tap and holds back the press until the finger is lifted.
-2. `Framework::UpdateApp()`: advances `Time`, then `App::Update()`:
+1. `AppWindow::ProcessMessages()` handles SDL's events and passes the user's input to `Input`. It stops after a key or a mouse button is pressed, and the rest waits for the next frame, so that a press shorter than a frame is not missed. The loop over Windows' messages is our own (`PumpWindowMessages()`), because a fast mouse can keep SDL's loop busy for longer than a frame. It passes the messages of a finger directly to `OnTouch()`, which sends the events that SDL would send. Windows would turn them into mouse messages, which takes several milliseconds per tap and holds back the press until the finger is lifted.
+2. `AppWindow::UpdateApp()`: advances `Time`, then `App::Update()`:
    - reads the size of the window (`GetViewportSize()`);
    - applies changes in `WindowSettings` or the window's size (`HasDisplayModeChanged()` tells the rest of the frame);
    - updates the modules, then calls `OnUpdate()`.
@@ -142,21 +142,21 @@ In Release builds, drawing stops while the window is not in focus; updates conti
 
 - `StartupSettings` holds static variables that are read once, at startup: the title of the window, and whether to show the loading console, keep the display awake, and add the configuration and build time to the title. The title is empty and the others are off by default. Set them in the constructor of the app.
 - `WindowSettings` holds static variables (fullscreen, borderless, resolution, refresh rate, VSync). Change one at any time; the next update applies it. A client can expose them as artist parameters, with `App::GetSupportedResolutionList()` and `GetSupportedRefreshRateList()` filling the dropdowns. A change made while the device is lost is applied when it is back. The lists are then built again, because the display may be another one, for example after a Remote Desktop session is connected from another PC. If the display refuses a fullscreen mode, the app switches to borderless instead.
-- `Time::GetDeltaTime()` is zero while updates are paused (`Framework::PauseUpdate()`). `GetRealDeltaTime()` never pauses: use it for the user interface and the camera. Both are zero, or close to it, on the first frame, so do not divide by them.
-- `Input` holds the state of the keyboard and the mouse for this frame. Letters, digits and symbols follow the keyboard layout. `GetText()` returns what was typed, but only after `Framework::EnableTextInput()`; `ImGuiModule` calls that whenever a text field is active.
-- `Framework::GetInstance()->Quit()` ends the application.
+- `Time::GetDeltaTime()` is zero while updates are paused (`AppWindow::PauseUpdate()`). `GetRealDeltaTime()` never pauses: use it for the user interface and the camera. Both are zero, or close to it, on the first frame, so do not divide by them.
+- `Input` holds the state of the keyboard and the mouse for this frame. Letters, digits and symbols follow the keyboard layout. `GetText()` returns what was typed, but only after `AppWindow::EnableTextInput()`; `ImGuiModule` calls that whenever a text field is active.
+- `AppWindow::GetInstance()->Quit()` ends the application.
 
 ## 5. Modules
 
 A module is an optional feature with its own setup, update and cleanup. The client declares it as a member of its app:
 
 ```cpp
-class MyApp : public SynesthesiaCore::App
+class MyApp : public SynesthesiaFramework::App
 {
     ...
-    SynesthesiaCore::ImGuiModule     m_tImGui    { *this };
-    SynesthesiaCore::ProfilerModule  m_tProfiler { *this, m_tImGui };
-    SynesthesiaCore::FlyCameraModule m_tCamera   { *this };
+    SynesthesiaFramework::ImGuiModule     m_tImGui    { *this };
+    SynesthesiaFramework::ProfilerModule  m_tProfiler { *this, m_tImGui };
+    SynesthesiaFramework::FlyCameraModule m_tCamera   { *this };
 };
 ```
 
@@ -177,7 +177,7 @@ Notes:
 - Pass textures to ImGui as `ImGuiModule::GetTextureID(handle)`. An image whose texture is released before it is drawn is skipped.
 - `ImGuiModule::SetTextureView()` selects the mip level, cube face and depth slice for every image in the frame, and whether to ignore the alpha channel.
 - The profiler needs profile markers, so it shows nothing in Release builds. Pass names must be unique within their parent, because passes are told apart by a hash; `SetRootPass()` checks this in Debug builds.
-- `FlyCameraModule` captures the mouse (`Framework::CaptureMouse()`) while the user looks around. SDL then hides the cursor and reports movements that the pointer speed and acceleration set in Windows do not affect. `CaptureMouse()` handles two peculiarities: SDL would leave the cursor where the movement took it, and over Remote Desktop its first movement can be a jump. For a finger, SDL is not involved in the capture: there is no cursor to hold in place, and starting and ending it takes several milliseconds.
+- `FlyCameraModule` captures the mouse (`AppWindow::CaptureMouse()`) while the user looks around. SDL then hides the cursor and reports movements that the pointer speed and acceleration set in Windows do not affect. `CaptureMouse()` handles two peculiarities: SDL would leave the cursor where the movement took it, and over Remote Desktop its first movement can be a jump. For a finger, SDL is not involved in the capture: there is no cursor to hold in place, and starting and ending it takes several milliseconds.
 - `FlyCameraModule::GetPosition()` is the translation of the view matrix, which is the **negated** world position.
 
 All modules are in the one library. The linker takes only the object files that an application needs, so an app without `ImGuiModule` contains no ImGui code.
@@ -189,10 +189,10 @@ Each library has **one owner that sets it up**. A wrapper is worth it when it ma
 | Library | Owner | Used through |
 |---|---|---|
 | Synesthesia3D | `App` | `Renderer::GetInstance()` |
-| SDL3 (window, input) | `Framework` | `Framework` and `Input` |
+| SDL3 (window, input) | `AppWindow` | `AppWindow` and `Input` |
 | ImGui 1.52 | `ImGuiModule` | `ImGui::` functions |
 
-**SDL3 is wrapped**: only `src/platform/sdl/` uses it, so that it can be replaced there without touching anything else. Its include path is only in the framework's own project. When a client needs something from SDL, add it to `Framework` or `Input`. [external/SDL3/README.md](../external/SDL3/README.md) explains where its files come from and how to update them.
+**SDL3 is wrapped**: only `src/platform/sdl/` uses it, so that it can be replaced there without touching anything else. Its include path is only in the framework's own project. When a client needs something from SDL, add it to `AppWindow` or `Input`. [external/SDL3/README.md](../external/SDL3/README.md) explains where its files come from and how to update them.
 
 A library that the framework itself needs belongs to `App`. An optional one belongs to a module.
 
@@ -229,7 +229,7 @@ CREATE_DYNAMIC_RENDER_TARGET_OBJECT(BloomBuffer, PF_A16B16G16R16F, 0.25f, 0.25f,
 One `.hlsl` file holds a vertex shader (`vsmain`), a pixel shader (`psmain`) and their constants. **The same file is also included from C++**, where the constants become variables:
 
 ```hlsl
-#include "SynesthesiaCore/Common.hlsli"
+#include "SynesthesiaFramework/Common.hlsli"
 
 TEXTURE_2D_RESOURCE(Bloom_Source);
 CBUFFER_RESOURCE(Bloom,
@@ -243,7 +243,7 @@ CBUFFER_RESOURCE(Bloom,
 ```
 
 ```cpp
-#include <SynesthesiaCore/render/ResourceDeclarations.h>
+#include <SynesthesiaFramework/render/ResourceDeclarations.h>
 namespace HLSL
 {
     #include "Bloom.hlsl"
@@ -271,7 +271,7 @@ Shaders are compiled at **run time**, from the files in the run folder. The buil
 `RenderPass` is a node in a tree: the constructor takes the pass's name and its parent. The client creates the root and draws it from `OnDraw()`.
 
 ```cpp
-class BloomPass : public SynesthesiaCore::RenderPass
+class BloomPass : public SynesthesiaFramework::RenderPass
 {
     IMPLEMENT_RENDER_PASS(BloomPass)
 };
@@ -353,7 +353,7 @@ Source files have no licence header.
 
 ### Add a module
 
-1. Derive from `Module`: header in `include/SynesthesiaCore/modules/`, source in `src/modules/`, both added to the `.vcxitems` and `.filters`.
+1. Derive from `Module`: header in `include/SynesthesiaFramework/modules/`, source in `src/modules/`, both added to the `.vcxitems` and `.filters`.
 2. Take `App&` first, then the modules you depend on, and pass those to `Module`.
 3. Do the setup in `Init()` or `OnResourcesLoaded()`. Undo it in `Release()`.
 4. If it needs a library, the module owns the library's setup, and clients use the library directly.
@@ -372,6 +372,6 @@ Known defects are listed in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
 The window and input code uses SDL3, which also runs on Linux, macOS, Android and iOS. A port would add a sibling of `src/platform/windows/` with the few functions that are there, and SDL's library for that platform. What currently stands in the way:
 
-- the engine's only real backend is Direct3D 9, and `Framework::OpenMainWindow()` gives it a Windows handle;
+- the engine's only real backend is Direct3D 9, and `AppWindow::OpenMainWindow()` gives it a Windows handle;
 - ImGui's clipboard functions are its own Windows ones; SDL has portable ones;
 - the build is Visual Studio only.

@@ -13,7 +13,7 @@
     void AllocateResources(); \
     void ReleaseResources();
 
-namespace SynesthesiaCore
+namespace SynesthesiaFramework
 {
     class RenderPass
     {

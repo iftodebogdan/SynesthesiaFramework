@@ -20,9 +20,9 @@
 #include <fstream>
 #include <memory.h>
 
-#include <SynesthesiaCore/utils/Poisson.h>
+#include <SynesthesiaFramework/utils/Poisson.h>
 
-namespace SynesthesiaCore
+namespace SynesthesiaFramework
 {
 
 ///////////////// User selectable parameters ///////////////////////////////

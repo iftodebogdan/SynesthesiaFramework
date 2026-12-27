@@ -2,9 +2,9 @@
 
 #include <SDL3/SDL.h>
 
-#include <SynesthesiaCore/app/Framework.h>
-#include <SynesthesiaCore/app/Input.h>
-using namespace SynesthesiaCore;
+#include <SynesthesiaFramework/app/AppWindow.h>
+#include <SynesthesiaFramework/app/Input.h>
+using namespace SynesthesiaFramework;
 
 static Key ToKey(const SDL_Keycode keycode)
 {
@@ -74,7 +74,7 @@ static MouseButton ToMouseButton(const Uint8 button)
     }
 }
 
-void* Framework::OpenMainWindow()
+void* AppWindow::OpenMainWindow()
 {
     // Let the click that activates the window through
     SDL_SetHint(SDL_HINT_MOUSE_FOCUS_CLICKTHROUGH, "1");
@@ -97,21 +97,21 @@ void* Framework::OpenMainWindow()
     return SDL_GetPointerProperty(SDL_GetWindowProperties(m_pWindow), SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr);
 }
 
-void Framework::ShowMainWindow()
+void AppWindow::ShowMainWindow()
 {
     SDL_MaximizeWindow(m_pWindow);
     SDL_ShowWindow(m_pWindow);
     SDL_RaiseWindow(m_pWindow);
 }
 
-void Framework::CloseMainWindow()
+void AppWindow::CloseMainWindow()
 {
     SDL_DestroyWindow(m_pWindow);
     m_pWindow = nullptr;
     SDL_Quit();
 }
 
-void Framework::ProcessMessages()
+void AppWindow::ProcessMessages()
 {
     PumpWindowMessages();
 
@@ -132,7 +132,7 @@ void Framework::ProcessMessages()
     }
 }
 
-void Framework::HandleEvent(const SDL_Event& event)
+void AppWindow::HandleEvent(const SDL_Event& event)
 {
     switch (event.type)
     {
@@ -195,7 +195,7 @@ void Framework::HandleEvent(const SDL_Event& event)
     }
 }
 
-void Framework::OnMouseMove(const float x, const float y)
+void AppWindow::OnMouseMove(const float x, const float y)
 {
     if (m_bMouseCaptured)
         return;
@@ -206,7 +206,7 @@ void Framework::OnMouseMove(const float x, const float y)
 }
 
 // Sends the same events as SDL does for a finger
-void Framework::OnTouch(const float x, const float y, const bool bDown)
+void AppWindow::OnTouch(const float x, const float y, const bool bDown)
 {
     SDL_Event event = {};
     if (bDown == m_bFingerDown)
@@ -234,7 +234,7 @@ void Framework::OnTouch(const float x, const float y, const bool bDown)
     m_fFingerY = y;
 }
 
-void Framework::CaptureMouse(const bool bCapture)
+void AppWindow::CaptureMouse(const bool bCapture)
 {
     if (bCapture == m_bMouseCaptured)
         return;
@@ -259,7 +259,7 @@ void Framework::CaptureMouse(const bool bCapture)
     }
 }
 
-void Framework::EnableTextInput(const bool bEnable)
+void AppWindow::EnableTextInput(const bool bEnable)
 {
     if (bEnable == SDL_TextInputActive(m_pWindow))
         return;
@@ -270,7 +270,7 @@ void Framework::EnableTextInput(const bool bEnable)
         SDL_StopTextInput(m_pWindow);
 }
 
-void Framework::KeepDisplayAwake(const bool bEnable)
+void AppWindow::KeepDisplayAwake(const bool bEnable)
 {
     if (bEnable)
         SDL_DisableScreenSaver();
@@ -278,12 +278,12 @@ void Framework::KeepDisplayAwake(const bool bEnable)
         SDL_EnableScreenSaver();
 }
 
-void Framework::ShowError(const char* const szMessage)
+void AppWindow::ShowError(const char* const szMessage)
 {
     SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Error", szMessage, nullptr);
 }
 
-void Framework::ShowCursor(const bool bShow)
+void AppWindow::ShowCursor(const bool bShow)
 {
     if (bShow)
         SDL_ShowCursor();
@@ -291,24 +291,24 @@ void Framework::ShowCursor(const bool bShow)
         SDL_HideCursor();
 }
 
-bool Framework::IsCursorHidden()
+bool AppWindow::IsCursorHidden()
 {
     return !SDL_CursorVisible();
 }
 
-void Framework::SetCursorAtPos(const int x, const int y)
+void AppWindow::SetCursorAtPos(const int x, const int y)
 {
     SDL_WarpMouseGlobal((float)x, (float)y);
 }
 
-void Framework::GetClientArea(int& left, int& top, int& right, int& bottom)
+void AppWindow::GetClientArea(int& left, int& top, int& right, int& bottom)
 {
     left = 0;
     top = 0;
     SDL_GetWindowSizeInPixels(m_pWindow, &right, &bottom);
 }
 
-void Framework::GetWindowArea(int& left, int& top, int& right, int& bottom)
+void AppWindow::GetWindowArea(int& left, int& top, int& right, int& bottom)
 {
     int x, y, width, height;
     SDL_GetWindowPosition(m_pWindow, &x, &y);
@@ -323,14 +323,14 @@ void Framework::GetWindowArea(int& left, int& top, int& right, int& bottom)
     bottom = y + height + borderBottom;
 }
 
-void Framework::OnSwitchToFullscreenMode()
+void AppWindow::OnSwitchToFullscreenMode()
 {
     m_eWindowMode = WM_FULLSCREEN;
     SDL_SetWindowFullscreen(m_pWindow, true);
     SDL_SetWindowMouseGrab(m_pWindow, true);
 }
 
-void Framework::OnSwitchToWindowedMode()
+void AppWindow::OnSwitchToWindowedMode()
 {
     m_eWindowMode = WM_WINDOWED;
     SDL_SetWindowMouseGrab(m_pWindow, false);
@@ -338,7 +338,7 @@ void Framework::OnSwitchToWindowedMode()
     SDL_MaximizeWindow(m_pWindow);
 }
 
-void Framework::OnSwitchToBorderlessWindowedMode()
+void AppWindow::OnSwitchToBorderlessWindowedMode()
 {
     m_eWindowMode = WM_BORDERLESS;
     SDL_SetWindowMouseGrab(m_pWindow, false);

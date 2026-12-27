@@ -1,7 +1,7 @@
 #include "stdafx.h"
 
-#include <SynesthesiaCore/app/Framework.h>
-using namespace SynesthesiaCore;
+#include <SynesthesiaFramework/app/AppWindow.h>
+using namespace SynesthesiaFramework;
 
 #include <algorithm>
 #include <stdio.h>
@@ -9,7 +9,7 @@ using namespace SynesthesiaCore;
 #include <windowsx.h>
 
 // The linker records in the executable's header the time at which it produced the file
-std::string Framework::GetBuildTimestamp()
+std::string AppWindow::GetBuildTimestamp()
 {
     const BYTE* const pBase = (const BYTE*)GetModuleHandle(NULL);
     const IMAGE_NT_HEADERS* const pHeaders = (const IMAGE_NT_HEADERS*)(pBase + ((const IMAGE_DOS_HEADER*)pBase)->e_lfanew);
@@ -25,7 +25,7 @@ std::string Framework::GetBuildTimestamp()
 
 // Windows would turn the messages of a finger into those of a mouse. That takes
 // several milliseconds for each tap, and the press only arrives when the finger is lifted.
-bool Framework::HandleTouch(const tagMSG& msg)
+bool AppWindow::HandleTouch(const tagMSG& msg)
 {
     if (msg.message != WM_POINTERDOWN && msg.message != WM_POINTERUPDATE && msg.message != WM_POINTERUP)
         return false;
@@ -44,7 +44,7 @@ bool Framework::HandleTouch(const tagMSG& msg)
     return true;
 }
 
-void Framework::PumpWindowMessages()
+void AppWindow::PumpWindowMessages()
 {
     const DWORD startTime = GetTickCount();
 
@@ -67,7 +67,7 @@ void Framework::PumpWindowMessages()
     }
 }
 
-bool Framework::IsAnyKeyHeld()
+bool AppWindow::IsAnyKeyHeld()
 {
     BYTE arrKeys[256];
     if (!GetKeyboardState(arrKeys))
@@ -77,7 +77,7 @@ bool Framework::IsAnyKeyHeld()
     return std::any_of(arrKeys + VK_BACK, std::end(arrKeys), [](const BYTE key) { return (key & 0x80) != 0; });
 }
 
-void Framework::OpenConsole()
+void AppWindow::OpenConsole()
 {
     m_bConsoleOpen = AllocConsole() != FALSE;
     if (m_bConsoleOpen)
@@ -88,7 +88,7 @@ void Framework::OpenConsole()
     }
 }
 
-void Framework::CloseConsole()
+void AppWindow::CloseConsole()
 {
     if (!m_bConsoleOpen)
         return;

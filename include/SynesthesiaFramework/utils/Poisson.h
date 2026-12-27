@@ -2,7 +2,7 @@
 
 #include <vector>
 
-namespace SynesthesiaCore
+namespace SynesthesiaFramework
 {
     struct sPoint
     {

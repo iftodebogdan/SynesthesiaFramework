@@ -1,6 +1,6 @@
 #pragma once
 
-namespace SynesthesiaCore
+namespace SynesthesiaFramework
 {
     // The application's clock. The framework advances it once per frame, before updating the app.
     class Time
@@ -24,6 +24,6 @@ namespace SynesthesiaCore
         static float ms_fDeltaTime;
         static float ms_fRealDeltaTime;
 
-        friend class Framework;
+        friend class AppWindow;
     };
 }

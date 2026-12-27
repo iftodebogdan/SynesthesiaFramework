@@ -3,9 +3,9 @@
 #include <algorithm>
 #include <cassert>
 
-#include <SynesthesiaCore/modules/Module.h>
-#include <SynesthesiaCore/app/App.h>
-using namespace SynesthesiaCore;
+#include <SynesthesiaFramework/modules/Module.h>
+#include <SynesthesiaFramework/app/App.h>
+using namespace SynesthesiaFramework;
 
 Module::Module(App& app)
     : m_rApp(app)

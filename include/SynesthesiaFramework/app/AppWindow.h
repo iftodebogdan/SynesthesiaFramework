@@ -6,19 +6,19 @@ struct SDL_Window;
 union SDL_Event;
 struct tagMSG;
 
-namespace SynesthesiaCore
+namespace SynesthesiaFramework
 {
     // The application's window and its main loop
-    class Framework
+    class AppWindow
     {
     public:
-        Framework() { m_pInstance = this; }
-        ~Framework() { m_pInstance = nullptr; }
+        AppWindow() { m_pInstance = this; }
+        ~AppWindow() { m_pInstance = nullptr; }
 
         // Runs the application from start to exit and returns the exit code
         int Run();
 
-        static Framework* const GetInstance() { return m_pInstance; }
+        static AppWindow* const GetInstance() { return m_pInstance; }
 
         const bool  IsRenderingPaused() const { return m_bPauseRendering; }
         const bool  IsUpdatePaused() const { return m_bPauseUpdate; }
@@ -104,6 +104,6 @@ namespace SynesthesiaCore
         float m_fCaptureX = 0.f;        // Where the cursor was when the mouse was captured
         float m_fCaptureY = 0.f;
 
-        static Framework* m_pInstance;
+        static AppWindow* m_pInstance;
     };
 }

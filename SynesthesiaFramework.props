@@ -9,7 +9,7 @@
 
     Provides:
       FrameworkRoot             the folder containing this file
-      the include paths         <SynesthesiaCore/...> headers, the engine's public headers,
+      the include paths         <SynesthesiaFramework/...> headers, the engine's public headers,
                                 ImGui and the shared shader headers
       CopySDL3Runtime           links SDL3 and copies its DLL next to the built output. Its
                                 headers are left out: only the framework itself uses SDL.

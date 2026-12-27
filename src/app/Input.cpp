@@ -2,9 +2,9 @@
 
 #include <algorithm>
 
-#include <SynesthesiaCore/app/Input.h>
+#include <SynesthesiaFramework/app/Input.h>
 
-namespace SynesthesiaCore
+namespace SynesthesiaFramework
 {
     bool Input::ms_arrKeys[(int)Key::Count] = {};
     bool Input::ms_arrMouseButtons[(int)MouseButton::Count] = {};

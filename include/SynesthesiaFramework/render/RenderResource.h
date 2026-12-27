@@ -20,9 +20,9 @@ namespace Synesthesia3D
     class RenderTarget;
 }
 
-#include <SynesthesiaCore/utils/ThreadSafeList.h>
+#include <SynesthesiaFramework/utils/ThreadSafeList.h>
 
-namespace SynesthesiaCore
+namespace SynesthesiaFramework
 {
     class Texture;
 

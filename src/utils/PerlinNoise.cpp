@@ -4,9 +4,9 @@
 #include <stdio.h>
 #include <math.h>
 
-#include <SynesthesiaCore/utils/PerlinNoise.h>
+#include <SynesthesiaFramework/utils/PerlinNoise.h>
 
-using namespace SynesthesiaCore;
+using namespace SynesthesiaFramework;
 
 #define B SAMPLE_SIZE
 #define BM (SAMPLE_SIZE-1)

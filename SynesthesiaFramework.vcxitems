@@ -13,14 +13,14 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="$(MSBuildThisFileDirectory)src\app\App.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)src\app\Framework.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\app\AppWindow.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)src\app\Input.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)src\app\Time.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)src\modules\FlyCameraModule.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)src\modules\ImGuiModule.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)src\modules\Module.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)src\modules\ProfilerModule.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)src\platform\sdl\FrameworkSDL.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\platform\sdl\AppWindowSDL.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)src\platform\sdl\main.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)src\render\ArtistParameter.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)src\render\RenderPass.cpp" />
@@ -33,23 +33,23 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)src\utils\Poisson.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\app\App.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\app\Framework.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\app\Input.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\app\Time.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\modules\FlyCameraModule.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\modules\ImGuiModule.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\modules\Module.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\modules\ProfilerModule.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\render\ArtistParameter.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\render\RenderPass.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\render\RenderResource.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\render\ResourceDeclarations.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\render\ResourceDefinitions.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\utils\GaussianFilter.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\utils\PerlinNoise.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\utils\Poisson.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaCore\utils\ThreadSafeList.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaFramework\app\App.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaFramework\app\AppWindow.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaFramework\app\Input.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaFramework\app\Time.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaFramework\modules\FlyCameraModule.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaFramework\modules\ImGuiModule.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaFramework\modules\Module.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaFramework\modules\ProfilerModule.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaFramework\render\ArtistParameter.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaFramework\render\RenderPass.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaFramework\render\RenderResource.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaFramework\render\ResourceDeclarations.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaFramework\render\ResourceDefinitions.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaFramework\utils\GaussianFilter.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaFramework\utils\PerlinNoise.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaFramework\utils\Poisson.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)include\SynesthesiaFramework\utils\ThreadSafeList.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)src\stdafx.h" />
   </ItemGroup>
   <ItemGroup>
@@ -57,7 +57,7 @@
     <None Include="$(MSBuildThisFileDirectory)SynesthesiaFramework.targets" />
     <None Include="$(MSBuildThisFileDirectory)scripts\build_tools.py" />
     <None Include="$(MSBuildThisFileDirectory)scripts\utils.py" />
-    <None Include="$(MSBuildThisFileDirectory)shaders\SynesthesiaCore\Common.hlsli" />
-    <None Include="$(MSBuildThisFileDirectory)shaders\SynesthesiaCore\ImGui.hlsl" />
+    <None Include="$(MSBuildThisFileDirectory)shaders\SynesthesiaFramework\Common.hlsli" />
+    <None Include="$(MSBuildThisFileDirectory)shaders\SynesthesiaFramework\ImGui.hlsl" />
   </ItemGroup>
 </Project>

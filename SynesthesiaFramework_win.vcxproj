@@ -159,7 +159,7 @@
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="src\platform\windows\FrameworkWin.cpp" />
+    <ClCompile Include="src\platform\windows\AppWindowWin.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\platform\windows\targetver.h" />

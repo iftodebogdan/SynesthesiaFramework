@@ -4,7 +4,7 @@
 #include <shared_mutex>
 #include <vector>
 
-namespace SynesthesiaCore
+namespace SynesthesiaFramework
 {
     template <typename T>
     class ThreadSafeList

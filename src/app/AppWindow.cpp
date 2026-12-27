@@ -7,16 +7,16 @@
 #include <thread>
 #include <vector>
 
-#include <SynesthesiaCore/app/Framework.h>
-#include <SynesthesiaCore/app/App.h>
-#include <SynesthesiaCore/app/Input.h>
-#include <SynesthesiaCore/app/Time.h>
+#include <SynesthesiaFramework/app/AppWindow.h>
+#include <SynesthesiaFramework/app/App.h>
+#include <SynesthesiaFramework/app/Input.h>
+#include <SynesthesiaFramework/app/Time.h>
 
-namespace SynesthesiaCore
+namespace SynesthesiaFramework
 {
-    Framework* Framework::m_pInstance = nullptr;
+    AppWindow* AppWindow::m_pInstance = nullptr;
 
-    int Framework::Run()
+    int AppWindow::Run()
     {
         AppMain = CreateApp();
 
@@ -118,7 +118,7 @@ namespace SynesthesiaCore
         return m_nExitCode;
     }
 
-    void Framework::UpdateApp()
+    void AppWindow::UpdateApp()
     {
         Time::NewFrame(IsUpdatePaused());
         AppMain->Update(Time::GetDeltaTime());
