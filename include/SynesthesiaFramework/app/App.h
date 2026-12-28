@@ -25,7 +25,7 @@ namespace SynesthesiaFramework
         static const char* WindowTitle;
         static bool ShowConsole;        // Show the loading log. Debug builds keep the console open until exit
         static bool KeepDisplayAwake;   // Keep the display and the system from going to sleep
-        static bool ShowBuildInfo;      // Add the configuration, platform and build time to the window's title
+        static bool ShowBuildInfo;      // Add the configuration and build time to the window's title
     };
 
     // An application. It owns the renderer, loads the render resources on multiple threads,

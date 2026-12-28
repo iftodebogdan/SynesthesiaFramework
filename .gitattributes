@@ -2,6 +2,7 @@
 # Set default behavior to automatically normalize line endings.
 ###############################################################################
 * text=auto
+*.bat                text eol=crlf
 
 ###############################################################################
 # Set default behavior for command prompt diff.
@@ -65,5 +66,4 @@
 *.c                 linguist-language=C++
 *.h                 linguist-language=C++
 *.inl               linguist-language=C++
-tools/**       linguist-vendored
 external/**    linguist-vendored

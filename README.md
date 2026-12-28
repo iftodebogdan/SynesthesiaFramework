@@ -10,12 +10,12 @@ A static library with the parts that every application built on [Synesthesia3D](
 - Render passes, organized in a tree and timed
 - Artist parameters: named, categorized variables that a user interface can list and edit
 - Optional modules: ImGui user interface, profiler, free camera
-- Build rules that compile an application's shaders and copy them next to its data
+- Build scripts for applications, which also compile their shaders and copy them next to their data
 
 It contains no render passes and no rendering pipeline: those belong to the application. The first one built on it is [GITechDemo](https://github.com/iftodebogdan/GITechDemo), a global illumination demo.
 
 ### Getting started
-You will need Visual Studio 2022 (or a newer version with the v143 platform toolset installed). Synesthesia3D is a git submodule, so clone the repository together with it, or run `git submodule update --init` afterwards:
+You will need Visual Studio 2026. Synesthesia3D is a git submodule, so clone the repository together with it, or run `git submodule update --init` afterwards:
 
 ```
 git clone --recursive https://github.com/iftodebogdan/SynesthesiaFramework.git
@@ -24,16 +24,17 @@ git clone --recursive https://github.com/iftodebogdan/SynesthesiaFramework.git
 Synesthesia3D's [README](https://github.com/iftodebogdan/Synesthesia3D#readme) lists the hardware requirements and the runtimes needed to run an application.
 
 ###### Try the sample
-Open "samples\HelloShader\HelloShader.sln" and press F5, or build it from a Developer Command Prompt:
+Run "samples\HelloShader\generate.bat", which writes the solution. It uses [Sharpmake](https://github.com/ubisoft/Sharpmake), which it downloads the first time. Open "samples\HelloShader\HelloShader.sln" and press F5, or build it from a Developer Command Prompt:
 
 ```
-msbuild samples\HelloShader\HelloShader.sln -m -p:Configuration=Release -p:Platform=Windows_x64
+samples\HelloShader\generate.bat
+msbuild samples\HelloShader\HelloShader.sln -m -p:Configuration=Release
 ```
 
 It shows a spinning cube. Move with W, A, S and D, hold the left mouse button to look around and the right one to roll. Left Shift speeds the camera up and left Ctrl slows it down.
 
 ###### Start your own application
-Add the framework to your repository, for example as a git submodule. Then copy the sample, which is one source file, one shader and a project file. [Create a client](docs/ARCHITECTURE.md#create-a-client) lists what to change. The smallest application is:
+Add the framework to your repository, for example as a git submodule. Then copy the sample, which is one source file, one shader and a build script. [Create a client](docs/ARCHITECTURE.md#create-a-client) lists what to change. The smallest application is:
 
 ```cpp
 #include <SynesthesiaFramework/app/App.h>

@@ -26,7 +26,7 @@ The Synesthesia framework: a static library (C++, Windows) with everything an ap
 - Folder names are lowercase. Public headers go in `include/SynesthesiaFramework/<app|modules|render|utils>/`, sources in the matching folder of `src/`.
 - Everything is in the namespace `SynesthesiaFramework`. New macros in public headers start with `SYN_`. Public headers contain no using-directives.
 - Code that uses SDL3 goes in `src/platform/sdl/`. Only what SDL3 does not have goes in `src/platform/windows/`. `<windows.h>` and SDL's headers stay out of the public headers.
-- A new source file goes into `SynesthesiaFramework.vcxitems` **and** its `.filters` file. Files in `src/platform/windows/` go into `SynesthesiaFramework_win.vcxproj` and its `.filters` file.
+- The projects are generated from the `*.sharpmake.cs` files, which take every source file in their folders. Run `generate.bat` after adding, moving or deleting one. Never edit a generated project.
 - C++14. Warnings are errors.
 - C++ headers start with `#pragma once`. Files that shaders include (`.hlsli`) need include guards, because `fxc` ignores it.
 - Keep CRLF line endings and UTF-8 BOMs. Git Bash `sed -i` strips CRLF: check after scripted edits.
@@ -34,10 +34,11 @@ The Synesthesia framework: a static library (C++, Windows) with everything an ap
 ## Build and verify
 
 ```text
-MSBuild.exe samples\HelloShader\HelloShader.sln -m -p:Configuration=<Debug|Profile|Release> -p:Platform=<Windows_x64|Windows_x86>
+samples\HelloShader\generate.bat
+MSBuild.exe samples\HelloShader\HelloShader.sln -m -p:Configuration=<Debug|Profile|Release>
 ```
 
-- A change to the framework needs a build of this sample **and** of the client, in all three configurations on both platforms. The sample is not part of any client's solution, so it is easily forgotten.
+- A change to the framework needs a build of this sample **and** of the client, in all three configurations. The sample is not part of any client's solution, so it is easily forgotten.
 - There are no automated tests. A change in behaviour is verified by running the sample and the client.
 
 ## Changes in more than one repository

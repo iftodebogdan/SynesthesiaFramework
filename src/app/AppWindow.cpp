@@ -25,7 +25,7 @@ namespace SynesthesiaFramework
 
         m_szTitle = StartupSettings::WindowTitle;
         if (StartupSettings::ShowBuildInfo)
-            m_szTitle += std::string(" (") + _CONFIGURATION + "|" + _PLATFORM + " - " + GetBuildTimestamp() + ")";
+            m_szTitle += std::string(" (") + _CONFIGURATION + " - " + GetBuildTimestamp() + ")";
 
         void* const pWindow = OpenMainWindow();
         const char* szError = nullptr;
