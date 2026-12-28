@@ -1,4 +1,4 @@
-## Synesthesia framework
+## Synesthesia framework [![Build status](https://github.com/iftodebogdan/SynesthesiaFramework/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/iftodebogdan/SynesthesiaFramework/actions/workflows/build.yml)
 ###### Application framework for the Synesthesia3D graphics layer
 
 A static library with the parts that every application built on [Synesthesia3D](https://github.com/iftodebogdan/Synesthesia3D) needs besides its own rendering:
