@@ -59,6 +59,7 @@ samples/HelloShader/                   the smallest client, with its own solutio
 scripts/                               Python: helpers, and the build of Synesthesia3D's asset tools
 tools/                                 Python 2.7 and vswhere, used by the scripts
 docs/                                  this document and the known issues
+.github/workflows/                     builds the sample for every pull request on GitHub
 ```
 
 At the root: `SynesthesiaFramework.vcxitems` (file list), `SynesthesiaFramework_win.vcxproj` (library settings and the Windows files), `SynesthesiaFramework.props` and `SynesthesiaFramework.targets` (for clients), `Directory.Build.props` (64-bit build tools for every project).

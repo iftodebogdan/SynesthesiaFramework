@@ -42,10 +42,12 @@ MSBuild.exe samples\HelloShader\HelloShader.sln -m -p:Configuration=<Debug|Profi
 
 ## Changes in more than one repository
 
-- Applications pin a commit of the framework, and the framework pins a commit of Synesthesia3D. When a change here needs one there, commit and push that one first, and move the pin in the same commit as the change.
+- Applications pin a commit of the framework, and the framework pins a commit of Synesthesia3D. When a change here needs one there, commit and push that one first, and move the pin in the same commit as the change. Open one pull request in each: the check "Pinned commit" here waits until the other one is merged.
 - Never rewrite published history, because a pinned commit must not disappear.
 - Links to other repositories are full GitHub links. Relative ones do not work across submodules there.
 
 ## Git
 
-No commits or pushes unless asked. No AI attribution in commit messages or pull request descriptions (no `Co-Authored-By` or "generated with" lines).
+- No commits or pushes unless asked. No AI attribution in commit messages or pull request descriptions (no `Co-Authored-By` or "generated with" lines).
+- `main` only takes pull requests that GitHub has built successfully (`.github/workflows/build.yml`). Turn on auto-merge with `gh pr merge --auto --merge`, and GitHub merges them by itself.
+- Always merge with a merge commit. Squashing or rebasing creates new commits, and a pin in another repository would then point at one that is not on `main`.
