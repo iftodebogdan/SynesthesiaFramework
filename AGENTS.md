@@ -16,7 +16,7 @@ The Synesthesia framework: a static library (C++, Windows) with everything an ap
 ## Rules
 
 - **Nothing here may depend on a client**: no client names, folders, shaders or constants. Client-specific behaviour goes through a virtual function, a callback or a setting.
-- **No workarounds for problems of the graphics layer.** Synesthesia3D is a submodule in `external/Synesthesia3D`, with its own `AGENTS.md`. Change it when a clean solution needs that, and ask first if the change is large or touches its public API.
+- **No workarounds for problems of the graphics layer.** Synesthesia3D is a submodule in `graphics/`, with its own `AGENTS.md`. Change it when a clean solution needs that, and ask first if the change is large or touches its public API.
 - **Each external library has one owner that sets it up** (section 6 of the architecture document). Wrap a library when that makes it easier to replace or to use, not when the wrapper would only repeat its functions. SDL3 is wrapped: only `src/platform/sdl/` uses it, behind `AppWindow` and `Input`. ImGui is used directly.
 - New external libraries come from vcpkg (`vcpkg.json`), not into the repository.
 - Optional features are modules, not base classes.

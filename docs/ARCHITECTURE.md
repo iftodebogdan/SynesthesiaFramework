@@ -54,7 +54,8 @@ src/                                   the implementations, in matching folders,
 src/platform/sdl/                      entry point, window, input, cursor: everything that uses SDL3
 src/platform/windows/                  what SDL3 does not have (message loop, loading console, build time), default icon
 shaders/SynesthesiaFramework/          Common.hlsli (for every shader), ImGui.hlsl
-external/                              Synesthesia3D (git submodule), imgui
+graphics/                              Synesthesia3D (git submodule)
+external/                              imgui
 samples/HelloShader/                   the smallest client, with its own solution
 sharpmake/                             build scripts, included by clients
 docs/                                  this document and the known issues

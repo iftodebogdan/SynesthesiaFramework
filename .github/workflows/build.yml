@@ -33,7 +33,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: samples/HelloShader/build/libraries
-          key: libraries-${{ hashFiles('vcpkg.json', 'external/Synesthesia3D/sharpmake/generate.ps1') }}
+          key: libraries-${{ hashFiles('vcpkg.json', 'graphics/sharpmake/generate.ps1') }}
 
       - name: Generate the solution
         run: .\samples\HelloShader\generate.bat
@@ -52,7 +52,7 @@ jobs:
     timeout-minutes: 60
     env:
       GH_TOKEN: ${{ github.token }}
-      SUBMODULE: external/Synesthesia3D
+      SUBMODULE: graphics
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
