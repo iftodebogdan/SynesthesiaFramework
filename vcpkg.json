@@ -1,0 +1,8 @@
+{
+  "name": "synesthesia-framework",
+  "dependencies": [ "sdl3" ],
+  "overrides": [
+    { "name": "sdl3", "version": "3.4.22" }
+  ],
+  "builtin-baseline": "31e9017572e2c8837dd2edecc1ff6c673f484e81"
+}

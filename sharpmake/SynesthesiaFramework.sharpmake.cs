@@ -12,15 +12,16 @@ namespace Synesthesia
     }
 
     [Sharpmake.Export]
-    public class SDL3 : ExternalLibrary
+    public class SDL3 : VcpkgLibraries
     {
+        public SDL3() : base(Folders.Framework)
+        {
+        }
+
         public override void ConfigureAll(Configuration conf, Target target)
         {
-            string sdl = Path.Combine(Folders.Framework, @"external\SDL3");
-            conf.IncludePaths.Add(Path.Combine(sdl, "include"));
-            conf.LibraryPaths.Add(Path.Combine(sdl, @"lib\x64"));
-            conf.LibraryFiles.Add("SDL3_x64");
-            conf.TargetCopyFiles.Add(Path.Combine(sdl, @"bin\x64\SDL3_x64.dll"));
+            base.ConfigureAll(conf, target);
+            conf.LibraryFiles.Add("imm32", "setupapi", "version", "winmm"); // SDL uses them
         }
     }
 
@@ -52,6 +53,7 @@ namespace Synesthesia
         public SynesthesiaFramework() : base("SynesthesiaFramework", Folders.Framework)
         {
             AdditionalSourceRootPaths.Add(Path.Combine(Folders.Framework, "include"));
+            NoneFiles.Add(Path.Combine(Folders.Framework, "vcpkg.json"));
             SourceFilesExcludeRegex.Add(@"\\Framework\.rc$"); // for applications without an icon of their own
         }
 

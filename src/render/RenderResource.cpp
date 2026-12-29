@@ -643,8 +643,8 @@ namespace SynesthesiaFramework
 
             pModel = ResMgr->GetModel(hModel);
 
-            for (unsigned int tt = Synesthesia3D::Model::TextureDesc::TT_NONE; tt < Synesthesia3D::Model::TextureDesc::TT_UNKNOWN; tt++)
-                TextureLUT[tt].resize(pModel->arrMaterial.size());
+            for (auto& textures : TextureLUT)
+                textures.resize(pModel->arrMaterial.size());
 
             // Populate the TextureList
             for (unsigned int i = 0; i < pModel->arrMaterial.size(); i++)
@@ -748,8 +748,8 @@ namespace SynesthesiaFramework
         }
 
         TextureList.clear();
-        for (unsigned int tt = Synesthesia3D::Model::TextureDesc::TT_NONE; tt < Synesthesia3D::Model::TextureDesc::TT_UNKNOWN; tt++)
-            TextureLUT[tt].clear();
+        for (auto& textures : TextureLUT)
+            textures.clear();
     }
 
     Texture::Texture(const char* filePath)

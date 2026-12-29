@@ -109,7 +109,7 @@ namespace SynesthesiaFramework
 
         // A lookup table for textures (faster than searching everytime by its file name when setting materials)
         // Usage: Texture = TextureLUT[TextureType][MaterialIndex]
-        std::vector<Synesthesia3D::Handle<Synesthesia3D::Texture>> TextureLUT[Synesthesia3D::Model::TextureDesc::TT_UNKNOWN];
+        std::vector<Synesthesia3D::Handle<Synesthesia3D::Texture>> TextureLUT[Synesthesia3D::Model::TextureDesc::TT_MAX];
 
         // The model's own textures, created by Init() and deleted by Free()
         std::vector<Texture*>       TextureList;
