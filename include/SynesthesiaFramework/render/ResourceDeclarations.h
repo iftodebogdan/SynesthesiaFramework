@@ -14,26 +14,9 @@
 #define SYN_DECLARE_SHADER(NAME) extern SynesthesiaFramework::Shader NAME
 #define SYN_DECLARE_RENDER_TARGET(NAME) extern SynesthesiaFramework::RenderTarget NAME
 
-namespace SynesthesiaFramework
-{
-    // Holds one shader texture or constant, shared by every translation unit that includes
-    // the shader. A class template's members can be defined in a header and the linker keeps
-    // a single copy (C++14's equivalent of an inline variable). The object is created on first
-    // use, so it's ready even when another global's constructor uses it.
-    template <typename Tag, typename T>
-    struct ShaderResource
-    {
-        static ShaderConstantTemplate<T>& Get()
-        {
-            static ShaderConstantTemplate<T> instance(Tag::Name());
-            return instance;
-        }
-    };
-}
-
-#define SYN_SHADER_RESOURCE(NAME, TYPE) \
-struct NAME##Tag { static const char* Name() { return #NAME; } }; \
-static SynesthesiaFramework::ShaderConstantTemplate<TYPE>& NAME = SynesthesiaFramework::ShaderResource<NAME##Tag, TYPE>::Get()
+// One shader texture or constant, shared by every translation unit that includes the shader. It is
+// created before the globals that follow it in any of them, so their constructors can use it.
+#define SYN_SHADER_RESOURCE(NAME, TYPE) inline SynesthesiaFramework::ShaderConstantTemplate<TYPE> NAME(#NAME)
 
 // These are also what the shaders use to declare their textures and constant buffers
 #define TEXTURE_1D_RESOURCE(TEX_NAME) SYN_SHADER_RESOURCE(TEX_NAME, Synesthesia3D::s3dSampler1D)
