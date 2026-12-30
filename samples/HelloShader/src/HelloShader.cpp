@@ -91,8 +91,7 @@ void HelloShader::OnUpdate(const float fDeltaTime)
 {
     m_fAngle += fDeltaTime;
 
-    const Vec2i viewportSize = GetViewportSize();
-    const Matrix44f projMat = m_tCamera.GetProjectionMatrix((float)viewportSize[0] / (float)viewportSize[1]);
+    const Matrix44f projMat = m_tCamera.GetProjectionMatrix(GetAspectRatio());
     const Matrix44f worldMat = makeRot(EulerAngleXYZf(m_fAngle * 0.5f, m_fAngle, 0.f), Type2Type<Matrix44f>());
 
     HLSL::HelloParams->WorldViewProjMat = projMat * m_tCamera.GetViewMatrix() * worldMat;

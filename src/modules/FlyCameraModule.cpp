@@ -1,13 +1,11 @@
 #include "stdafx.h"
 
-#include <Synesthesia3D/Renderer.h>
-using namespace Synesthesia3D;
-
 #include <SynesthesiaFramework/modules/FlyCameraModule.h>
 #include <SynesthesiaFramework/app/AppWindow.h>
 #include <SynesthesiaFramework/app/App.h>
 #include <SynesthesiaFramework/app/Input.h>
 #include <SynesthesiaFramework/app/Time.h>
+#include <SynesthesiaFramework/utils/Projection.h>
 using namespace SynesthesiaFramework;
 using namespace gmtl;
 
@@ -115,13 +113,8 @@ const Matrix44f FlyCameraModule::GetViewMatrix() const
 
 const Matrix44f FlyCameraModule::GetProjectionMatrix(const float aspectRatio) const
 {
-    Matrix44f projMat;
-    const Renderer* const RenderContext = Renderer::GetInstance();
-
     if (CameraSettings::InfiniteProjection)
-        RenderContext->CreateInfinitePerspectiveMatrix(projMat, Math::deg2Rad(CameraSettings::FoV), aspectRatio, CameraSettings::ZNear);
-    else
-        RenderContext->CreatePerspectiveMatrix(projMat, Math::deg2Rad(CameraSettings::FoV), aspectRatio, CameraSettings::ZNear, CameraSettings::ZFar);
+        return Projection::InfinitePerspective(Math::deg2Rad(CameraSettings::FoV), aspectRatio, CameraSettings::ZNear);
 
-    return projMat;
+    return Projection::Perspective(Math::deg2Rad(CameraSettings::FoV), aspectRatio, CameraSettings::ZNear, CameraSettings::ZFar);
 }

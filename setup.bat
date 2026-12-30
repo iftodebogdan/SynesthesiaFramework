@@ -9,7 +9,7 @@ git config submodule.recurse true
 git config push.recurseSubmodules check
 
 call "%~dp0samples\HelloShader\generate.bat"
-exit /b
+exit /b %errorlevel%
 
 :error
 pause

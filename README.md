@@ -23,7 +23,7 @@ git clone --recursive https://github.com/iftodebogdan/SynesthesiaFramework.git
 
 Then double-click "setup.bat". It writes the solution of the sample with [Sharpmake](https://github.com/ubisoft/Sharpmake). It also fetches Synesthesia3D, should your clone lack it, and sets two git options that keep it in step.
 
-The first time on a PC, this takes a few minutes, because [vcpkg](https://github.com/microsoft/vcpkg) builds SDL3 from source. You can choose where to keep the result, which all clones on the PC use.
+The first time on a PC, this takes a few minutes, because [vcpkg](https://github.com/microsoft/vcpkg) builds the external libraries from source. You can choose where to keep the result, which all clones on the PC use.
 
 Synesthesia3D's [README](https://github.com/iftodebogdan/Synesthesia3D#readme) lists the hardware requirements and the runtimes needed to run an application.
 

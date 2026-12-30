@@ -8,6 +8,7 @@ using namespace Synesthesia3D;
 
 #include <SynesthesiaFramework/app/App.h>
 #include <SynesthesiaFramework/app/AppWindow.h>
+#include <SynesthesiaFramework/app/CommandLine.h>
 #include <SynesthesiaFramework/modules/Module.h>
 #include <SynesthesiaFramework/render/RenderResource.h>
 #include <SynesthesiaFramework/app/Time.h>
@@ -46,18 +47,62 @@ App::~App()
     m_pInstance = nullptr;
 }
 
-bool App::InitRenderer(void* hWnd)
+const std::string App::InitRenderer(void* hWnd)
 {
-    // Renderer MUST be initialized on the SAME thread as the target window
-    Renderer::CreateInstance(API_D3D9);
-    //Renderer::CreateInstance(API_D3D9On12);
-    //Renderer::CreateInstance(API_NULL);
+    static const struct
+    {
+        const char* szName;     // for the option "-api"
+        API         eAPI;
+        bool        bAutomatic; // Without the option, these are tried in this order
+    } arrAPIs[] =
+    {
+        { "d3d12",      API_NVRHI_D3D12,    true },
+        { "d3d11",      API_NVRHI_D3D11,    true },
+        { "d3d9",       API_D3D9,           true },
+        { "vulkan",     API_NVRHI_VULKAN,   false },
+        { "d3d9on12",   API_D3D9On12,       false },
+        { "null",       API_NULL,           false },
+    };
 
-    Renderer* RenderContext = Renderer::GetInstance();
-    if (!RenderContext)
-        return false;
+    RendererSettings settings;
+    settings.bGPUValidation = CommandLine::Has("-gpuvalidation");
+    settings.bRenderDoc = CommandLine::Has("-renderdoc");
+    settings.bPIX = CommandLine::Has("-pix");
 
-    return RenderContext->Initialize(hWnd);
+    const bool bAutomatic = !CommandLine::Has("-api");
+    const string requested = CommandLine::GetValue("-api");
+    bool bFound = false;
+    string names;
+    Result result = Result::API_NOT_SUPPORTED;
+    for (const auto& api : arrAPIs)
+    {
+        names += string("\n") + api.szName;
+        if (bAutomatic ? !api.bAutomatic : requested != api.szName)
+            continue;
+
+        bFound = true;
+
+        // Renderer MUST be initialized on the SAME thread as the target window
+        result = Renderer::CreateInstance(api.eAPI, hWnd, settings);
+        if (result == Result::OK)
+            return "";
+        if (result == Result::RENDERDOC_NOT_FOUND)
+            return "RenderDoc could not be loaded. Is it installed?";
+        if (result == Result::PIX_NOT_FOUND)
+            return "PIX could not be loaded. Is it installed?";
+    }
+
+    if (!bFound)
+        return "The option -api needs one of these graphics APIs:\n" + names;
+
+    if (!bAutomatic && result == Result::D3DX_NOT_FOUND)
+        return "Direct3D 9 needs the DirectX End-User Runtimes (June 2010), which are not installed.";
+    if (!bAutomatic && result == Result::API_NOT_SUPPORTED)
+        return "No graphics card in this PC supports " + requested + ", or its driver is not installed.";
+
+    return "The graphics device could not be created" + (bAutomatic ? "" : " with " + requested) + ".\n\n"
+        "Make sure that the graphics driver is installed. This can also happen while the PC is locked, "
+        "or when a Remote Desktop session is disconnected.";
 }
 
 bool App::Init()

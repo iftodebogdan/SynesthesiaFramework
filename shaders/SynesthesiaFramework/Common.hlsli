@@ -206,6 +206,7 @@ float4 SampleTextureLevel(SamplerCube s, float3 coord, float mip) { return texCU
 
 #else // D3D9
 
+// Synesthesia3D finds a texture's sampler by the names of these members
 struct Sampler1D   { Texture1D   Texture; SamplerState Sampler; };
 struct Sampler2D   { Texture2D   Texture; SamplerState Sampler; };
 struct Sampler3D   { Texture3D   Texture; SamplerState Sampler; };

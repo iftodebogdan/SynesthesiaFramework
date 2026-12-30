@@ -28,19 +28,13 @@ namespace SynesthesiaFramework
             m_szTitle += std::string(" (") + _CONFIGURATION + " - " + GetBuildTimestamp() + ")";
 
         void* const pWindow = OpenMainWindow();
-        const char* szError = nullptr;
-        if (!pWindow)
-            szError = "The window could not be created.";
-        else if (!pApp->InitRenderer(pWindow))
-            szError = "The graphics device could not be created.\n\n"
-                "Make sure that the graphics driver is installed. This can also happen while the PC is locked, "
-                "or when a Remote Desktop session is disconnected.";
-        else if (!pApp->Init())
-            szError = "The application could not be initialized.";
+        std::string error = pWindow ? pApp->InitRenderer(pWindow) : "The window could not be created.";
+        if (error.empty() && !pApp->Init())
+            error = "The application could not be initialized.";
 
-        if (szError)
+        if (!error.empty())
         {
-            ShowError(szError);
+            ShowError(error.c_str());
             // Exit without cleaning up, since parts of the application may not have been set up
             std::_Exit(EXIT_FAILURE);
         }
@@ -78,7 +72,8 @@ namespace SynesthesiaFramework
             {
                 UpdateApp();
 
-                if (!IsRenderingPaused())
+                // Without the focus, the renderer leaves exclusive fullscreen mode and stops by itself
+                if (!IsRenderingPaused() || IsFullscreen())
                     pApp->Draw();
                 else
                     std::this_thread::sleep_for(std::chrono::milliseconds(1));

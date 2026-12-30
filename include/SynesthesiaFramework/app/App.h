@@ -39,7 +39,8 @@ namespace SynesthesiaFramework
         static App* const GetInstance() { return m_pInstance; }
 
         // Called by the framework
-        bool InitRenderer(void* hWnd);
+        // Creates the graphics device. Returns an error message, which is empty if it succeeded
+        const std::string InitRenderer(void* hWnd);
         bool Init();
         void Release();
         void LoadResources(unsigned int thId, unsigned int thCount);
@@ -50,6 +51,9 @@ namespace SynesthesiaFramework
 
         // The size of the window's client area at the beginning of this frame's update
         const gmtl::Vec2i GetViewportSize() const { return m_vViewportSize; }
+
+        // Its width divided by its height. Also valid for a window without a height
+        const float GetAspectRatio() const { return (float)gmtl::Math::Max(m_vViewportSize[0], 1) / (float)gmtl::Math::Max(m_vViewportSize[1], 1); }
 
         // Whether this frame's update changed the resolution, refresh rate, window mode or vsync
         const bool HasDisplayModeChanged() const { return m_bDisplayModeChanged; }

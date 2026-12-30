@@ -33,7 +33,7 @@ The framework sits between the graphics layer and an application (the "client"):
 ```text
 client        its App class, render passes, pipeline, shaders, user interface content
 framework     window, main loop, loading, display modes, render resources, passes, modules
-Synesthesia3D thin graphics layer over Direct3D 9
+Synesthesia3D thin graphics layer over Direct3D 12, Direct3D 11, Vulkan and Direct3D 9
 ```
 
 - It is one **static library**, `SynesthesiaFramework`, with its public headers in `include/SynesthesiaFramework/` and everything in the namespace `SynesthesiaFramework`.
@@ -46,10 +46,10 @@ A complete client is [samples/HelloShader](../samples/HelloShader/src/HelloShade
 ## 3. Layout
 
 ```text
-include/SynesthesiaFramework/app/      App, AppWindow, Input, Time
+include/SynesthesiaFramework/app/      App, AppWindow, CommandLine, Input, Time
 include/SynesthesiaFramework/modules/  Module and the modules
 include/SynesthesiaFramework/render/   render resources, render passes, artist parameters
-include/SynesthesiaFramework/utils/    Perlin noise, Poisson points, Gaussian filter, a list with a lock
+include/SynesthesiaFramework/utils/    projection matrices, Perlin noise, Poisson points, Gaussian filter, a list with a lock
 src/                                   the implementations, in matching folders, and the precompiled header
 src/platform/sdl/                      entry point, window, input, cursor: everything that uses SDL3
 src/platform/windows/                  what SDL3 does not have (message loop, loading console, build time), default icon
@@ -70,6 +70,7 @@ Headers are included with their full path: `<SynesthesiaFramework/app/App.h>`.
 |---|---|
 | `app/App.h` | `App`, `StartupSettings`, `WindowSettings`, `CreateApp()` |
 | `app/AppWindow.h` | `AppWindow`: runs the application, and is its interface to the platform (window, cursor, mouse capture, text input, pausing, quitting) |
+| `app/CommandLine.h` | `CommandLine`: the options that the application was started with |
 | `app/Input.h` | `Input`: the keyboard and the mouse, with `Key` and `MouseButton` |
 | `app/Time.h` | `Time`: the application's clock |
 | `modules/Module.h` | `Module` |
@@ -107,15 +108,13 @@ The entry point (`main()` in `src/platform/sdl/main.cpp`) is in the library. A c
 
 `Init()`, `Release()`, `LoadResources()`, `Update()` and `Draw()` are called by the framework, not by the client.
 
-`App` always owns a renderer. An application that draws nothing would use Synesthesia3D's null renderer; `App::InitRenderer()` has the call, commented out, but no setting for it yet.
-
 ### Startup
 
 `AppWindow::Run()` drives everything. `AppWindow` is one class, but its functions are spread over three files: `src/app/AppWindow.cpp` has what does not depend on the platform, `src/platform/sdl/AppWindowSDL.cpp` what SDL provides, and `src/platform/windows/AppWindowWin.cpp` the rest.
 
 1. Calls `CreateApp()`. The app's constructor runs here, after every global object exists. It can set `StartupSettings`. Modules register themselves; nothing is initialized yet.
 2. Creates the window (hidden) and, if `StartupSettings::ShowConsole` is set, the console that shows the loading log.
-3. `App::InitRenderer()` creates the renderer. `App::Init()` calls `Init()` on every module, then `OnInit()`, then builds the lists of supported resolutions and refresh rates and picks the highest of each.
+3. `App::InitRenderer()` creates the renderer, on the first of Direct3D 12, 11 and 9 that works, unless the [command line](#command-line-options) names an API. `App::Init()` calls `Init()` on every module, then `OnInit()`, then builds the lists of supported resolutions and refresh rates and picks the highest of each.
 4. Starts one loading thread per logical processor. Each runs `App::LoadResources()`: it takes the next resource that nobody has started and initializes it, until none are left.
 5. The first thread to run out of resources calls `OnResourcesLoaded()` on every module, then `OnLoadResources()`.
 6. When all threads have ended, the framework checks that every file could be loaded. Then Profile and Release builds close the console, and the window is shown, maximized.
@@ -128,16 +127,27 @@ If the window, the renderer or the app cannot be initialized, the framework show
 
 1. `AppWindow::ProcessMessages()` handles SDL's events and passes the user's input to `Input`. It stops after a key or a mouse button is pressed, and the rest waits for the next frame, so that a press shorter than a frame is not missed. The loop over Windows' messages is our own (`PumpWindowMessages()`), because a fast mouse can keep SDL's loop busy for longer than a frame. It passes the messages of a finger directly to `OnTouch()`, which sends the events that SDL would send. Windows would turn them into mouse messages, which takes several milliseconds per tap and holds back the press until the finger is lifted.
 2. `AppWindow::UpdateApp()`: advances `Time`, then `App::Update()`:
-   - reads the size of the window (`GetViewportSize()`);
+   - reads the size of the window (`GetViewportSize()`, `GetAspectRatio()`);
    - applies changes in `WindowSettings` or the window's size (`HasDisplayModeChanged()` tells the rest of the frame);
    - updates the modules, then calls `OnUpdate()`.
 3. `App::Draw()`: presents the **previous** frame, then `BeginFrame()`, `OnDraw()`, `EndFrame()`. Presenting late gives the GPU more time.
 
-In Release builds, drawing stops while the window is not in focus; updates continue. Debug and Profile builds keep drawing. Losing the focus also releases every key and button in `Input`, and ends the capture of the mouse.
+In Release builds, drawing stops while the window is not in focus; updates continue. Exclusive fullscreen mode is an exception: `App::Draw()` is still called there, because Direct3D 12 only leaves that mode during a call to the renderer, which then draws nothing. Debug and Profile builds keep drawing. Losing the focus also releases every key and button in `Input`, and ends the capture of the mouse.
 
 ### Shutdown
 
 `App::Release()` undoes startup in the opposite order: `OnRelease()`, the modules from last to first, all render resources, the renderer. Then the app is deleted.
+
+### Command line options
+
+| Option | Effect |
+|---|---|
+| `-api <name>` | only uses this graphics API: `d3d12`, `d3d11`, `vulkan`, `d3d9`, `d3d9on12`, or `null`, which draws nothing. If it does not work, the application ends with an error |
+| `-renderdoc` | loads [RenderDoc](https://renderdoc.org), if it is installed, so that it can attach to the application at any time ("File", "Attach to Running Instance"). RenderDoc does not support Direct3D 9 |
+| `-pix` | the same for [PIX](https://devblogs.microsoft.com/pix/) (tab "Attach", with "For GPU Capture"), which only supports Direct3D 12 |
+| `-gpuvalidation` | turns on GPU-based validation in Debug builds, on Direct3D 12, Vulkan and Direct3D 9On12. It finds mistakes that the debug layers miss, but the first picture can take half a minute |
+
+The client can have options of its own, with `CommandLine::Has("-option")` and `CommandLine::GetValue("-option")`.
 
 ### Settings and state
 
@@ -265,7 +275,7 @@ BloomShader.Disable();
 - **A constant is matched to shaders by its name alone**, and every shader that declares the name gets the same value. Never declare one name twice with different types or meanings.
 - Any number of source files can include the same shader; they share one object per constant.
 - A value changed after `Enable()` is not uploaded until `CommitShaderInputs()`.
-- In shaders, `VERTEX` or `PIXEL` tells which of the two is being compiled, and `D3D9`, `D3D11`, `D3D12` or `VULKAN` for which graphics API. `NVRHI` is defined as well for every backend that is built on [NVRHI](https://github.com/NVIDIA-RTX/NVRHI), which are the last three. So far, only the build compiles for these.
+- In shaders, `VERTEX` or `PIXEL` tells which of the two is being compiled, and `D3D9`, `D3D11`, `D3D12` or `VULKAN` for which graphics API. `NVRHI` is defined as well for every backend that is built on [NVRHI](https://github.com/NVIDIA-RTX/NVRHI), which are the last three.
 - Read a texture with `SampleTexture(Bloom_Source, coord)`, or with `SampleTextureLevel(Bloom_Source, coord, mip)` to choose the mip level. `tex2D()` and `Sample()` do not work with every graphics API. As a parameter of a function, a texture has the type `Sampler1D`, `Sampler2D`, `Sampler3D` or `SamplerCube`.
 
 Shaders are compiled at **run time**, from the files in the run folder. The build compiles them too, only to report errors early.
@@ -371,6 +381,6 @@ Known defects are listed in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
 The window and input code uses SDL3, which also runs on Linux, macOS, Android and iOS. A port would add a sibling of `src/platform/windows/` with the few functions that are there, and SDL's library for that platform. What currently stands in the way:
 
-- Synesthesia3D's only real backend is Direct3D 9, and `AppWindow::OpenMainWindow()` gives it a Windows handle;
+- `AppWindow::OpenMainWindow()` gives Synesthesia3D a Windows handle;
 - ImGui's clipboard functions are its own Windows ones; SDL has portable ones;
 - the build is Visual Studio only.
