@@ -9,7 +9,6 @@
 #endif // WIN32
 #define VERTEX  // defined for vertex shader HLSL code
 #define PIXEL   // defined for pixel shader HLSL code
-#define D3D9    // defined for HLSL code when compiled for use with D3D9 API
 #endif // __INTELLISENSE__
 
 #ifdef HLSL
@@ -180,10 +179,54 @@
 #define GPU_double4x3 double4x3
 #define GPU_double4x4 double4x4
 
-#define TEXTURE_1D_RESOURCE(textureName) sampler1D textureName
-#define TEXTURE_2D_RESOURCE(textureName) sampler2D textureName
-#define TEXTURE_3D_RESOURCE(textureName) sampler3D textureName
-#define TEXTURE_CUBE_RESOURCE(textureName) samplerCUBE textureName
+//////////////////////////////////////////////////////////////////////////////////////////////
+// Textures. Direct3D 9 combines a texture with its sampler state (sampler2D, tex2D()),     //
+// while newer graphics APIs keep them apart (Texture2D, SamplerState, Sample()). With      //
+// these types and functions, a shader works on all of them:                                //
+// - SampleTexture(s, coord) selects the mip level automatically.                           //
+// - SampleTextureLevel(s, coord, mip) reads the given mip level.                           //
+//////////////////////////////////////////////////////////////////////////////////////////////
+#ifdef D3D9
+
+typedef sampler1D   Sampler1D;
+typedef sampler2D   Sampler2D;
+typedef sampler3D   Sampler3D;
+typedef samplerCUBE SamplerCube;
+
+// With const parameters, this compiler calculates wrong coordinates in some loops
+float4 SampleTexture(Sampler1D s, float coord)    { return tex1D(s, coord); }
+float4 SampleTexture(Sampler2D s, float2 coord)   { return tex2D(s, coord); }
+float4 SampleTexture(Sampler3D s, float3 coord)   { return tex3D(s, coord); }
+float4 SampleTexture(SamplerCube s, float3 coord) { return texCUBE(s, coord); }
+
+float4 SampleTextureLevel(Sampler1D s, float coord, float mip)    { return tex1Dlod(s, float4(coord, 0.f, 0.f, mip)); }
+float4 SampleTextureLevel(Sampler2D s, float2 coord, float mip)   { return tex2Dlod(s, float4(coord, 0.f, mip)); }
+float4 SampleTextureLevel(Sampler3D s, float3 coord, float mip)   { return tex3Dlod(s, float4(coord, mip)); }
+float4 SampleTextureLevel(SamplerCube s, float3 coord, float mip) { return texCUBElod(s, float4(coord, mip)); }
+
+#else // D3D9
+
+struct Sampler1D   { Texture1D   Texture; SamplerState Sampler; };
+struct Sampler2D   { Texture2D   Texture; SamplerState Sampler; };
+struct Sampler3D   { Texture3D   Texture; SamplerState Sampler; };
+struct SamplerCube { TextureCube Texture; SamplerState Sampler; };
+
+float4 SampleTexture(Sampler1D s, float coord)    { return s.Texture.Sample(s.Sampler, coord); }
+float4 SampleTexture(Sampler2D s, float2 coord)   { return s.Texture.Sample(s.Sampler, coord); }
+float4 SampleTexture(Sampler3D s, float3 coord)   { return s.Texture.Sample(s.Sampler, coord); }
+float4 SampleTexture(SamplerCube s, float3 coord) { return s.Texture.Sample(s.Sampler, coord); }
+
+float4 SampleTextureLevel(Sampler1D s, float coord, float mip)    { return s.Texture.SampleLevel(s.Sampler, coord, mip); }
+float4 SampleTextureLevel(Sampler2D s, float2 coord, float mip)   { return s.Texture.SampleLevel(s.Sampler, coord, mip); }
+float4 SampleTextureLevel(Sampler3D s, float3 coord, float mip)   { return s.Texture.SampleLevel(s.Sampler, coord, mip); }
+float4 SampleTextureLevel(SamplerCube s, float3 coord, float mip) { return s.Texture.SampleLevel(s.Sampler, coord, mip); }
+
+#endif // D3D9
+
+#define TEXTURE_1D_RESOURCE(textureName) Sampler1D textureName
+#define TEXTURE_2D_RESOURCE(textureName) Sampler2D textureName
+#define TEXTURE_3D_RESOURCE(textureName) Sampler3D textureName
+#define TEXTURE_CUBE_RESOURCE(textureName) SamplerCube textureName
 #define CBUFFER_RESOURCE(CBUFFER_NAME, CBUFFER_BODY) \
 struct CBUFFER_NAME##ConstantTable \
 { \

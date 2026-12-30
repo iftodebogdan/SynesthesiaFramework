@@ -265,7 +265,8 @@ BloomShader.Disable();
 - **A constant is matched to shaders by its name alone**, and every shader that declares the name gets the same value. Never declare one name twice with different types or meanings.
 - Any number of source files can include the same shader; they share one object per constant.
 - A value changed after `Enable()` is not uploaded until `CommitShaderInputs()`.
-- In shaders, `VERTEX` or `PIXEL` tells which of the two is being compiled. `D3D9` is defined only at run time, not in the check at build time.
+- In shaders, `VERTEX` or `PIXEL` tells which of the two is being compiled, and `D3D9`, `D3D11`, `D3D12` or `VULKAN` for which graphics API. `NVRHI` is defined as well for every backend that is built on [NVRHI](https://github.com/NVIDIA-RTX/NVRHI), which are the last three. So far, only the build compiles for these.
+- Read a texture with `SampleTexture(Bloom_Source, coord)`, or with `SampleTextureLevel(Bloom_Source, coord, mip)` to choose the mip level. `tex2D()` and `Sample()` do not work with every graphics API. As a parameter of a function, a texture has the type `Sampler1D`, `Sampler2D`, `Sampler3D` or `SamplerCube`.
 
 Shaders are compiled at **run time**, from the files in the run folder. The build compiles them too, only to report errors early.
 
@@ -326,7 +327,7 @@ A client builds everything, the framework included, into its own `build` folder:
 
 Each shader in the client's and the framework's `shaders` folders gets a build step:
 
-- An `.hlsl` file is compiled with `fxc`, as a vertex and as a pixel shader. An error fails the build. Then it is copied to `build/run/shaders/`, where the application compiles it again at run time.
+- An `.hlsl` file is compiled as a vertex and as a pixel shader, for Direct3D 9, 11 and 12 and for Vulkan. `ShaderBuildStep` in Synesthesia3D's script has the compilers and their options. An error fails the build. Then the file is copied to `build/run/shaders/`, where the application compiles it again at run time.
 - An `.hlsli` file is only copied. Changing one compiles all shaders again.
 
 Visual Studio's shader editor (HLSL Tools) ignores the project. It finds includes through the `shadertoolsconfig.json` in the client's `shaders` folder.

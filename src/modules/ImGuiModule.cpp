@@ -115,10 +115,9 @@ void ImGuiModule::EndUI()
     HLSL::UI_TextureCube = m_hDummyTexCube;
 
     const ImGuiIO& io = ImGui::GetIO();
-    const float L = 0.5f, R = io.DisplaySize.x + 0.5f, T = 0.5f, B = io.DisplaySize.y + 0.5f;
     HLSL::UIParams->UIProjMat.set(
-        2.0f / (R - L), 0.0f, 0.0f, (L + R) / (L - R),
-        0.0f, 2.0f / (T - B), 0.0f, (T + B) / (B - T),
+        2.0f / io.DisplaySize.x, 0.0f, 0.0f, -1.0f,
+        0.0f, -2.0f / io.DisplaySize.y, 0.0f, 1.0f,
         0.0f, 0.0f, 0.5f, 0.5f,
         0.0f, 0.0f, 0.0f, 1.0f
     );

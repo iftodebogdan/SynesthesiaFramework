@@ -77,7 +77,6 @@ namespace Synesthesia
     // An application built on the framework: sources in "src" and shaders in "shaders", next to its script
     public abstract class Application : CommonProject
     {
-        private static readonly string ShaderCompiler = Path.Combine(Folders.Synesthesia3D, @"external\d3d9\bin\x64\fxc.exe");
         private static readonly string FrameworkShaders = Path.Combine(Folders.Framework, "shaders");
         private static readonly string ApplicationShaders = Path.Combine(Folders.Root, "shaders");
         private static readonly string[] ShaderIncludes = new[] { ApplicationShaders, FrameworkShaders }
@@ -114,13 +113,7 @@ namespace Synesthesia
             foreach (string shader in shaders)
             {
                 string listing = Path.Combine(Folders.Build, @"obj\shaders", Path.GetFileNameWithoutExtension(shader));
-                string options = $"/O3 /D HLSL /I \"{FrameworkShaders}\" /nologo \"{shader}\" >nul";
-
-                var step = new BuildStep("Compiling shader " + Path.GetFileName(shader), shader);
-                step.Run(ShaderCompiler, $"/T vs_3_0 /E vsmain /D VERTEX /Fc \"{listing}.vsasm\" {options}");
-                step.Run(ShaderCompiler, $"/T ps_3_0 /E psmain /D PIXEL /Fc \"{listing}.psasm\" {options}");
-                step.Outputs.Add(listing + ".vsasm");
-                step.Outputs.Add(listing + ".psasm");
+                var step = new ShaderBuildStep(shader, FrameworkShaders, listing);
                 step.CopyInputTo(GetRunFolder(folder, shader));
                 step.AdditionalInputs.AddRange(ShaderIncludes);
                 conf.CustomFileBuildSteps.Add(step);
