@@ -98,6 +98,7 @@ namespace Synesthesia
             conf.IncludePrivatePaths.Add("[project.SourceRootPath]");
             conf.IncludePrivatePaths.Add(ApplicationShaders);
             conf.AddPrivateDependency<SynesthesiaFramework>(target);
+            Synesthesia3D.ConfigureProgram(conf);
 
             conf.CustomProperties.Add("LocalDebuggerWorkingDirectory", Folders.Run);
             AddShaders(conf, ApplicationShaders);
