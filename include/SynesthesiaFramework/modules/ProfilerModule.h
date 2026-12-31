@@ -30,25 +30,28 @@ namespace SynesthesiaFramework
         struct GPUProfileMarkerResultCacheEntry
         {
             GPUProfileMarkerResultCacheEntry(
-                const unsigned int _nameHash, float _timing, float _start, float _end,
-                float _rootTiming, float _rootStart, float _rootEnd)
+                const unsigned int _nameHash, float _timing, double _start, double _end,
+                float _rootTiming, double _rootStart, double _rootEnd)
                 : nameHash(_nameHash), timing(_timing), start(_start), end(_end)
                 , rootTiming(_rootTiming), rootStart(_rootStart), rootEnd(_rootEnd)
             {
             }
 
             unsigned int nameHash;
-            float timing, start, end;
-            float rootTiming, rootStart, rootEnd;
+            float timing;
+            double start, end;
+            float rootTiming;
+            double rootStart, rootEnd;
         };
 
         struct GPUFrametimeHistoryEntry
         {
-            GPUFrametimeHistoryEntry(float _timing, float _start)
+            GPUFrametimeHistoryEntry(float _timing, double _start)
                 : timing(_timing)
                 , start(_start)
             {}
-            float timing, start;
+            float timing;
+            double start;
         };
 
         class ProfileMarkerResultHistory

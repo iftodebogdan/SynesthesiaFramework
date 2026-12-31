@@ -124,13 +124,13 @@ void ProfilerModule::DrawGPUFrametimeGraph()
     if (rootMarker)
     {
         const float rootTiming = rootMarker->GetTiming();
-        const float rootStart = rootMarker->GetStart();
+        const double rootStart = rootMarker->GetStart();
         m_arrGPUFrametimeHistory.push_back(GPUFrametimeHistoryEntry(rootTiming, rootStart));
 
         // Clean up entries older than FRAMETIME_GRAPH_HISTORY seconds
         for (int i = (int)m_arrGPUFrametimeHistory.size() - 1; i >= 0; i--)
         {
-            if (m_arrGPUFrametimeHistory[i].start < rootStart - FRAMETIME_GRAPH_HISTORY * 1000000.f || m_arrGPUFrametimeHistory[i].start > rootStart)
+            if (m_arrGPUFrametimeHistory[i].start < rootStart - FRAMETIME_GRAPH_HISTORY * 1000000.0 || m_arrGPUFrametimeHistory[i].start > rootStart)
             {
                 m_arrGPUFrametimeHistory.erase(m_arrGPUFrametimeHistory.begin() + i);
             }
@@ -151,7 +151,7 @@ void ProfilerModule::DrawGPUFrametimeGraph()
 
     if (m_arrGPUFrametimeHistory.size() > 0)
     {
-        const float widthFactor = Math::clamp((m_arrGPUFrametimeHistory.back().start - m_arrGPUFrametimeHistory.front().start) / (FRAMETIME_GRAPH_HISTORY * 1000000.f), 0.f, 1.f);
+        const float widthFactor = Math::clamp((float)(m_arrGPUFrametimeHistory.back().start - m_arrGPUFrametimeHistory.front().start) / (FRAMETIME_GRAPH_HISTORY * 1000000.f), 0.f, 1.f);
         const float width = ImGui::GetWindowWidth() - style.WindowPadding.x * 2.f;
         const float height = FRAMETIME_GRAPH_HEIGHT - ImGui::GetFontSize() * 2.f - style.WindowPadding.y * 2.f - style.FramePadding.y * 2.f;
 
@@ -188,13 +188,13 @@ void ProfilerModule::DrawGPUProfileBars(const RenderPass* pass, const unsigned i
     {
         const GPUProfileMarkerResult* const marker = RenderContext->GetProfiler()->RetrieveGPUProfileMarker(pass->GetPassName());
         float timing = marker ? marker->GetTiming() : 0.f;
-        float start = marker ? marker->GetStart() : 0.f;
-        float end = marker ? marker->GetEnd() : 0.f;
+        double start = marker ? marker->GetStart() : 0.0;
+        double end = marker ? marker->GetEnd() : 0.0;
 
         const GPUProfileMarkerResult* const rootMarker = RenderContext->GetProfiler()->RetrieveGPUProfileMarker(m_pRootPass->GetPassName());
         float rootTiming = rootMarker ? rootMarker->GetTiming() : 0.f;
-        float rootStart = rootMarker ? rootMarker->GetStart() : 0.f;
-        float rootEnd = rootMarker ? rootMarker->GetEnd() : 0.f;
+        double rootStart = rootMarker ? rootMarker->GetStart() : 0.0;
+        double rootEnd = rootMarker ? rootMarker->GetEnd() : 0.0;
 
         if (level > 0 && timing > 0.f)
         {
@@ -209,7 +209,7 @@ void ProfilerModule::DrawGPUProfileBars(const RenderPass* pass, const unsigned i
             else
             {
                 // Profile marker result is from a future frame
-                m_arrGPUProfileMarkerResultCache.push_back(GPUProfileMarkerResultCacheEntry(pass->GetPassNameHash(), timing, start, end, 0.f, 0.f, 0.f));
+                m_arrGPUProfileMarkerResultCache.push_back(GPUProfileMarkerResultCacheEntry(pass->GetPassNameHash(), timing, start, end, 0.f, 0.0, 0.0));
             }
 
             // Add root timings to incomplete cached profile marker results (if applicable)
@@ -252,11 +252,11 @@ void ProfilerModule::DrawGPUProfileBars(const RenderPass* pass, const unsigned i
             float barLeft, barRight;
             Math::lerp(
                 barLeft,
-                (start - rootStart) / (rootEnd - rootStart),
+                (float)((start - rootStart) / (rootEnd - rootStart)),
                 style.WindowPadding.x, ImGui::GetWindowWidth() - style.WindowPadding.x
             );
             Math::lerp(barRight,
-                (end - rootStart) / (rootEnd - rootStart),
+                (float)((end - rootStart) / (rootEnd - rootStart)),
                 style.WindowPadding.x, ImGui::GetWindowWidth() - style.WindowPadding.x
             );
 
