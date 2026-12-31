@@ -25,7 +25,7 @@ struct VSOut
 #ifdef VERTEX
 void vsmain(float2 position : POSITION, float4 color : COLOR, float2 texCoord : TEXCOORD, out VSOut output)
 {
-#ifdef D3D9
+#if defined(D3D9) && !defined(D3D9_HALF_PIXEL_CORRECTION)
     position -= 0.5f; // The center of a pixel has integer coordinates there
 #endif
     output.Position = mul(UIParams.UIProjMat, float4(position, 0.f, 1.f));

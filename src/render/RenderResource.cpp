@@ -20,9 +20,6 @@ using namespace SynesthesiaFramework;
 
 namespace SynesthesiaFramework
 {
-    std::vector<RenderTarget*> RenderTarget::ms_vActiveRenderTargets;
-    RenderTarget::OnChangeActiveRTFn RenderTarget::ms_pfnOnChangeActiveRT = nullptr;
-
     ThreadSafeList<RenderResource*>& RenderResource::GetResourceList()
     {
         static ThreadSafeList<RenderResource*> arrResources;
@@ -890,28 +887,12 @@ namespace SynesthesiaFramework
     void RenderTarget::Enable()
     {
         PUSH_PROFILE_MARKER(("Render Target: " + szDesc).c_str());
-        RenderTarget* const pOldTarget = GetActiveRenderTarget();
         pRenderTarget->Enable();
-        ms_vActiveRenderTargets.push_back(this);
-        // Synesthesia3D keeps its own stack; both must agree on what is being rendered to
-        assert((GetActiveRenderTarget() ? GetActiveRenderTarget()->pRenderTarget : nullptr) == Synesthesia3D::RenderTarget::GetActiveRenderTarget());
-
-        if (ms_pfnOnChangeActiveRT)
-            ms_pfnOnChangeActiveRT(this, pOldTarget);
     }
 
     void RenderTarget::Disable()
     {
-        // Only the active render target can be disabled
-        assert(GetActiveRenderTarget() == this);
-
         pRenderTarget->Disable();
-        ms_vActiveRenderTargets.pop_back();
-        // Synesthesia3D keeps its own stack; both must agree on what is being rendered to
-        assert((GetActiveRenderTarget() ? GetActiveRenderTarget()->pRenderTarget : nullptr) == Synesthesia3D::RenderTarget::GetActiveRenderTarget());
-
-        if (ms_pfnOnChangeActiveRT)
-            ms_pfnOnChangeActiveRT(GetActiveRenderTarget(), this);
         POP_PROFILE_MARKER();
     }
 }

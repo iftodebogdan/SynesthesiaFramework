@@ -151,7 +151,7 @@ The client can have options of its own, with `CommandLine::Has("-option")` and `
 
 ### Settings and state
 
-- `StartupSettings` holds static variables that are read once, at startup: the title of the window, and whether to show the loading console, keep the display awake, and add the configuration and build time to the title. The title is empty and the others are off by default. Set them in the constructor of the app.
+- `StartupSettings` holds static variables that are read once, at startup: the title of the window, and whether to show the loading console, keep the display awake, and add the configuration and build time to the title. The title is empty and these are off by default. `D3D9HalfPixelCorrection` is on by default: Direct3D 9 then draws the same picture as the other graphics APIs, although the centers of its pixels are elsewhere (`RendererSettings::bD3D9HalfPixelCorrection` of Synesthesia3D). Set them in the constructor of the app.
 - `WindowSettings` holds static variables (fullscreen, borderless, resolution, refresh rate, VSync). Change one at any time; the next update applies it. A client can expose them as artist parameters, with `App::GetSupportedResolutionList()` and `GetSupportedRefreshRateList()` filling the dropdowns. A change made while the device is lost is applied when it is back. The lists are then built again, because the display may be another one, for example after a Remote Desktop session is connected from another PC. If the display refuses a fullscreen mode, the app switches to borderless instead.
 - `Time::GetDeltaTime()` is zero while updates are paused (`AppWindow::PauseUpdate()`). `GetRealDeltaTime()` never pauses: use it for the user interface and the camera. Both are zero, or close to it, on the first frame, so do not divide by them.
 - `Input` holds the state of the keyboard and the mouse for this frame. Letters, digits and symbols follow the keyboard layout. `GetText()` returns what was typed, but only after `AppWindow::EnableTextInput()`; `ImGuiModule` calls that whenever a text field is active.
@@ -234,7 +234,6 @@ SYN_DEFINE_DYNAMIC_RENDER_TARGET(BloomBuffer, PF_A16B16G16R16F, 0.25f, 0.25f, PF
 
 - `RenderTarget::Enable()` and `Disable()` nest like Synesthesia3D's: disable only the active one.
 - `RenderResource::GetResourceList()` is a `ThreadSafeList`: a `Reader` or `Writer` keeps it locked for as long as it exists. Meanwhile, don't create or delete a resource, and don't call `GetResourceCountByType()`: they lock the list too.
-- `RenderTarget::SetOnChangeActiveRenderTarget()` sets a callback for every such change. A null target stands for the back buffer.
 - A client can add a resource type: derive from `RenderResource`, use a type value starting at `RES_CLIENT_BEGIN` and override `GetResourceTypeName()`, `Init()` and `Free()`. `Init()` must call `RenderResource::Init()` first and stop if that returns `false`, and set `bIsInitialized` at the end. If loading fails, it must set `bHasFailed` instead and return `false`: other threads may be waiting for one of the two.
 
 ## 8. Shaders and their constants
@@ -275,7 +274,7 @@ BloomShader.Disable();
 - **A constant is matched to shaders by its name alone**, and every shader that declares the name gets the same value. Never declare one name twice with different types or meanings.
 - Any number of source files can include the same shader; they share one object per constant.
 - A value changed after `Enable()` is not uploaded until `CommitShaderInputs()`.
-- In shaders, `VERTEX` or `PIXEL` tells which of the two is being compiled, and `D3D9`, `D3D11`, `D3D12` or `VULKAN` for which graphics API. `NVRHI` is defined as well for every backend that is built on [NVRHI](https://github.com/NVIDIA-RTX/NVRHI), which are the last three.
+- In shaders, `VERTEX` or `PIXEL` tells which of the two is being compiled, and `D3D9`, `D3D11`, `D3D12` or `VULKAN` for which graphics API. `NVRHI` is defined as well for every backend that is built on [NVRHI](https://github.com/NVIDIA-RTX/NVRHI), which are the last three. `D3D9_HALF_PIXEL_CORRECTION` is defined on Direct3D 9, unless the application has turned `StartupSettings::D3D9HalfPixelCorrection` off. Shaders of the framework have to work with and without it.
 - Read a texture with `SampleTexture(Bloom_Source, coord)`, or with `SampleTextureLevel(Bloom_Source, coord, mip)` to choose the mip level. `tex2D()` and `Sample()` do not work with every graphics API. As a parameter of a function, a texture has the type `Sampler1D`, `Sampler2D`, `Sampler3D` or `SamplerCube`.
 
 Shaders are compiled at **run time**, from the files in the run folder. The build compiles them too, only to report errors early.

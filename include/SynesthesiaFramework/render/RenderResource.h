@@ -272,11 +272,6 @@ namespace SynesthesiaFramework
         void Enable();
         void Disable();
 
-        // Optional notification that Enable() or Disable() has changed the active render target.
-        // A null pointer stands for the back buffer.
-        typedef void (*OnChangeActiveRTFn)(RenderTarget* const pNewTarget, RenderTarget* const pOldTarget);
-        static void SetOnChangeActiveRenderTarget(const OnChangeActiveRTFn pfnCallback) { ms_pfnOnChangeActiveRT = pfnCallback; }
-
         Synesthesia3D::RenderTarget* const GetRenderTarget() { return pRenderTarget; }
 
         const bool Init();
@@ -298,11 +293,6 @@ namespace SynesthesiaFramework
         float heightRatio;
         Synesthesia3D::PixelFormat eDepthStencilFormat;
         bool bIsDynamic;
-
-        // Mirrors Synesthesia3D's own stack of active render targets, holding the framework's objects
-        static std::vector<RenderTarget*> ms_vActiveRenderTargets;
-        static RenderTarget* const GetActiveRenderTarget() { return ms_vActiveRenderTargets.empty() ? nullptr : ms_vActiveRenderTargets.back(); }
-        static OnChangeActiveRTFn ms_pfnOnChangeActiveRT;
     };
 
 }
