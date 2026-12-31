@@ -275,7 +275,7 @@ BloomShader.Disable();
 - Any number of source files can include the same shader; they share one object per constant.
 - A value changed after `Enable()` is not uploaded until `CommitShaderInputs()`.
 - In shaders, `VERTEX` or `PIXEL` tells which of the two is being compiled, and `D3D9`, `D3D11`, `D3D12` or `VULKAN` for which graphics API. `NVRHI` is defined as well for every backend that is built on [NVRHI](https://github.com/NVIDIA-RTX/NVRHI), which are the last three. `D3D9_HALF_PIXEL_CORRECTION` is defined on Direct3D 9, unless the application has turned `StartupSettings::D3D9HalfPixelCorrection` off. Shaders of the framework have to work with and without it.
-- Read a texture with `SampleTexture(Bloom_Source, coord)`, or with `SampleTextureLevel(Bloom_Source, coord, mip)` to choose the mip level. `tex2D()` and `Sample()` do not work with every graphics API. As a parameter of a function, a texture has the type `Sampler1D`, `Sampler2D`, `Sampler3D` or `SamplerCube`.
+- Read a texture with `SampleTexture(Bloom_Source, coord)`, or with `SampleTextureLevel(Bloom_Source, coord, mip)` to choose the mip level, or `SampleTextureLevel0(Bloom_Source, coord)` for the first one. `tex2D()` and `Sample()` do not work with every graphics API. As a parameter of a function, a texture has the type `Sampler1D`, `Sampler2D`, `Sampler3D` or `SamplerCube`.
 
 Shaders are compiled at **run time**, from the files in the run folder. The build compiles them too, only to report errors early.
 

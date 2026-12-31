@@ -185,6 +185,7 @@
 // these types and functions, a shader works on all of them:                                //
 // - SampleTexture(s, coord) selects the mip level automatically.                           //
 // - SampleTextureLevel(s, coord, mip) reads the given mip level.                           //
+// - SampleTextureLevel0(s, coord) reads the first mip level, the one with full detail.     //
 //////////////////////////////////////////////////////////////////////////////////////////////
 #ifdef D3D9
 
@@ -223,6 +224,11 @@ float4 SampleTextureLevel(Sampler3D s, float3 coord, float mip)   { return s.Tex
 float4 SampleTextureLevel(SamplerCube s, float3 coord, float mip) { return s.Texture.SampleLevel(s.Sampler, coord, mip); }
 
 #endif // D3D9
+
+float4 SampleTextureLevel0(Sampler1D s, float coord)    { return SampleTextureLevel(s, coord, 0.f); }
+float4 SampleTextureLevel0(Sampler2D s, float2 coord)   { return SampleTextureLevel(s, coord, 0.f); }
+float4 SampleTextureLevel0(Sampler3D s, float3 coord)   { return SampleTextureLevel(s, coord, 0.f); }
+float4 SampleTextureLevel0(SamplerCube s, float3 coord) { return SampleTextureLevel(s, coord, 0.f); }
 
 #define TEXTURE_1D_RESOURCE(textureName) Sampler1D textureName
 #define TEXTURE_2D_RESOURCE(textureName) Sampler2D textureName
