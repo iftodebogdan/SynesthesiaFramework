@@ -19,14 +19,14 @@ namespace SynesthesiaFramework
         static bool VSync;
     };
 
-    // Read at startup, so set these in the constructor of the application
+    // What an application passes to the constructor of App. It cannot be changed later
     struct StartupSettings
     {
-        static const char* WindowTitle;
-        static bool ShowConsole;        // Show the loading log. Debug builds keep the console open until exit
-        static bool KeepDisplayAwake;   // Keep the display and the system from going to sleep
-        static bool ShowBuildInfo;      // Add the configuration and build time to the window's title
-        static bool D3D9HalfPixelCorrection; // Direct3D 9 draws like the newer APIs, see Synesthesia3D::RendererSettings. On by default
+        const char* WindowTitle = "";
+        bool ShowConsole = false;            // Show the loading log. Debug builds keep the console open until exit
+        bool KeepDisplayAwake = false;       // Keep the display and the system from going to sleep
+        bool ShowBuildInfo = false;          // Add the configuration and build time to the window's title
+        bool D3D9HalfPixelCorrection = true; // Direct3D 9 draws like the newer APIs, see Synesthesia3D::RendererSettings
     };
 
     // An application. It owns the renderer, loads the render resources on multiple threads,
@@ -34,10 +34,12 @@ namespace SynesthesiaFramework
     class App
     {
     public:
-        App();
+        explicit App(const StartupSettings& settings = {});
         virtual ~App();
 
         static App* const GetInstance() { return m_pInstance; }
+
+        const StartupSettings& GetStartupSettings() const { return m_tStartupSettings; }
 
         // Called by the framework
         // Creates the graphics device. Returns an error message, which is empty if it succeeded
@@ -87,6 +89,8 @@ namespace SynesthesiaFramework
         // These pick the highest entry of the list if the preferred one is not in it
         void SelectResolution(const gmtl::Vec2i preferred);
         void SelectRefreshRate(const unsigned int preferred);
+
+        const StartupSettings m_tStartupSettings;
 
         int m_nLastFrameRes, m_nLastFrameRefreshRate;
         gmtl::Vec2i m_vViewportSize, m_vLastFrameViewport;

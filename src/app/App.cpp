@@ -18,12 +18,6 @@ using namespace std;
 
 App* App::m_pInstance = nullptr;
 
-const char* StartupSettings::WindowTitle = "";
-bool StartupSettings::ShowConsole = false;
-bool StartupSettings::KeepDisplayAwake = false;
-bool StartupSettings::ShowBuildInfo = false;
-bool StartupSettings::D3D9HalfPixelCorrection = true;
-
 bool WindowSettings::Fullscreen = false;
 bool WindowSettings::Borderless = false;
 int WindowSettings::ResolutionIdx = 0;
@@ -36,8 +30,9 @@ template <typename T> string tostr(const T& t) {
     return os.str();
 }
 
-App::App()
-    : m_bDisplayModeChanged(false)
+App::App(const StartupSettings& settings)
+    : m_tStartupSettings(settings)
+    , m_bDisplayModeChanged(false)
     , m_bAppResourcesLoaded(false)
 {
     m_pInstance = this;
@@ -69,7 +64,7 @@ const std::string App::InitRenderer(void* hWnd)
     settings.bGPUValidation = CommandLine::Has("-gpuvalidation");
     settings.bRenderDoc = CommandLine::Has("-renderdoc");
     settings.bPIX = CommandLine::Has("-pix");
-    settings.bD3D9HalfPixelCorrection = StartupSettings::D3D9HalfPixelCorrection;
+    settings.bD3D9HalfPixelCorrection = m_tStartupSettings.D3D9HalfPixelCorrection;
 
     const bool bAutomatic = !CommandLine::Has("-api");
     const string requested = CommandLine::GetValue("-api");

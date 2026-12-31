@@ -24,7 +24,7 @@ static SynesthesiaFramework::Shader HelloShaderProgram("shaders/HelloShader.hlsl
 class HelloShader : public SynesthesiaFramework::App
 {
 public:
-    HelloShader() { SynesthesiaFramework::StartupSettings::WindowTitle = "HelloShader"; }
+    HelloShader() : App({ .WindowTitle = "HelloShader" }) {}
 
 protected:
     bool OnInit() override;

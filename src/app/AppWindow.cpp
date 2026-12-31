@@ -19,12 +19,13 @@ namespace SynesthesiaFramework
     int AppWindow::Run()
     {
         App* const pApp = CreateApp();
+        const StartupSettings& settings = pApp->GetStartupSettings();
 
-        if (StartupSettings::ShowConsole)
+        if (settings.ShowConsole)
             OpenConsole();
 
-        m_szTitle = StartupSettings::WindowTitle;
-        if (StartupSettings::ShowBuildInfo)
+        m_szTitle = settings.WindowTitle;
+        if (settings.ShowBuildInfo)
             m_szTitle += std::string(" (") + _CONFIGURATION + " - " + GetBuildTimestamp() + ")";
 
         void* const pWindow = OpenMainWindow();
@@ -39,7 +40,7 @@ namespace SynesthesiaFramework
             std::_Exit(EXIT_FAILURE);
         }
 
-        KeepDisplayAwake(StartupSettings::KeepDisplayAwake);
+        KeepDisplayAwake(settings.KeepDisplayAwake);
 
         unsigned int nThreadCount = std::thread::hardware_concurrency();
         if (nThreadCount < 1)

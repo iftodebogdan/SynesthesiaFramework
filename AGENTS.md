@@ -28,7 +28,7 @@ The Synesthesia framework: a static library (C++, Windows) with everything an ap
 - Everything is in the namespace `SynesthesiaFramework`. New macros in public headers start with `SYN_`. Public headers contain no using-directives.
 - Code that uses SDL3 goes in `src/platform/sdl/`. Only what SDL3 does not have goes in `src/platform/windows/`. `<windows.h>` and SDL's headers stay out of the public headers.
 - The projects are generated from the `*.sharpmake.cs` files, which take every source file in their folders. Run `generate.bat` after adding, moving or deleting one. Never edit a generated project.
-- C++17. Warnings are errors.
+- C++20. Warnings are errors.
 - C++ headers start with `#pragma once`. Files that shaders include (`.hlsli`) need include guards, because `fxc` ignores it.
 - Keep CRLF line endings and UTF-8 BOMs. Git Bash `sed -i` strips CRLF: check after scripted edits.
 
