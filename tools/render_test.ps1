@@ -55,7 +55,7 @@ function Save-Images([string]$From, [string[]]$Apis, [string]$Prefix, [string]$M
     }
 }
 
-function Compare-Image([string]$Reference, [string]$Name, [float]$Limit, [string]$Description) {
+function Compare-Image([string]$Reference, [string]$Name, [float]$Limit, [string]$Description, [string]$MapName = $Name) {
     $rendered = Join-Path $output "$Name.png"
     if (-not (Test-Path $rendered)) { return } # already reported
     if (-not (Test-Path $Reference)) {
@@ -64,14 +64,16 @@ function Compare-Image([string]$Reference, [string]$Name, [float]$Limit, [string
         Write-Result $Description "$(Split-Path $Reference -Leaf) is missing. Look at $rendered, and if it is right, update the references."
         return
     }
-    $map = Join-Path $output "$Name.differences.png"
-    $result = & "$build\tools\ImageComparer.exe" $Reference $rendered $Limit.ToString([Globalization.CultureInfo]::InvariantCulture) $map
+    $map = Join-Path $output "$MapName.differences.png"
+    $result, $multiplier = & "$build\tools\ImageComparer.exe" $Reference $rendered $Limit.ToString([Globalization.CultureInfo]::InvariantCulture) $map
     if ($LASTEXITCODE -eq 0) {
         Write-Result $Description $result
     } else {
         $script:failed = $true
-        $script:differences += @{ Description = "$Description, $result"; Reference = $Reference; Rendered = $rendered; Differences = $map }
-        Write-Result $Description "DIFFERENT, $result`n    reference:   $Reference`n    rendered:    $rendered`n    differences: $map"
+        $script:differences += @{ Description = "$Description, $result"; Reference = $Reference; Rendered = $rendered; Differences = $map; Multiplier = $multiplier }
+        $files = "`n    reference:   $Reference`n    rendered:    $rendered"
+        if ($multiplier) { $files += "`n    differences: $map (${multiplier}x)" } # not if the sizes differ
+        Write-Result $Description "DIFFERENT, $result$files"
     }
 }
 
@@ -81,16 +83,17 @@ function Save-Overview([string]$File) {
     $columns = 'Reference', 'Rendered', 'Differences'
     $first = [Drawing.Image]::FromFile($differences[0].Rendered)
     $width = $first.Width; $height = $first.Height; $first.Dispose()
-    $gap = 40 # for the text
+    $gap = 70 # for two lines of text
     $overview = New-Object Drawing.Bitmap ($width * $columns.Count), (($height + $gap) * $differences.Count), ([Drawing.Imaging.PixelFormat]::Format24bppRgb) # black, not transparent
     $graphics = [Drawing.Graphics]::FromImage($overview)
     $font = New-Object Drawing.Font 'Segoe UI', 16
     for ($row = 0; $row -lt $differences.Count; $row++) {
         $y = $row * ($height + $gap)
+        $graphics.DrawString($differences[$row].Description, $font, [Drawing.Brushes]::White, 0, $y + 4)
         for ($column = 0; $column -lt $columns.Count; $column++) {
             $text = $columns[$column]
-            if ($column -eq 0) { $text = "$($differences[$row].Description). $text" }
-            $graphics.DrawString($text, $font, [Drawing.Brushes]::White, $column * $width, $y + 4)
+            if ($text -eq 'Differences' -and $differences[$row].Multiplier) { $text += " ($($differences[$row].Multiplier)x)" }
+            $graphics.DrawString($text, $font, [Drawing.Brushes]::White, $column * $width, $y + 34)
             $path = $differences[$row][$columns[$column]]
             if ($path -and (Test-Path $path)) {
                 $image = [Drawing.Image]::FromFile($path)
@@ -129,7 +132,7 @@ if ($Update -and -not $failed) {
 Compare-Image $warpReference 'software_d3d12' $sameRenderer 'Direct3D 12'
 Compare-Image $warpReference 'software_d3d11' $sameRenderer 'Direct3D 11'
 Compare-Image $lavapipeReference 'software_vulkan' $sameRenderer 'Vulkan'
-Compare-Image $warpReference 'software_vulkan' $otherRenderer 'Vulkan, with the reference of Direct3D 12'
+Compare-Image $warpReference 'software_vulkan' $otherRenderer 'Vulkan, with the reference of Direct3D 12' 'software_vulkan_d3d12'
 
 # Microsoft's (1414) are the basic driver and the screen of a virtual machine
 $card = Get-CimInstance Win32_VideoController |
@@ -153,7 +156,9 @@ if ($card) {
             Copy-Item $cardReference $new
             Write-Host "Direct3D 12: stored as local reference, $new"
         } else {
-            Compare-Image $previous.FullName 'card_d3d12' $sameRenderer "Direct3D 12, with the local reference of $($previous.BaseName)"
+            $description = "Direct3D 12, with the local reference of $($previous.BaseName)"
+            if ($previous.BaseName -notlike "*driver $($card.DriverVersion)") { $description += ", now $($card.DriverVersion)" }
+            Compare-Image $previous.FullName 'card_d3d12' $sameRenderer $description
         }
     }
 } else {

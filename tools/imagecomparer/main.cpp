@@ -45,12 +45,12 @@ static bool Load(const char* const path, Image& image)
 }
 
 // The brighter a pixel, the more it differs
-static bool SaveMap(const char* const path, const float* const differences, const int width, const int height)
+static bool SaveMap(const char* const path, const float* const differences, const int multiplier, const int width, const int height)
 {
     std::vector<Uint8> pixels;
     for (int i = 0; i < width * height; i++)
     {
-        const FLIP::color3& color = FLIP::MapMagma[(int)(differences[i] * 255.f + 0.5f)];
+        const FLIP::color3& color = FLIP::MapMagma[(int)(std::min(differences[i] * multiplier, 1.f) * 255.f + 0.5f)];
         for (const float channel : { color.x, color.y, color.z })
             pixels.push_back((Uint8)(channel * 255.f + 0.5f));
     }
@@ -71,7 +71,8 @@ int main(const int argc, const char* const* const argv)
             "ImageComparer <reference.png> <rendered.png> <limit> <map.png>\n\n"
             "Tells how different a rendered image and its reference look: 0 is the same, and 1 is as different as black and white.\n"
             "That is FLIP's average in the block of %d x %d pixels that differs the most. If it is above\n"
-            "the limit, the exit code is 1, and the map shows where they differ.\n", BLOCK_SIZE, BLOCK_SIZE);
+            "the limit, the exit code is 1, and the map shows where they differ. The second line of the output then tells by how much\n"
+            "the differences in the map are multiplied, to make small ones visible.\n", BLOCK_SIZE, BLOCK_SIZE);
         return 2;
     }
 
@@ -120,5 +121,8 @@ int main(const int argc, const char* const* const argv)
     if (worst <= limit)
         return 0;
 
-    return SaveMap(argv[4], differences.get(), width, height) ? 1 : 2;
+    // The worst block gets a medium brightness. The brightest pixel would be a bad measure, because it is often a single one.
+    const int multiplier = std::max(1, (int)(0.5f / worst + 0.5f));
+    printf("%d\n", multiplier);
+    return SaveMap(argv[4], differences.get(), multiplier, width, height) ? 1 : 2;
 }
