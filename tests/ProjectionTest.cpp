@@ -1,22 +1,24 @@
 #include "stdafx.h"
 
+#include <glm/gtc/matrix_transform.hpp>
+
 #include <SynesthesiaFramework/utils/Projection.h>
 using namespace SynesthesiaFramework;
 
 namespace
 {
-    const float FovY = gmtl::Math::deg2Rad(60.f);
+    const float FovY = glm::radians(60.f);
     const float AspectRatio = 16.f / 9.f;
     const float Near = 0.5f;
     const float Far = 200.f;
     const float Tolerance = 1e-5f;
 
-    gmtl::Vec4f Transform(const gmtl::Matrix44f& projection, const float x, const float y, const float z, const float w = 1.f)
+    glm::vec4 Transform(const glm::mat4& projection, const float x, const float y, const float z, const float w = 1.f)
     {
-        return projection * gmtl::Vec4f(x, y, z, w);
+        return projection * glm::vec4(x, y, z, w);
     }
 
-    void ExpectPosition(const gmtl::Vec4f& position, const float x, const float y, const float z)
+    void ExpectPosition(const glm::vec4& position, const float x, const float y, const float z)
     {
         EXPECT_NEAR(x, position[0] / position[3], Tolerance);
         EXPECT_NEAR(y, position[1] / position[3], Tolerance);
@@ -26,7 +28,7 @@ namespace
 
 TEST(ProjectionTest, PerspectiveFillsTheView)
 {
-    const gmtl::Matrix44f projection = Projection::Perspective(FovY, AspectRatio, Near, Far);
+    const glm::mat4 projection = glm::perspectiveLH_ZO(FovY, AspectRatio, Near, Far);
     for (const float z : { Near, Far })
     {
         const float top = std::tan(FovY / 2.f) * z;
@@ -39,10 +41,10 @@ TEST(ProjectionTest, PerspectiveFillsTheView)
 
 TEST(ProjectionTest, InfinitePerspectiveLooksLikePerspective)
 {
-    const gmtl::Matrix44f finite = Projection::Perspective(FovY, AspectRatio, Near, Far);
-    const gmtl::Matrix44f infinite = Projection::InfinitePerspective(FovY, AspectRatio, Near);
-    const gmtl::Vec4f expected = Transform(finite, 3.f, -2.f, 10.f);
-    const gmtl::Vec4f position = Transform(infinite, 3.f, -2.f, 10.f);
+    const glm::mat4 finite = glm::perspectiveLH_ZO(FovY, AspectRatio, Near, Far);
+    const glm::mat4 infinite = Projection::InfinitePerspective(FovY, AspectRatio, Near);
+    const glm::vec4 expected = Transform(finite, 3.f, -2.f, 10.f);
+    const glm::vec4 position = Transform(infinite, 3.f, -2.f, 10.f);
     EXPECT_FLOAT_EQ(expected[0], position[0]);
     EXPECT_FLOAT_EQ(expected[1], position[1]);
     EXPECT_FLOAT_EQ(expected[3], position[3]);
@@ -50,11 +52,11 @@ TEST(ProjectionTest, InfinitePerspectiveLooksLikePerspective)
 
 TEST(ProjectionTest, InfinitePerspectiveHasNoFarPlane)
 {
-    const gmtl::Matrix44f projection = Projection::InfinitePerspective(FovY, AspectRatio, Near);
+    const glm::mat4 projection = Projection::InfinitePerspective(FovY, AspectRatio, Near);
     float previous = 0.f;
     for (const float z : { Near, 1.f, 100.f, 1e4f, 1e6f })
     {
-        const gmtl::Vec4f position = Transform(projection, 0.f, 0.f, z);
+        const glm::vec4 position = Transform(projection, 0.f, 0.f, z);
         EXPECT_GE(position[2] / position[3], previous) << "at " << z;
         EXPECT_LE(position[2], position[3]) << "at " << z;
         previous = position[2] / position[3];
@@ -65,15 +67,15 @@ TEST(ProjectionTest, InfinitePerspectiveHasNoFarPlane)
 // Shaders calculate the distance from the depth, which is 1 where nothing was drawn
 TEST(ProjectionTest, InfinitePerspectivePutsTheBackgroundFarAway)
 {
-    const gmtl::Matrix44f projection = Projection::InfinitePerspective(FovY, AspectRatio, Near);
-    const float distance = projection(2, 3) / (1.f - projection(2, 2));
+    const glm::mat4 projection = Projection::InfinitePerspective(FovY, AspectRatio, Near);
+    const float distance = projection[3][2] / (1.f - projection[2][2]);
     EXPECT_GT(distance, 1e6f);
     EXPECT_TRUE(std::isfinite(distance));
 }
 
 TEST(ProjectionTest, OrthographicFillsTheView)
 {
-    const gmtl::Matrix44f projection = Projection::Orthographic(-10.f, 40.f, 30.f, 20.f, 5.f, 25.f);
+    const glm::mat4 projection = glm::orthoLH_ZO(-10.f, 30.f, 20.f, 40.f, 5.f, 25.f);
     ExpectPosition(Transform(projection, -10.f, 40.f, 5.f), -1.f, 1.f, 0.f);
     ExpectPosition(Transform(projection, 30.f, 20.f, 25.f), 1.f, -1.f, 1.f);
     ExpectPosition(Transform(projection, 10.f, 30.f, 15.f), 0.f, 0.f, 0.5f);

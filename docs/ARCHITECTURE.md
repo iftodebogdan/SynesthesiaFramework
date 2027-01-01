@@ -49,7 +49,7 @@ A complete client is [samples/HelloShader](../samples/HelloShader/src/HelloShade
 include/SynesthesiaFramework/app/      App, AppWindow, CommandLine, Input, Time
 include/SynesthesiaFramework/modules/  Module and the modules
 include/SynesthesiaFramework/render/   render resources, render passes, artist parameters
-include/SynesthesiaFramework/utils/    projection matrices, Perlin noise, Poisson points, Gaussian filter, a list with a lock
+include/SynesthesiaFramework/utils/    the infinite projection matrix, Perlin noise, Poisson points, Gaussian filter, a list with a lock
 src/                                   the implementations, in matching folders, and the precompiled header
 src/platform/sdl/                      entry point, window, input, cursor: everything that uses SDL3
 src/platform/windows/                  what SDL3 does not have (message loop, loading console, build time), default icon
@@ -283,7 +283,7 @@ BloomShader.Disable();
 ```
 
 - `CBUFFER_RESOURCE(Name, ...)` creates `NameParams`. In C++ it is used with `->`.
-- Everything outside `#ifdef HLSL` must compile as both HLSL and C++. Constants use the `GPU_*` types, which give both sides the same memory layout: a register of 4 components for every number, vector and matrix column. The C++ side needs GMTL's names in scope (`using namespace gmtl;`).
+- Everything outside `#ifdef HLSL` must compile as both HLSL and C++. Constants use the `GPU_*` types, which give both sides the same memory layout: a register of 4 components for every number, vector and matrix column. In C++ they are [GLM](https://github.com/g-truc/glm)'s matrices, and for numbers and vectors the types in `ShaderTypes.h`, which can be used like a `float` or a `glm::vec3`.
 - **A constant is matched to shaders by its name alone**, and every shader that declares the name gets the same value. Never declare one name twice with different types or meanings.
 - Any number of source files can include the same shader; they share one object per constant.
 - A value changed after `Enable()` is not uploaded until `CommitShaderInputs()`.
@@ -360,7 +360,7 @@ Visual Studio's shader editor (HLSL Tools) ignores the project. It finds include
 
 `SynesthesiaFrameworkTests` is part of the solution of HelloShader, and uses Google Test. `sharpmake/SynesthesiaFrameworkTests.sharpmake.cs` describes it; clients do not include that script. GitHub runs it in every configuration.
 
-- It covers the projection matrices, the memory layout of the `GPU_*` matrices, the command line, the clock, the sampling patterns and noise, the order in which modules are called, and the artist parameters. Nothing covers input and fullscreen mode.
+- It covers the camera, the projection matrices, the memory layout of the `GPU_*` types, the command line, the clock, the sampling patterns and noise, the order in which modules are called, and the artist parameters. Nothing covers input and fullscreen mode.
 - `RunApp()` in `tests/TestApp.h` runs a complete application, from `CreateApp()` to the exit code, with the options `-unattended -api null`: its window stays hidden, and it needs no graphics card.
 
 ### Render test

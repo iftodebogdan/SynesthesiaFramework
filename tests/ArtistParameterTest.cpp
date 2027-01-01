@@ -1,23 +1,29 @@
 #include "stdafx.h"
 
 #include <SynesthesiaFramework/render/ArtistParameter.h>
+#include <SynesthesiaFramework/render/ShaderTypes.h>
 using namespace SynesthesiaFramework;
+
+namespace HLSL
+{
+    #include "SynesthesiaFramework/Common.hlsli"
+}
 
 TEST(ArtistParameterTest, SetsTheDefaultValue)
 {
     float fNumber = 0.f;
     int nNumber = 0;
     bool bSwitch = false;
-    gmtl::Vec4f vConstant(0.f, 2.f, 3.f, 4.f);
+    HLSL::GPU_float fConstant;
     SYN_DEFINE_ARTIST_PARAMETER("Number", "", "Test", fNumber, 0.1f, 1.5f);
     SYN_DEFINE_ARTIST_PARAMETER("Whole number", "", "Test", nNumber, 1.f, -3.f);
     SYN_DEFINE_ARTIST_BOOLPARAM("Switch", "", "Test", bSwitch, true);
-    SYN_DEFINE_ARTIST_PARAMETER("Shader constant", "", "Test", vConstant, 0.1f, 7.f);
+    SYN_DEFINE_ARTIST_PARAMETER("Shader constant", "", "Test", fConstant, 0.1f, 7.f);
 
     EXPECT_EQ(1.5f, fNumber);
     EXPECT_EQ(-3, nNumber);
     EXPECT_TRUE(bSwitch);
-    EXPECT_EQ(gmtl::Vec4f(7.f, 2.f, 3.f, 4.f), vConstant) << "a shader constant only uses its first component";
+    EXPECT_EQ(7.f, fConstant);
 }
 
 TEST(ArtistParameterTest, IsInTheListWhileItExists)

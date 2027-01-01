@@ -1,5 +1,8 @@
 #include "stdafx.h"
 
+#include <algorithm>
+
+#include <glm/gtc/matrix_transform.hpp>
 #include <imgui.h>
 #include <imgui_internal.h>
 
@@ -19,7 +22,6 @@ using namespace Synesthesia3D;
 #include <SynesthesiaFramework/render/RenderResource.h>
 #include <SynesthesiaFramework/render/ResourceDeclarations.h>
 #include <SynesthesiaFramework/app/Time.h>
-using namespace gmtl;
 
 namespace SynesthesiaFramework
 {
@@ -89,11 +91,11 @@ void ImGuiModule::Release()
 
 void ImGuiModule::BeginUI()
 {
-    const Vec2i displayResolution = Renderer::GetInstance()->GetDisplayResolution();
+    const glm::ivec2 displayResolution = Renderer::GetInstance()->GetDisplayResolution();
 
     ImGuiIO& io = ImGui::GetIO();
     io.DisplaySize = ImVec2((float)displayResolution[0], (float)displayResolution[1]);
-    io.FontGlobalScale = Math::Max(io.DisplaySize.y / 1080.f, 1.f); // 1080p is the reference font size
+    io.FontGlobalScale = std::max(io.DisplaySize.y / 1080.f, 1.f); // 1080p is the reference font size
     io.DeltaTime = Time::GetRealDeltaTime();
 
     UpdateImGuiInput();
@@ -115,12 +117,7 @@ void ImGuiModule::EndUI()
     HLSL::UI_TextureCube = m_hDummyTexCube;
 
     const ImGuiIO& io = ImGui::GetIO();
-    HLSL::UIParams->UIProjMat.set(
-        2.0f / io.DisplaySize.x, 0.0f, 0.0f, -1.0f,
-        0.0f, -2.0f / io.DisplaySize.y, 0.0f, 1.0f,
-        0.0f, 0.0f, 0.5f, 0.5f,
-        0.0f, 0.0f, 0.0f, 1.0f
-    );
+    HLSL::UIParams->UIProjMat = glm::orthoLH_ZO(0.f, io.DisplaySize.x, io.DisplaySize.y, 0.f, -1.f, 1.f);
 
     HLSL::UIParams->TextureSwitch = 2;
 }
@@ -148,7 +145,7 @@ void ImGuiModule::UpdateImGuiInput()
     ImGuiIO& io = ImGui::GetIO();
 
     // The backbuffer can have another size than the window
-    const Vec2i viewportSize = GetApp().GetViewportSize();
+    const glm::ivec2 viewportSize = GetApp().GetViewportSize();
     Input::GetMousePosition(io.MousePos.x, io.MousePos.y);
     io.MousePos.x *= io.DisplaySize.x / viewportSize[0];
     io.MousePos.y *= io.DisplaySize.y / viewportSize[1];
@@ -334,9 +331,9 @@ void ImGuiModule::UpdateBuffers()
             const s3dByte B = ((vtxSrc->col & 0x00FF0000) >> 16);
             const s3dByte A = ((vtxSrc->col & 0xFF000000) >> 24);
 
-            m_pVb[m_nCurrBufferIdx]->Position<Vec2f>(vtxOffset + i) = Vec2f(vtxSrc->pos.x, vtxSrc->pos.y);
+            m_pVb[m_nCurrBufferIdx]->Position<glm::vec2>(vtxOffset + i) = glm::vec2(vtxSrc->pos.x, vtxSrc->pos.y);
             m_pVb[m_nCurrBufferIdx]->Color<s3dDword>(vtxOffset + i, 0) = (A << 24) | (R << 16) | (G << 8) | (B << 0); // RGBA --> ARGB for DirectX9
-            m_pVb[m_nCurrBufferIdx]->TexCoord<Vec2f>(vtxOffset + i, 0) = Vec2f(vtxSrc->uv.x, vtxSrc->uv.y);
+            m_pVb[m_nCurrBufferIdx]->TexCoord<glm::vec2>(vtxOffset + i, 0) = glm::vec2(vtxSrc->uv.x, vtxSrc->uv.y);
 
             vtxSrc++;
         }
@@ -359,7 +356,7 @@ void ImGuiModule::UpdateBuffers()
         {
             DrawCommand& cmd = cmdList.DrawCmd[i];
             const ImVec4 clipRect = drawData->CmdLists[n]->CmdBuffer[i].ClipRect;
-            cmd.ClipRect = Vec4f(clipRect.x, clipRect.y, clipRect.z, clipRect.w);
+            cmd.ClipRect = glm::vec4(clipRect.x, clipRect.y, clipRect.z, clipRect.w);
             cmd.ElemCount = drawData->CmdLists[n]->CmdBuffer[i].ElemCount;
             cmd.Texture.nValue = (unsigned int)(uintptr_t)drawData->CmdLists[n]->CmdBuffer[i].TextureId;
         }
@@ -417,10 +414,10 @@ void ImGuiModule::DrawUI()
                 continue;
             }
 
-            RSMgr->SetScissor(Vec2i(int(cmd.ClipRect[2] - cmd.ClipRect[0]), int(cmd.ClipRect[3] - cmd.ClipRect[1])), Vec2i(int(cmd.ClipRect[0]), int(cmd.ClipRect[1])));
+            RSMgr->SetScissor(glm::ivec2(int(cmd.ClipRect[2] - cmd.ClipRect[0]), int(cmd.ClipRect[3] - cmd.ClipRect[1])), glm::ivec2(int(cmd.ClipRect[0]), int(cmd.ClipRect[1])));
             RSMgr->SetSRGBWriteEnabled(texture->GetSRGBEnabled());
 
-            const bool invalidateShaderConstants = cmd.Texture != m_hFontTexture || HLSL::UI_Texture2D != m_hFontTexture || HLSL::UIParams->TextureSwitch[0] != 2;
+            const bool invalidateShaderConstants = cmd.Texture != m_hFontTexture || HLSL::UI_Texture2D != m_hFontTexture || HLSL::UIParams->TextureSwitch != 2;
 
             RSMgr->SetColorBlendEnabled(cmd.Texture == m_hFontTexture || !m_bOpaqueImages);
 

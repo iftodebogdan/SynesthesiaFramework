@@ -8,6 +8,7 @@
 // directly, so any translation unit can include a shader's .hlsl file.
 
 #include <SynesthesiaFramework/render/RenderResource.h>
+#include <SynesthesiaFramework/render/ShaderTypes.h>
 
 #define SYN_DECLARE_MODEL(NAME) extern SynesthesiaFramework::Model NAME
 #define SYN_DECLARE_TEXTURE(NAME) extern SynesthesiaFramework::Texture NAME

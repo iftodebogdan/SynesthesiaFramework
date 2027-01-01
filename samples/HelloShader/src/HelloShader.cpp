@@ -1,5 +1,5 @@
-#include <gmtl/gmtl.h>
-using namespace gmtl;
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
 
 #include <Synesthesia3D/Renderer.h>
 #include <Synesthesia3D/ResourceManager.h>
@@ -51,7 +51,7 @@ SynesthesiaFramework::App* SynesthesiaFramework::CreateApp()
 
 bool HelloShader::OnInit()
 {
-    m_tCamera.SetPosition(Vec3f(0.f, 0.f, 5.f));
+    m_tCamera.SetPosition(glm::vec3(0.f, 0.f, 5.f));
 
     return true;
 }
@@ -82,7 +82,7 @@ void HelloShader::OnLoadResources()
     // Each bit of a corner's index selects its side of the cube, on one axis
     m_pCube->Lock(BL_WRITE_ONLY);
     for (unsigned int i = 0; i < 8; i++)
-        m_pCube->Position<Vec3f>(i) = Vec3f(i & 4 ? 1.f : -1.f, i & 2 ? 1.f : -1.f, i & 1 ? 1.f : -1.f);
+        m_pCube->Position<glm::vec3>(i) = glm::vec3(i & 4 ? 1.f : -1.f, i & 2 ? 1.f : -1.f, i & 1 ? 1.f : -1.f);
     m_pCube->Update();
     m_pCube->Unlock();
 }
@@ -91,8 +91,9 @@ void HelloShader::OnUpdate(const float fDeltaTime)
 {
     m_fAngle += fDeltaTime;
 
-    const Matrix44f projMat = m_tCamera.GetProjectionMatrix(GetAspectRatio());
-    const Matrix44f worldMat = makeRot(EulerAngleXYZf(m_fAngle * 0.5f, m_fAngle, 0.f), Type2Type<Matrix44f>());
+    const glm::mat4 projMat = m_tCamera.GetProjectionMatrix(GetAspectRatio());
+    const glm::mat4 rotationX = glm::rotate(glm::identity<glm::mat4>(), m_fAngle * 0.5f, glm::vec3(1.f, 0.f, 0.f));
+    const glm::mat4 worldMat = glm::rotate(rotationX, m_fAngle, glm::vec3(0.f, 1.f, 0.f));
 
     HLSL::HelloParams->WorldViewProjMat = projMat * m_tCamera.GetViewMatrix() * worldMat;
 }
@@ -101,7 +102,7 @@ void HelloShader::OnDraw()
 {
     Renderer* const renderer = Renderer::GetInstance();
 
-    renderer->Clear(Vec4f(0.1f, 0.1f, 0.1f, 1.f), 1.f, 0);
+    renderer->Clear(glm::vec4(0.1f, 0.1f, 0.1f, 1.f), 1.f, 0);
 
     HelloShaderProgram.Enable();
     renderer->DrawVertexBuffer(m_pCube);

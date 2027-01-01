@@ -158,7 +158,7 @@ namespace SynesthesiaFramework
         if (pRenderer->GetDeviceState() != DS_PRESENTING || (!bRedFirst && format != PF_A8R8G8B8 && format != PF_X8R8G8B8))
             return false;
 
-        const gmtl::Vec2i size = pRenderer->GetDisplayResolution();
+        const glm::ivec2 size = pRenderer->GetDisplayResolution();
         Handle<Texture> hCopy = pResMan->CreateTexture(format, TT_2D, size[0], size[1], 1, 1);
         Texture* const pCopy = pResMan->GetTexture(hCopy);
         const bool bSaved = pRenderer->CopyBackBuffer(pCopy) &&

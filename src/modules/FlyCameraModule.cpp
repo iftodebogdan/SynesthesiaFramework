@@ -1,5 +1,7 @@
 #include "stdafx.h"
 
+#include <glm/gtc/matrix_transform.hpp>
+
 #include <SynesthesiaFramework/modules/FlyCameraModule.h>
 #include <SynesthesiaFramework/app/AppWindow.h>
 #include <SynesthesiaFramework/app/App.h>
@@ -8,7 +10,6 @@
 #include <SynesthesiaFramework/app/Time.h>
 #include <SynesthesiaFramework/utils/Projection.h>
 using namespace SynesthesiaFramework;
-using namespace gmtl;
 
 bool CameraSettings::InfiniteProjection = true;
 float CameraSettings::ZNear = 0.1f;
@@ -19,23 +20,31 @@ float CameraSettings::SpeedUpFactor = 5.f;
 float CameraSettings::SlowDownFactor = 0.1f;
 float CameraSettings::RotationSpeed = 75.f;
 
+namespace
+{
+    const glm::vec3 AxisX(1.f, 0.f, 0.f);
+    const glm::vec3 AxisY(0.f, 1.f, 0.f);
+    const glm::vec3 AxisZ(0.f, 0.f, 1.f);
+
+    const glm::mat4 Rotate(const float degrees, const glm::vec3& axis)
+    {
+        return glm::rotate(glm::identity<glm::mat4>(), glm::radians(degrees), axis);
+    }
+}
+
 FlyCameraModule::FlyCameraModule(App& app)
     : Module(app)
     , m_fSpeedFactor(1.f)
     , m_bUserInControl(false)
 {}
 
-void FlyCameraModule::LookAt(const Vec3f& target)
+void FlyCameraModule::LookAt(const glm::vec3& target)
 {
-    const Vec3f zAxis = makeNormal(Vec3f(target + m_vPos));
-    const Vec3f up = Math::abs(zAxis[1]) < 0.999f ? Vec3f(0.f, 1.f, 0.f) : Vec3f(0.f, 0.f, 1.f);
-    const Vec3f xAxis = makeNormal(makeCross(up, zAxis));
-    const Vec3f yAxis = makeCross(zAxis, xAxis);
-    m_mRot.set(
-        xAxis[0], xAxis[1], xAxis[2], 0.f,
-        yAxis[0], yAxis[1], yAxis[2], 0.f,
-        zAxis[0], zAxis[1], zAxis[2], 0.f,
-        0.f, 0.f, 0.f, 1.f);
+    const glm::vec3 zAxis = glm::normalize(target + m_vPos);
+    const glm::vec3 up = std::abs(zAxis.y) < 0.999f ? AxisY : AxisZ;
+    const glm::vec3 xAxis = glm::normalize(glm::cross(up, zAxis));
+    const glm::vec3 yAxis = glm::cross(zAxis, xAxis);
+    m_mRot = glm::mat4(glm::transpose(glm::mat3(xAxis, yAxis, zAxis)));
 }
 
 bool FlyCameraModule::IsPlacedByCommandLine()
@@ -47,7 +56,7 @@ void FlyCameraModule::ApplyCommandLine()
 {
     const auto getVector = [](const char* const option)
     {
-        return Vec3f(CommandLine::GetFloat(option, 0), CommandLine::GetFloat(option, 1), CommandLine::GetFloat(option, 2));
+        return glm::vec3(CommandLine::GetFloat(option, 0), CommandLine::GetFloat(option, 1), CommandLine::GetFloat(option, 2));
     };
 
     if (CommandLine::Has("-camera-position"))
@@ -59,11 +68,8 @@ void FlyCameraModule::ApplyCommandLine()
     }
     else if (CommandLine::Has("-camera-rotation"))
     {
-        const Vec3f angles = getVector("-camera-rotation");
-        m_mRot =
-            makeRot(EulerAngleXYZf(0.f, 0.f, Math::deg2Rad(angles[2])), Type2Type<Matrix44f>()) *
-            makeRot(EulerAngleXYZf(Math::deg2Rad(angles[1]), 0.f, 0.f), Type2Type<Matrix44f>()) *
-            makeRot(EulerAngleXYZf(0.f, Math::deg2Rad(-angles[0]), 0.f), Type2Type<Matrix44f>());
+        const glm::vec3 angles = getVector("-camera-rotation");
+        m_mRot = Rotate(angles[2], AxisZ) * Rotate(angles[1], AxisX) * Rotate(-angles[0], AxisY);
     }
 }
 
@@ -111,19 +117,19 @@ void FlyCameraModule::Update(const float /*fDeltaTime*/)
 
     float mouseX, mouseY;
     Input::GetMouseMovement(mouseX, mouseY);
-    const Vec2i viewportSize = GetApp().GetViewportSize();
+    const glm::ivec2 viewportSize = GetApp().GetViewportSize();
     const float horizontalAngle = mouseX / (float)viewportSize[0] * CameraSettings::RotationSpeed;
     const float verticalAngle = mouseY / (float)viewportSize[1] * CameraSettings::RotationSpeed;
 
     // Update camera rotation matrix
     if (cmd & CMD_CTRL_PITCH)
-        m_mRot = makeRot(EulerAngleXYZf(Math::deg2Rad(-verticalAngle), 0.f, 0.f), Type2Type<Matrix44f>()) * m_mRot;
+        m_mRot = Rotate(-verticalAngle, AxisX) * m_mRot;
 
     if (cmd & CMD_CTRL_YAW)
-        m_mRot = makeRot(EulerAngleXYZf(0.f, Math::deg2Rad(-horizontalAngle), 0.f), Type2Type<Matrix44f>()) * m_mRot;
+        m_mRot = Rotate(-horizontalAngle, AxisY) * m_mRot;
 
     if (cmd & CMD_CTRL_ROLL)
-        m_mRot = makeRot(EulerAngleXYZf(0.f, 0.f, Math::deg2Rad(horizontalAngle)), Type2Type<Matrix44f>()) * m_mRot;
+        m_mRot = Rotate(horizontalAngle, AxisZ) * m_mRot;
 
     // Update camera position vector
     if (cmd & CMD_FORWARD)
@@ -147,24 +153,23 @@ void FlyCameraModule::Update(const float /*fDeltaTime*/)
     else
         m_fSpeedFactor = 1.f;
 
-    gmtl::normalize(m_vMoveVec);
+    if (m_vMoveVec != glm::vec3(0.f)) // it would become NaN
+        m_vMoveVec = glm::normalize(m_vMoveVec);
     m_vMoveVec *= CameraSettings::MoveSpeed * m_fSpeedFactor * Time::GetRealDeltaTime();
-    m_vPos -=
-        Vec3f(m_mRot[2][0] * m_vMoveVec[2], m_mRot[2][1] * m_vMoveVec[2], m_mRot[2][2] * m_vMoveVec[2]) +
-        Vec3f(m_mRot[0][0] * m_vMoveVec[0], m_mRot[0][1] * m_vMoveVec[0], m_mRot[0][2] * m_vMoveVec[0]);
+    m_vPos -= glm::transpose(glm::mat3(m_mRot)) * m_vMoveVec; // from view to world space
 
     m_bUserInControl = cmd != CMD_NONE;
 }
 
-const Matrix44f FlyCameraModule::GetViewMatrix() const
+const glm::mat4 FlyCameraModule::GetViewMatrix() const
 {
-    return m_mRot * makeTrans(m_vPos, Type2Type<Matrix44f>());
+    return glm::translate(m_mRot, m_vPos);
 }
 
-const Matrix44f FlyCameraModule::GetProjectionMatrix(const float aspectRatio) const
+const glm::mat4 FlyCameraModule::GetProjectionMatrix(const float aspectRatio) const
 {
     if (CameraSettings::InfiniteProjection)
-        return Projection::InfinitePerspective(Math::deg2Rad(CameraSettings::FoV), aspectRatio, CameraSettings::ZNear);
+        return Projection::InfinitePerspective(glm::radians(CameraSettings::FoV), aspectRatio, CameraSettings::ZNear);
 
-    return Projection::Perspective(Math::deg2Rad(CameraSettings::FoV), aspectRatio, CameraSettings::ZNear, CameraSettings::ZFar);
+    return glm::perspectiveLH_ZO(glm::radians(CameraSettings::FoV), aspectRatio, CameraSettings::ZNear, CameraSettings::ZFar);
 }

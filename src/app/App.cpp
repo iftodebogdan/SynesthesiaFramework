@@ -13,7 +13,6 @@ using namespace Synesthesia3D;
 #include <SynesthesiaFramework/render/RenderResource.h>
 #include <SynesthesiaFramework/app/Time.h>
 using namespace SynesthesiaFramework;
-using namespace gmtl;
 using namespace std;
 
 App* App::m_pInstance = nullptr;
@@ -119,12 +118,12 @@ bool App::Init()
         return false;
 
     BuildSupportedResolutionList();
-    SelectResolution(Vec2i(0, 0));
+    SelectResolution(glm::ivec2(0, 0));
     BuildSupportedRefreshRateList(m_arrSupportedResolutionList[WindowSettings::ResolutionIdx].GetResolution());
     SelectRefreshRate(0);
 
     m_nLastFrameRes = -1;
-    m_vLastFrameViewport = Vec2i(-1, -1);
+    m_vLastFrameViewport = glm::ivec2(-1, -1);
     m_nLastFrameRefreshRate = -1;
     m_bLastFrameFullscreen = pWindow->IsFullscreen();
     m_bLastFrameBorderless = pWindow->IsBorderlessWindow();
@@ -236,7 +235,7 @@ void App::Update(const float fDeltaTime)
 
     int cLeft, cTop, cRight, cBottom;
     AppWindow::GetInstance()->GetClientArea(cLeft, cTop, cRight, cBottom);
-    m_vViewportSize = Vec2i(cRight - cLeft, cBottom - cTop);
+    m_vViewportSize = glm::ivec2(cRight - cLeft, cBottom - cTop);
 
     UpdateDisplayMode();
 
@@ -263,7 +262,7 @@ void App::UpdateDisplayMode()
 
     // Update fullscreen resolution setting
     if (m_nLastFrameRes != -1 ||
-        m_vLastFrameViewport != Vec2i(-1, -1) ||
+        m_vLastFrameViewport != glm::ivec2(-1, -1) ||
         m_nLastFrameRefreshRate != -1)
     {
         if (WindowSettings::ResolutionIdx != m_nLastFrameRes)
@@ -300,7 +299,7 @@ void App::UpdateDisplayMode()
 
         const bool bSuccess = RenderContext->SetDisplayResolution(
             WindowSettings::Fullscreen ? m_arrSupportedResolutionList[WindowSettings::ResolutionIdx].GetResolution() : m_vViewportSize,
-            Vec2i(0, 0),
+            glm::ivec2(0, 0),
             WindowSettings::Fullscreen,
             m_arrSupportedRefreshRateList[WindowSettings::RefreshRateIdx].GetRefreshRate(),
             WindowSettings::VSync);
@@ -348,7 +347,7 @@ void App::Draw()
 
 void App::UpdateSupportedDisplayModes()
 {
-    const Vec2i resolution = m_arrSupportedResolutionList[WindowSettings::ResolutionIdx].GetResolution();
+    const glm::ivec2 resolution = m_arrSupportedResolutionList[WindowSettings::ResolutionIdx].GetResolution();
     const unsigned int refreshRate = m_arrSupportedRefreshRateList[WindowSettings::RefreshRateIdx].GetRefreshRate();
 
     BuildSupportedResolutionList();
@@ -360,12 +359,12 @@ void App::UpdateSupportedDisplayModes()
     m_bDisplayModePending = true;
 }
 
-void App::SelectResolution(const Vec2i preferred)
+void App::SelectResolution(const glm::ivec2 preferred)
 {
     int highest = 0;
     for (unsigned int i = 0; i < m_arrSupportedResolutionList.size(); i++)
     {
-        const Vec2i resolution = m_arrSupportedResolutionList[i].GetResolution();
+        const glm::ivec2 resolution = m_arrSupportedResolutionList[i].GetResolution();
         if (resolution == preferred)
         {
             WindowSettings::ResolutionIdx = i;
@@ -435,7 +434,7 @@ void App::BuildSupportedResolutionList()
         if (RenderContext->GetBackBufferFormat() != arrSupportedScreenFormats[i].ePixelFormat)
             continue;
 
-        const Vec2i size(arrSupportedScreenFormats[i].nWidth, arrSupportedScreenFormats[i].nHeight);
+        const glm::ivec2 size(arrSupportedScreenFormats[i].nWidth, arrSupportedScreenFormats[i].nHeight);
 
         bool alreadyAdded = false;
         for (unsigned int j = 0; j < m_arrSupportedResolutionList.size(); j++)
@@ -472,7 +471,7 @@ bool App::GetSupportedRefreshRateListImpl(unsigned int idx, const char** out_tex
     return false;
 }
 
-void App::BuildSupportedRefreshRateList(const Vec2i resolution)
+void App::BuildSupportedRefreshRateList(const glm::ivec2 resolution)
 {
     m_arrSupportedRefreshRateList.clear();
 
@@ -485,7 +484,7 @@ void App::BuildSupportedRefreshRateList(const Vec2i resolution)
     for (unsigned int i = 0; i < arrSupportedScreenFormats.size(); i++)
     {
         if (RenderContext->GetBackBufferFormat() == arrSupportedScreenFormats[i].ePixelFormat &&
-            Vec2i(arrSupportedScreenFormats[i].nWidth, arrSupportedScreenFormats[i].nHeight) == resolution)
+            glm::ivec2(arrSupportedScreenFormats[i].nWidth, arrSupportedScreenFormats[i].nHeight) == resolution)
         {
             const unsigned int refreshRate = arrSupportedScreenFormats[i].nRefreshRate;
             m_arrSupportedRefreshRateList.push_back({ refreshRate, tostr(refreshRate) });

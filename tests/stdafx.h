@@ -14,4 +14,4 @@
 #include <vector>
 
 #include <gtest/gtest.h>
-#include <gmtl/gmtl.h>
+#include <glm/glm.hpp>

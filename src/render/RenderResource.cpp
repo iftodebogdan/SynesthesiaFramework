@@ -1,5 +1,7 @@
 #include "stdafx.h"
 
+#include <iostream>
+
 #include <algorithm>
 using namespace std;
 
@@ -11,7 +13,6 @@ using namespace std;
 #include <Synesthesia3D/Texture.h>
 #include <Synesthesia3D/Profiler.h>
 using namespace Synesthesia3D;
-using namespace gmtl;
 
 #include <Synesthesia3D/utils/Hash.h>
 
@@ -317,7 +318,7 @@ namespace SynesthesiaFramework
         arrConstantList.clear();
     }
 
-    template<typename T, unsigned int ROWS>
+    template<typename T, glm::length_t ROWS>
     void SetMatrixHelper(
         ShaderInput* const shdInput,
         const unsigned int handle,
@@ -326,17 +327,14 @@ namespace SynesthesiaFramework
     {
         switch (columns)
         {
-        case 1:
-            shdInput->SetMatrixArray<T, ROWS, 1>(handle, (Matrix<T, ROWS, 1>*)data);
-            break;
         case 2:
-            shdInput->SetMatrixArray<T, ROWS, 2>(handle, (Matrix<T, ROWS, 2>*)data);
+            shdInput->SetMatrixArray<T, ROWS, 2>(handle, (const glm::mat<2, ROWS, T>*)data);
             break;
         case 3:
-            shdInput->SetMatrixArray<T, ROWS, 3>(handle, (Matrix<T, ROWS, 3>*)data);
+            shdInput->SetMatrixArray<T, ROWS, 3>(handle, (const glm::mat<3, ROWS, T>*)data);
             break;
         case 4:
-            shdInput->SetMatrixArray<T, ROWS, 4>(handle, (Matrix<T, ROWS, 4>*)data);
+            shdInput->SetMatrixArray<T, ROWS, 4>(handle, (const glm::mat<4, ROWS, T>*)data);
             break;
         default:
             assert(false);

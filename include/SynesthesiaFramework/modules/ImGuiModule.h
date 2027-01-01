@@ -2,7 +2,7 @@
 
 #include <vector>
 
-#include <gmtl/gmtl.h>
+#include <glm/glm.hpp>
 
 #include <Synesthesia3D/ResourceData.h>
 
@@ -59,7 +59,7 @@ namespace SynesthesiaFramework
 
         struct DrawCommand
         {
-            gmtl::Vec4f ClipRect;
+            glm::vec4 ClipRect;
             unsigned int ElemCount;
             Synesthesia3D::Handle<Synesthesia3D::Texture> Texture;
         };

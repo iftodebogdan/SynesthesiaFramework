@@ -1,6 +1,8 @@
 #include "stdafx.h"
 
+#include <algorithm>
 #include <cassert>
+#include <cmath>
 #include <unordered_set>
 
 #include <imgui.h>
@@ -14,7 +16,6 @@ using namespace Synesthesia3D;
 #include <SynesthesiaFramework/render/RenderPass.h>
 #include <SynesthesiaFramework/app/Time.h>
 using namespace SynesthesiaFramework;
-using namespace gmtl;
 
 #define FRAMETIME_GRAPH_HEIGHT (100.f)
 #define FRAMETIME_GRAPH_HISTORY (10.f)
@@ -151,7 +152,7 @@ void ProfilerModule::DrawGPUFrametimeGraph()
 
     if (m_arrGPUFrametimeHistory.size() > 0)
     {
-        const float widthFactor = Math::clamp((float)(m_arrGPUFrametimeHistory.back().start - m_arrGPUFrametimeHistory.front().start) / (FRAMETIME_GRAPH_HISTORY * 1000000.f), 0.f, 1.f);
+        const float widthFactor = std::clamp((float)(m_arrGPUFrametimeHistory.back().start - m_arrGPUFrametimeHistory.front().start) / (FRAMETIME_GRAPH_HISTORY * 1000000.f), 0.f, 1.f);
         const float width = ImGui::GetWindowWidth() - style.WindowPadding.x * 2.f;
         const float height = FRAMETIME_GRAPH_HEIGHT - ImGui::GetFontSize() * 2.f - style.WindowPadding.y * 2.f - style.FramePadding.y * 2.f;
 
@@ -249,16 +250,9 @@ void ProfilerModule::DrawGPUProfileBars(const RenderPass* pass, const unsigned i
                 }
             }
 
-            float barLeft, barRight;
-            Math::lerp(
-                barLeft,
-                (float)((start - rootStart) / (rootEnd - rootStart)),
-                style.WindowPadding.x, ImGui::GetWindowWidth() - style.WindowPadding.x
-            );
-            Math::lerp(barRight,
-                (float)((end - rootStart) / (rootEnd - rootStart)),
-                style.WindowPadding.x, ImGui::GetWindowWidth() - style.WindowPadding.x
-            );
+            const float left = style.WindowPadding.x, right = ImGui::GetWindowWidth() - style.WindowPadding.x;
+            float barLeft = std::lerp(left, right, (float)((start - rootStart) / (rootEnd - rootStart)));
+            float barRight = std::lerp(left, right, (float)((end - rootStart) / (rootEnd - rootStart)));
 
             barLeft += 0.5f;
             barRight -= 0.5f;
@@ -396,6 +390,6 @@ void ProfilerModule::ProfileMarkerResultHistory::AddMarkerResult(const unsigned 
     GPUProfileMarkerResultAccumulator& accumulator = m_arrGPUProfileMarkerResultAccumulator[m_nCurrBufferIdx][passNameHash];
     accumulator.totalTime += timing;
     accumulator.count++;
-    accumulator.minTime = Math::Min(accumulator.minTime, timing);
-    accumulator.maxTime = Math::Max(accumulator.maxTime, timing);
+    accumulator.minTime = std::min(accumulator.minTime, timing);
+    accumulator.maxTime = std::max(accumulator.maxTime, timing);
 }

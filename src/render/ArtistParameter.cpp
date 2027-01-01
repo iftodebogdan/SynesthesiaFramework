@@ -1,10 +1,10 @@
 #include "stdafx.h"
 
 #include <typeinfo>
-#include <gmtl/gmtl.h>
 #include <Synesthesia3D/utils/Hash.h>
 
 #include <SynesthesiaFramework/render/ArtistParameter.h>
+#include <SynesthesiaFramework/render/ShaderTypes.h>
 using namespace SynesthesiaFramework;
 using namespace std;
 
@@ -27,7 +27,7 @@ const unsigned long long* ArtistParameter::GetTypeHashes()
         typeid(int).hash_code(),
         //typeid(unsigned int).hash_code(),
         typeid(bool).hash_code(),
-        typeid(gmtl::Vec4f).hash_code(),
+        typeid(ShaderNumber).hash_code(),
         GetDropdownTypeHash()
     };
     return arrTypeHash;

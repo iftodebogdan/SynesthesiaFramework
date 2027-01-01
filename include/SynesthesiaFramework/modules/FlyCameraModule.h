@@ -1,6 +1,6 @@
 #pragma once
 
-#include <gmtl/gmtl.h>
+#include <glm/glm.hpp>
 
 #include <SynesthesiaFramework/modules/Module.h>
 
@@ -28,17 +28,17 @@ namespace SynesthesiaFramework
         const bool IsUserInControl() const { return m_bUserInControl; }
 
         // The translation part of the view matrix, i.e. the negated world space position
-        const gmtl::Vec3f& GetPosition() const { return m_vPos; }
-        const gmtl::Matrix44f& GetRotation() const { return m_mRot; }
-        void SetPosition(const gmtl::Vec3f& pos) { m_vPos = pos; }
-        void SetRotation(const gmtl::Matrix44f& rot) { m_mRot = rot; }
-        void LookAt(const gmtl::Vec3f& target); // in world space
+        const glm::vec3& GetPosition() const { return m_vPos; }
+        const glm::mat4& GetRotation() const { return m_mRot; }
+        void SetPosition(const glm::vec3& pos) { m_vPos = pos; }
+        void SetRotation(const glm::mat4& rot) { m_mRot = rot; }
+        void LookAt(const glm::vec3& target); // in world space
 
         // With -camera-position, -camera-look-at or -camera-rotation
         static bool IsPlacedByCommandLine();
 
-        const gmtl::Matrix44f GetViewMatrix() const;
-        const gmtl::Matrix44f GetProjectionMatrix(const float aspectRatio) const;
+        const glm::mat4 GetViewMatrix() const;
+        const glm::mat4 GetProjectionMatrix(const float aspectRatio) const;
 
     protected:
         void Update(const float fDeltaTime) override;
@@ -49,9 +49,9 @@ namespace SynesthesiaFramework
     private:
         void ApplyCommandLine();
 
-        gmtl::Vec3f m_vPos;
-        gmtl::Matrix44f m_mRot;
-        gmtl::Vec3f m_vMoveVec;
+        glm::vec3 m_vPos;
+        glm::mat4 m_mRot;
+        glm::vec3 m_vMoveVec;
         float m_fSpeedFactor;
         bool m_bUserInControl;
         bool m_bCommandLineApplied = false;

@@ -1,18 +1,14 @@
 #pragma once
 
-#include <gmtl/gmtl.h>
+#include <glm/glm.hpp>
 
 namespace SynesthesiaFramework
 {
-    // Projection matrices as Synesthesia3D needs them, for every graphics API: left-handed, with y up and depths from 0 to 1.
-    // Angles are in radians, and the aspect ratio is the width divided by the height.
+    // Synesthesia3D needs projection matrices that are left-handed, with y up and depths from 0 to 1, for every graphics API.
+    // GLM has the others: glm::perspectiveLH_ZO() and glm::orthoLH_ZO().
     namespace Projection
     {
-        const gmtl::Matrix44f Perspective(const float fovY, const float aspectRatio, const float zNear, const float zFar);
-
-        // Without a far clipping plane
-        const gmtl::Matrix44f InfinitePerspective(const float fovY, const float aspectRatio, const float zNear);
-
-        const gmtl::Matrix44f Orthographic(const float left, const float top, const float right, const float bottom, const float zNear, const float zFar);
+        // Without a far clipping plane. The angle is in radians, and the aspect ratio is the width divided by the height.
+        const glm::mat4 InfinitePerspective(const float fovY, const float aspectRatio, const float zNear);
     }
 }

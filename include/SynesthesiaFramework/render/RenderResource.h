@@ -6,7 +6,7 @@
 #include <thread>
 #include <assert.h>
 
-#include <gmtl/gmtl.h>
+#include <glm/glm.hpp>
 
 #include <Synesthesia3D/ResourceData.h>
 #include <Synesthesia3D/Renderer.h>
@@ -169,8 +169,8 @@ namespace SynesthesiaFramework
         template<class T>
         T& operator [] (const int idx) { return currentValue[idx]; }
 
-        template<class DATA_TYPE, unsigned SIZE>
-        gmtl::Vec<DATA_TYPE, SIZE> operator * (const gmtl::Vec<DATA_TYPE, SIZE>& rhs) { return currentValue * rhs; }
+        template<class DATA_TYPE, glm::length_t SIZE>
+        glm::vec<SIZE, DATA_TYPE> operator * (const glm::vec<SIZE, DATA_TYPE>& rhs) { return currentValue * rhs; }
 
         T* const operator->() { return &currentValue; }
 
@@ -186,8 +186,8 @@ namespace SynesthesiaFramework
         template<class T, class U>
         friend T operator * (const ShaderConstantTemplate<T>& lhs, const ShaderConstantTemplate<U>& rhs);
 
-        template<class DATA_TYPE, unsigned SIZE>
-        friend gmtl::Vec<DATA_TYPE, SIZE> operator * (const gmtl::Vec<DATA_TYPE, SIZE>& lhs, ShaderConstantTemplate<T>& rhs);
+        template<class DATA_TYPE, glm::length_t SIZE>
+        friend glm::vec<SIZE, DATA_TYPE> operator * (const glm::vec<SIZE, DATA_TYPE>& lhs, ShaderConstantTemplate<T>& rhs);
     };
 
     template<>
@@ -211,8 +211,8 @@ namespace SynesthesiaFramework
     template<class T, class U>
     T operator * (const ShaderConstantTemplate<T>& lhs, const ShaderConstantTemplate<U>& rhs) { return lhs.currentValue * rhs.currentValue; }
 
-    template<class DATA_TYPE, unsigned SIZE, class T>
-    gmtl::Vec<DATA_TYPE, SIZE> operator * (const gmtl::Vec<DATA_TYPE, SIZE>& lhs, ShaderConstantTemplate<T>& rhs) { return lhs * rhs.currentValue; }
+    template<class DATA_TYPE, glm::length_t SIZE, class T>
+    glm::vec<SIZE, DATA_TYPE> operator * (const glm::vec<SIZE, DATA_TYPE>& lhs, ShaderConstantTemplate<T>& rhs) { return lhs * rhs.currentValue; }
 
     class Shader : public RenderResource
     {

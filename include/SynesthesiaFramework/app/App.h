@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-#include <gmtl/gmtl.h>
+#include <glm/glm.hpp>
 
 namespace SynesthesiaFramework
 {
@@ -53,10 +53,10 @@ namespace SynesthesiaFramework
         void Draw();
 
         // The size of the window's client area at the beginning of this frame's update
-        const gmtl::Vec2i GetViewportSize() const { return m_vViewportSize; }
+        const glm::ivec2 GetViewportSize() const { return m_vViewportSize; }
 
         // Its width divided by its height. Also valid for a window without a height
-        const float GetAspectRatio() const { return (float)gmtl::Math::Max(m_vViewportSize[0], 1) / (float)gmtl::Math::Max(m_vViewportSize[1], 1); }
+        const float GetAspectRatio() const { return (float)std::max(m_vViewportSize[0], 1) / (float)std::max(m_vViewportSize[1], 1); }
 
         // Whether this frame's update changed the resolution, refresh rate, window mode or vsync
         const bool HasDisplayModeChanged() const { return m_bDisplayModeChanged; }
@@ -84,16 +84,16 @@ namespace SynesthesiaFramework
         bool GetSupportedRefreshRateListImpl(unsigned int idx, const char** out_text);
 
         void BuildSupportedResolutionList();
-        void BuildSupportedRefreshRateList(const gmtl::Vec2i resolution);
+        void BuildSupportedRefreshRateList(const glm::ivec2 resolution);
 
         // These pick the highest entry of the list if the preferred one is not in it
-        void SelectResolution(const gmtl::Vec2i preferred);
+        void SelectResolution(const glm::ivec2 preferred);
         void SelectRefreshRate(const unsigned int preferred);
 
         const StartupSettings m_tStartupSettings;
 
         int m_nLastFrameRes, m_nLastFrameRefreshRate;
-        gmtl::Vec2i m_vViewportSize, m_vLastFrameViewport;
+        glm::ivec2 m_vViewportSize, m_vLastFrameViewport;
         bool m_bLastFrameFullscreen, m_bLastFrameBorderless, m_bLastFrameVSync;
         bool m_bDisplayModeChanged;
         bool m_bDisplayModePending = false;
@@ -101,10 +101,10 @@ namespace SynesthesiaFramework
 
         struct SupportedResolution
         {
-            gmtl::Vec2i m_vResolution;
+            glm::ivec2 m_vResolution;
             std::string m_szResolutionDesc;
 
-            const gmtl::Vec2i GetResolution() const { return m_vResolution; }
+            const glm::ivec2 GetResolution() const { return m_vResolution; }
             const char* const GetResolutionDesc() const { return m_szResolutionDesc.c_str(); }
         };
         std::vector<SupportedResolution> m_arrSupportedResolutionList;
