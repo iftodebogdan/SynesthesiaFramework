@@ -56,13 +56,14 @@ src/platform/windows/                  what SDL3 does not have (message loop, lo
 shaders/SynesthesiaFramework/          Common.hlsli (for every shader), ImGui.hlsl
 graphics/                              Synesthesia3D (git submodule)
 external/                              imgui, and the vcpkg recipe for FLIP
-tools/                                 for automatic tests: ImageComparer, and the script of the render test
+tests/                                 the test program
+tools/                                 for the render test: ImageComparer, and the script
 samples/HelloShader/                   the smallest client, with its own solution
 sharpmake/                             build scripts, included by clients
 docs/                                  this document and the known issues
 vcpkg.json                             external libraries that vcpkg builds: FLIP and SDL3
 setup.bat                              once, after cloning the framework on its own: submodule and git options, then the sample's generate.bat
-.github/workflows/                     builds the sample for every pull request on GitHub, starts it in software rendering mode, and merges the pull request
+.github/workflows/                     builds the sample for every pull request on GitHub, runs the tests, starts the sample in software rendering mode, and merges the pull request
 ```
 
 Headers are included with their full path: `<SynesthesiaFramework/app/App.h>`.
@@ -354,6 +355,13 @@ Each shader in the client's and the framework's `shaders` folders gets a build s
 - An `.hlsli` file is only copied. Changing one compiles all shaders again.
 
 Visual Studio's shader editor (HLSL Tools) ignores the project. It finds includes through the `shadertoolsconfig.json` in the client's `shaders` folder.
+
+### Tests
+
+`SynesthesiaFrameworkTests` is part of the solution of HelloShader, and uses Google Test. `sharpmake/SynesthesiaFrameworkTests.sharpmake.cs` describes it; clients do not include that script. GitHub runs it in every configuration.
+
+- It covers the projection matrices, the command line, the clock, the sampling patterns and noise, the order in which modules are called, and the artist parameters. Nothing covers input and fullscreen mode.
+- `RunApp()` in `tests/TestApp.h` runs a complete application, from `CreateApp()` to the exit code, with the options `-unattended -api null`: its window stays hidden, and it needs no graphics card.
 
 ### Render test
 

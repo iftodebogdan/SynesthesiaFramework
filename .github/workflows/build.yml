@@ -33,16 +33,20 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: samples/HelloShader/build/libraries
-          key: libraries-${{ hashFiles('vcpkg.json', 'external/vcpkg-ports/**', 'graphics/vcpkg.json', 'graphics/external/vcpkg-ports/**', 'graphics/sharpmake/generate.ps1') }}
+          key: libraries-${{ hashFiles('vcpkg.json', 'external/vcpkg-ports/**', 'graphics/vcpkg.json', 'graphics/external/vcpkg-ports/**', 'graphics/tests/vcpkg.json', 'graphics/sharpmake/generate.ps1') }}
 
       - name: Generate the solution
         run: .\samples\HelloShader\generate.bat
 
-      - name: Build SynesthesiaFramework and its sample
+      - name: Build SynesthesiaFramework, its sample and its tests
         run: |
           $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
           $msbuild = & $vswhere -latest -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\amd64\MSBuild.exe'
           & $msbuild samples\HelloShader\HelloShader.sln -m -v:m -nologo -p:Configuration=${{ matrix.configuration }}
+
+      - name: Run the tests
+        timeout-minutes: 5
+        run: samples\HelloShader\build\bin\${{ matrix.configuration }}\SynesthesiaFrameworkTests.exe --gtest_brief=1
 
       # These machines have no graphics card
       - name: Start the sample in software rendering mode

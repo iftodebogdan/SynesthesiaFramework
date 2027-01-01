@@ -24,7 +24,7 @@ const Matrix44f SynesthesiaFramework::Projection::InfinitePerspective(const floa
 {
     const float yScale = 1.f / std::tan(fovY * 0.5f);
     const float xScale = yScale / aspectRatio;
-    const float epsilon = 2.4e-7f;
+    const float epsilon = 2.4e-7f; // Where nothing was drawn, the depth is 1. This makes that very far away, and not behind the camera
 
     Matrix44f mat;
     mat.set(

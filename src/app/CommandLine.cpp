@@ -11,8 +11,7 @@ namespace SynesthesiaFramework
     void CommandLine::Init(const int argc, const char* const* const argv)
     {
         // The first one is the program itself
-        for (int i = 1; i < argc; i++)
-            ms_arrArguments.push_back(argv[i]);
+        ms_arrArguments.assign(argv + 1, argv + argc);
     }
 
     bool CommandLine::Has(const std::string& option)

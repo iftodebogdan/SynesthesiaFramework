@@ -2,6 +2,7 @@ using System.IO;
 using Sharpmake;
 
 [module: Sharpmake.Include(@"..\..\sharpmake\SynesthesiaFramework.sharpmake.cs")]
+[module: Sharpmake.Include(@"..\..\sharpmake\SynesthesiaFrameworkTests.sharpmake.cs")]
 
 namespace Synesthesia
 {
@@ -25,6 +26,7 @@ namespace Synesthesia
         public void ConfigureAll(Configuration conf, Target target)
         {
             conf.AddProject<HelloShader>(target);
+            conf.AddProject<SynesthesiaFrameworkTests>(target);
             conf.SetStartupProject<HelloShader>();
         }
 

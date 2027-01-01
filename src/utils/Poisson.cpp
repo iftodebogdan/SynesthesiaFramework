@@ -179,7 +179,11 @@ std::vector<sPoint> GeneratePoissonPoints( std::mt19937& Generator, float MinDis
 
     sGrid Grid( GridW, GridH, CellSize );
 
-    sPoint FirstPoint = sPoint( RandomFloat(), RandomFloat() );
+    sPoint FirstPoint;
+    do
+    {
+        FirstPoint = sPoint( RandomFloat(), RandomFloat() );
+    } while ( Circle && !FirstPoint.IsInCircle() );
 
     // update containers
     ProcessList.push_back( FirstPoint );
