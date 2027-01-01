@@ -67,12 +67,12 @@ void HelloShader::OnLoadResources()
     m_pCube = resMan->GetVertexBuffer(m_hVertexBuffer);
 
     const unsigned short indices[] = {
-        0, 2, 1, 1, 2, 3,   // left
-        4, 5, 6, 6, 5, 7,   // right
-        0, 1, 4, 4, 1, 5,   // bottom
-        2, 6, 3, 3, 6, 7,   // top
-        0, 4, 2, 2, 4, 6,   // front
-        1, 3, 5, 5, 3, 7    // back
+        0, 1, 2, 1, 3, 2,   // left
+        4, 6, 5, 6, 7, 5,   // right
+        0, 4, 1, 4, 5, 1,   // bottom
+        2, 3, 6, 3, 7, 6,   // top
+        0, 2, 4, 2, 6, 4,   // front
+        1, 5, 3, 5, 7, 3    // back
     };
     indexBuffer->Lock(BL_WRITE_ONLY);
     indexBuffer->SetIndices(indices, 36);
