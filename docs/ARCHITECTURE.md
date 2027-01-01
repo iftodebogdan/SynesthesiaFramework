@@ -143,11 +143,17 @@ In Release builds, drawing stops while the window is not in focus; updates conti
 | Option | Effect |
 |---|---|
 | `-api <name>` | only uses this graphics API: `d3d12`, `d3d11`, `vulkan`, `d3d9`, `d3d9on12`, or `null`, which draws nothing. If it does not work, the application ends with an error |
+| `-software-renderer` | draws on the processor instead of the graphics card. Slow, but the picture does not depend on the card or its driver. Direct3D 12 and 11 use WARP, which is part of Windows. Vulkan needs a driver for it, such as [Mesa](https://www.mesa3d.org)'s lavapipe: if it is not installed, set the environment variable `VK_DRIVER_FILES` to the path of its `lvp_icd.x86_64.json`, with backslashes. Not on Direct3D 9 and 9On12 |
+| `-screenshot <file> <frame>` | saves this frame as PNG, counted from 1 after loading, and exits. The exit code is not zero if that fails |
+| `-unattended` | for scripts, when nobody is there to use the application: the window stays hidden and has 960 x 540 pixels, without fullscreen or borderless mode or VSync. Errors and failed asserts go to stderr instead of a dialog, and the loading log to stdout instead of a console |
+| `-deterministic` | two runs draw the same: `Time` advances by 1/60 of a second per frame |
 | `-renderdoc` | loads [RenderDoc](https://renderdoc.org), if it is installed, so that it can attach to the application at any time ("File", "Attach to Running Instance"). RenderDoc does not support Direct3D 9 |
 | `-pix` | the same for [PIX](https://devblogs.microsoft.com/pix/) (tab "Attach", with "For GPU Capture"), which only supports Direct3D 12 |
 | `-gpuvalidation` | turns on GPU-based validation in Debug builds, on Direct3D 12, Vulkan and Direct3D 9On12. It finds mistakes that the debug layers miss, but the first picture can take half a minute |
 
 The client can have options of its own, with `CommandLine::Has("-option")` and `CommandLine::GetValue("-option")`.
+
+An automatic test uses all of them, for example `-unattended -deterministic -software-renderer -screenshot picture.png 30`. The client has to do its part for `-deterministic`: use `Time` for everything that moves and fixed seeds for random numbers, and leave out the rest if `CommandLine::IsDeterministic()`. `IsUnattended()` and `IsTakingScreenshot()` tell about the other two.
 
 ### Settings and state
 

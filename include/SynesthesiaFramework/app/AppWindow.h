@@ -73,6 +73,13 @@ namespace SynesthesiaFramework
 
         void KeepDisplayAwake(const bool bEnable);
         void ShowError(const char* const szMessage);
+
+        // Failed asserts go to stderr instead
+        static void DisableDialogs();
+
+        // Saves the finished picture, before it is presented
+        bool SaveScreenshot();
+        static bool SavePNG(const std::string& szFile, void* const pPixels, const int width, const int height, const bool bRedFirst);
         static std::string GetBuildTimestamp();
 
         // Advances the application's clock, then updates the application

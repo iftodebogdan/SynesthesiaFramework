@@ -9,7 +9,7 @@ namespace SynesthesiaFramework
         // The time step of the application, in seconds: zero while updates are paused
         static float GetDeltaTime() { return ms_fDeltaTime; }
 
-        // The real duration of the last frame, in seconds, paused or not
+        // The real duration of the last frame, in seconds, paused or not. Always 1/60 with the option "-deterministic"
         static float GetRealDeltaTime() { return ms_fRealDeltaTime; }
 
         // The real time elapsed since the application started, in seconds

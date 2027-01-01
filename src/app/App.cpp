@@ -61,6 +61,7 @@ const std::string App::InitRenderer(void* hWnd)
     };
 
     RendererSettings settings;
+    settings.bSoftwareRenderer = CommandLine::Has("-software-renderer");
     settings.bGPUValidation = CommandLine::Has("-gpuvalidation");
     settings.bRenderDoc = CommandLine::Has("-renderdoc");
     settings.bPIX = CommandLine::Has("-pix");
@@ -94,6 +95,9 @@ const std::string App::InitRenderer(void* hWnd)
 
     if (!bAutomatic && result == Result::D3DX_NOT_FOUND)
         return "Direct3D 9 needs the DirectX End-User Runtimes (June 2010), which are not installed.";
+    if (!bAutomatic && result == Result::API_NOT_SUPPORTED && settings.bSoftwareRenderer)
+        return requested == "vulkan" ? "-software-renderer needs a Vulkan driver that draws on the processor, such as Mesa's lavapipe." :
+            "The option -software-renderer does not work with " + requested + ".";
     if (!bAutomatic && result == Result::API_NOT_SUPPORTED)
         return "No graphics card in this PC supports " + requested + ", or its driver is not installed.";
 
@@ -247,6 +251,9 @@ void App::UpdateDisplayMode()
     AppWindow* const pWindow = AppWindow::GetInstance();
 
     m_bDisplayModeChanged = false;
+
+    if (CommandLine::IsUnattended())
+        WindowSettings::Fullscreen = WindowSettings::Borderless = WindowSettings::VSync = false;
 
     if (m_bDeviceLost && RenderContext->GetDeviceState() != DS_NOT_READY)
     {

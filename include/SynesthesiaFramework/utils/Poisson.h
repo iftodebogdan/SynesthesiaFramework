@@ -1,5 +1,6 @@
 #pragma once
 
+#include <random>
 #include <vector>
 
 namespace SynesthesiaFramework
@@ -33,5 +34,6 @@ namespace SynesthesiaFramework
         }
     };
 
-    std::vector<sPoint> GeneratePoissonPoints(float MinDist, int NewPointsCount, size_t NumPoints);
+    // Can return less than NumPoints. Call it again with the same generator then
+    std::vector<sPoint> GeneratePoissonPoints(std::mt19937& Generator, float MinDist, int NewPointsCount, size_t NumPoints);
 }

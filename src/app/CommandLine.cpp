@@ -20,9 +20,24 @@ namespace SynesthesiaFramework
         return std::find(ms_arrArguments.begin(), ms_arrArguments.end(), option) != ms_arrArguments.end();
     }
 
-    const std::string CommandLine::GetValue(const std::string& option)
+    const std::string CommandLine::GetValue(const std::string& option, const unsigned int index)
     {
         const auto it = std::find(ms_arrArguments.begin(), ms_arrArguments.end(), option);
-        return it != ms_arrArguments.end() && it + 1 != ms_arrArguments.end() ? *(it + 1) : std::string();
+        return ms_arrArguments.end() - it > (int)index + 1 ? *(it + 1 + index) : std::string();
+    }
+
+    bool CommandLine::IsUnattended()
+    {
+        return Has("-unattended");
+    }
+
+    bool CommandLine::IsDeterministic()
+    {
+        return Has("-deterministic");
+    }
+
+    bool CommandLine::IsTakingScreenshot()
+    {
+        return Has("-screenshot");
     }
 }

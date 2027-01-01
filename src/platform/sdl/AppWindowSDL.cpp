@@ -3,6 +3,7 @@
 #include <SDL3/SDL.h>
 
 #include <SynesthesiaFramework/app/AppWindow.h>
+#include <SynesthesiaFramework/app/CommandLine.h>
 #include <SynesthesiaFramework/app/Input.h>
 using namespace SynesthesiaFramework;
 
@@ -90,7 +91,10 @@ void* AppWindow::OpenMainWindow()
     if (!SDL_Init(SDL_INIT_VIDEO))
         return nullptr;
 
-    m_pWindow = SDL_CreateWindow(m_szTitle.c_str(), 1280, 720, SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE);
+    // Unattended, it stays this small, and software renderers are slow
+    const int width = CommandLine::IsUnattended() ? 960 : 1280;
+    const int height = CommandLine::IsUnattended() ? 540 : 720;
+    m_pWindow = SDL_CreateWindow(m_szTitle.c_str(), width, height, SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE);
     if (!m_pWindow)
         return nullptr;
 
@@ -280,7 +284,21 @@ void AppWindow::KeepDisplayAwake(const bool bEnable)
 
 void AppWindow::ShowError(const char* const szMessage)
 {
-    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Error", szMessage, nullptr);
+    if (CommandLine::IsUnattended())
+        fprintf(stderr, "Error: %s\n", szMessage);
+    else
+        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Error", szMessage, nullptr);
+}
+
+bool AppWindow::SavePNG(const std::string& szFile, void* const pPixels, const int width, const int height, const bool bRedFirst)
+{
+    SDL_Surface* const pSource = SDL_CreateSurfaceFrom(width, height, bRedFirst ? SDL_PIXELFORMAT_XBGR8888 : SDL_PIXELFORMAT_XRGB8888, pPixels, width * 4);
+    SDL_Surface* const pPicture = SDL_ConvertSurface(pSource, SDL_PIXELFORMAT_RGB24);
+    const bool bSaved = pPicture && SDL_SavePNG(pPicture, szFile.c_str());
+    SDL_DestroySurface(pPicture);
+    SDL_DestroySurface(pSource);
+
+    return bSaved;
 }
 
 void AppWindow::ShowCursor(const bool bShow)

@@ -2,6 +2,7 @@
 
 #include <chrono>
 
+#include <SynesthesiaFramework/app/CommandLine.h>
 #include <SynesthesiaFramework/app/Time.h>
 
 namespace SynesthesiaFramework
@@ -28,7 +29,7 @@ namespace SynesthesiaFramework
         static Clock::time_point tPrevFrame = Clock::now();
 
         const Clock::time_point tNow = Clock::now();
-        ms_fRealDeltaTime = std::chrono::duration<float>(tNow - tPrevFrame).count();
+        ms_fRealDeltaTime = CommandLine::IsDeterministic() ? 1.f / 60.f : std::chrono::duration<float>(tNow - tPrevFrame).count();
         ms_fDeltaTime = bPaused ? 0.f : ms_fRealDeltaTime;
         tPrevFrame = tNow;
     }

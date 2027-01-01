@@ -56,9 +56,7 @@ const char* Version = "1.1.2 (09/04/2015)";
 
 const float MinDistance = sqrt( float(NumPoints) ) / float(NumPoints);
 
-std::random_device* rd;
-std::mt19937* gen;//(rd());
-std::uniform_real_distribution<>* dis;//(0.0, 1.0);
+std::mt19937* gen;
 
 float* g_DensityMap = NULL;
 
@@ -74,7 +72,7 @@ struct sGridPoint
 
 float RandomFloat()
 {
-    return static_cast<float>( (*dis)( *gen ) );
+    return static_cast<float>( std::uniform_real_distribution<>( 0.0, 1.0 )( *gen ) );
 }
 
 float GetDistance( const sPoint& P1, const sPoint& P2 )
@@ -166,11 +164,9 @@ sPoint GenerateRandomPointAround( const sPoint& P, float MinDist )
 
 }
 
-std::vector<sPoint> GeneratePoissonPoints( float MinDist, int NewPointsCount, size_t NumPoints )
+std::vector<sPoint> GeneratePoissonPoints( std::mt19937& Generator, float MinDist, int NewPointsCount, size_t NumPoints )
 {
-    rd = new std::random_device();
-    gen = new std::mt19937((*rd)());
-    dis = new std::uniform_real_distribution<>(0.0, 1.0);
+    gen = &Generator;
 
     std::vector<sPoint> SamplePoints;
     std::vector<sPoint> ProcessList;
@@ -215,10 +211,6 @@ std::vector<sPoint> GeneratePoissonPoints( float MinDist, int NewPointsCount, si
     }
 
     //std::cout << std::endl << std::endl;
-
-    delete dis;
-    delete gen;
-    delete rd;
 
     return SamplePoints;
 }

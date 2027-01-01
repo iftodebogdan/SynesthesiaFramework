@@ -4,6 +4,7 @@
 using namespace SynesthesiaFramework;
 
 #include <algorithm>
+#include <crtdbg.h>
 #include <stdio.h>
 #include <time.h>
 #include <windowsx.h>
@@ -75,6 +76,18 @@ bool AppWindow::IsAnyKeyHeld()
 
     // The codes before this one are mouse buttons
     return std::any_of(arrKeys + VK_BACK, std::end(arrKeys), [](const BYTE key) { return (key & 0x80) != 0; });
+}
+
+void AppWindow::DisableDialogs()
+{
+    SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX);
+    _set_error_mode(_OUT_TO_STDERR);
+    _set_abort_behavior(0, _WRITE_ABORT_MSG | _CALL_REPORTFAULT);
+    for (const int type : { _CRT_ERROR, _CRT_ASSERT })
+    {
+        _CrtSetReportMode(type, _CRTDBG_MODE_FILE);
+        _CrtSetReportFile(type, _CRTDBG_FILE_STDERR);
+    }
 }
 
 void AppWindow::OpenConsole()
