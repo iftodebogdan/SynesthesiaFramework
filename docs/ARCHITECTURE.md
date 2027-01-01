@@ -376,7 +376,8 @@ On the graphics card, if the PC has one:
 
 - `ImageComparer` measures the difference with FLIP, which estimates how much a person notices when switching between two images. It takes the average of each block of 32 x 32 pixels, and the block that differs most counts: 0 is the same, 1 is black instead of white. So a small mistake does not get lost in the rest of the image.
 - WARP and lavapipe are downloaded in pinned versions into `build/tools/`, because other versions render slightly different images. Their version is in the name of the reference. After an update of one, the test asks for a new reference.
-- The rendered images, the logs and, for an image that differs, a map of the differences are in `build/render_test/`.
+- The rendered images, the logs and, for an image that differs, a map of the differences are in `build/render_test/`. If something differs, `render_test.png` there shows every reference, rendered image and map side by side.
+- On GitHub, the results also go to the summary page of the run.
 - With `-Update`, the new images replace the references, including the local one.
 
 ### Things to know

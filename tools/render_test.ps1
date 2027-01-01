@@ -27,6 +27,13 @@ New-Item -ItemType Directory -Force $output, $References | Out-Null
 $References = (Get-Item $References).FullName
 $local = Join-Path $References 'local'
 $script:failed = $false
+$script:results = @() # for GitHub's page of the run
+$script:differences = @() # for the overview
+
+function Write-Result([string]$Description, [string]$Result) {
+    Write-Host "${Description}: $Result"
+    $script:results += "| $Description | $(($Result -split "`n")[0]) |"
+}
 
 # Returns when all APIs are done
 function Save-Images([string]$From, [string[]]$Apis, [string]$Prefix, [string]$MoreOptions) {
@@ -43,7 +50,7 @@ function Save-Images([string]$From, [string[]]$Apis, [string]$Prefix, [string]$M
         if ($processes[$i].ExitCode -ne 0) {
             $script:failed = $true
             $errors = Get-Content (Join-Path $output "$Prefix$($Apis[$i]).errors.log") -Raw
-            Write-Host "$Prefix$($Apis[$i]): NO IMAGE, exit code $($processes[$i].ExitCode). $errors"
+            Write-Result "$Prefix$($Apis[$i])" "NO IMAGE, exit code $($processes[$i].ExitCode). $errors"
         }
     }
 }
@@ -53,17 +60,47 @@ function Compare-Image([string]$Reference, [string]$Name, [float]$Limit, [string
     if (-not (Test-Path $rendered)) { return } # already reported
     if (-not (Test-Path $Reference)) {
         $script:failed = $true
-        Write-Host "${Description}: $Reference is missing. Look at $rendered, and if it is right, update the references."
+        $script:differences += @{ Description = $Description; Rendered = $rendered }
+        Write-Result $Description "$(Split-Path $Reference -Leaf) is missing. Look at $rendered, and if it is right, update the references."
         return
     }
     $map = Join-Path $output "$Name.differences.png"
     $result = & "$build\tools\ImageComparer.exe" $Reference $rendered $Limit.ToString([Globalization.CultureInfo]::InvariantCulture) $map
     if ($LASTEXITCODE -eq 0) {
-        Write-Host "${Description}: $result"
+        Write-Result $Description $result
     } else {
         $script:failed = $true
-        Write-Host "${Description}: DIFFERENT, $result`n    reference:   $Reference`n    rendered:    $rendered`n    differences: $map"
+        $script:differences += @{ Description = "$Description, $result"; Reference = $Reference; Rendered = $rendered; Differences = $map }
+        Write-Result $Description "DIFFERENT, $result`n    reference:   $Reference`n    rendered:    $rendered`n    differences: $map"
     }
+}
+
+# One image with everything that differs: a row for each comparison
+function Save-Overview([string]$File) {
+    Add-Type -AssemblyName System.Drawing
+    $columns = 'Reference', 'Rendered', 'Differences'
+    $first = [Drawing.Image]::FromFile($differences[0].Rendered)
+    $width = $first.Width; $height = $first.Height; $first.Dispose()
+    $gap = 40 # for the text
+    $overview = New-Object Drawing.Bitmap ($width * $columns.Count), (($height + $gap) * $differences.Count)
+    $graphics = [Drawing.Graphics]::FromImage($overview)
+    $font = New-Object Drawing.Font 'Segoe UI', 16
+    for ($row = 0; $row -lt $differences.Count; $row++) {
+        $y = $row * ($height + $gap)
+        for ($column = 0; $column -lt $columns.Count; $column++) {
+            $text = $columns[$column]
+            if ($column -eq 0) { $text = "$($differences[$row].Description). $text" }
+            $graphics.DrawString($text, $font, [Drawing.Brushes]::White, $column * $width, $y + 4)
+            $path = $differences[$row][$columns[$column]]
+            if ($path -and (Test-Path $path)) {
+                $image = [Drawing.Image]::FromFile($path)
+                $graphics.DrawImage($image, $column * $width, $y + $gap, $width, $height)
+                $image.Dispose()
+            }
+        }
+    }
+    $overview.Save($File)
+    $graphics.Dispose(); $overview.Dispose()
 }
 
 # WARP only replaces the one of Windows if it is next to the program
@@ -75,7 +112,7 @@ $copy = Join-Path $output 'program'
 New-Item -ItemType Directory $copy | Out-Null
 Copy-Item (Join-Path (Split-Path $Program) '*') $copy -Include *.exe, *.dll
 Copy-Item $warp\*.dll $copy
-if (Test-Path $lavapipe\vulkan-1.dll) { Copy-Item $lavapipe\vulkan-1.dll $copy } # only where Vulkan is not installed
+if (Test-Path $lavapipe\vulkan-1.dll) { Copy-Item $lavapipe\vulkan-1.dll $copy } # not on a PC that has Vulkan
 $env:VK_DRIVER_FILES = "$lavapipe\lvp_icd.x86_64.json"
 Write-Host 'Software rendering mode. This takes about a minute.'
 Save-Images (Join-Path $copy (Split-Path $Program -Leaf)) 'd3d12', 'd3d11', 'vulkan' 'software_' '-software-renderer'
@@ -123,5 +160,14 @@ if ($card) {
     Write-Host "`nThis PC has no graphics card, so only software rendering was tested."
 }
 
+if ($env:GITHUB_STEP_SUMMARY) {
+    $lines = @('### Render test', '', '| Comparison | Difference |', '|---|---|') + $results + ''
+    [IO.File]::AppendAllLines($env:GITHUB_STEP_SUMMARY, [string[]]$lines) # without the byte order mark of Out-File
+}
+if ($differences) {
+    $overview = Join-Path $output 'render_test.png'
+    Save-Overview $overview
+    Write-Host "`nAll differences in one image: $overview"
+}
 if ($failed) { Write-Host "`nTHE RENDER TEST FAILED."; exit 1 }
 Write-Host "`nThe render test passed."
