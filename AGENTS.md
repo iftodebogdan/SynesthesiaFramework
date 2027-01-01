@@ -41,7 +41,7 @@ MSBuild.exe samples\HelloShader\HelloShader.sln -m -p:Configuration=<Debug|Profi
 
 - After cloning the framework on its own, run `setup.bat` once instead of `generate.bat`. It also fetches Synesthesia3D and sets git options for it.
 - A change to the framework needs a build of this sample **and** of the client, in all three configurations. The sample is not part of any client's solution, so it is easily forgotten.
-- There are no automated tests. A change in behaviour is verified by running the sample and the client.
+- There are hardly any automated tests: GitHub starts the sample in software rendering mode. A change in behaviour is verified by running the sample and the client, and GITechDemo's render test.
 
 ## Changes in more than one repository
 

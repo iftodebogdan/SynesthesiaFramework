@@ -33,7 +33,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: samples/HelloShader/build/libraries
-          key: libraries-${{ hashFiles('vcpkg.json', 'graphics/vcpkg.json', 'graphics/external/vcpkg-ports/**', 'graphics/sharpmake/generate.ps1') }}
+          key: libraries-${{ hashFiles('vcpkg.json', 'external/vcpkg-ports/**', 'graphics/vcpkg.json', 'graphics/external/vcpkg-ports/**', 'graphics/sharpmake/generate.ps1') }}
 
       - name: Generate the solution
         run: .\samples\HelloShader\generate.bat
@@ -43,6 +43,19 @@ jobs:
           $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
           $msbuild = & $vswhere -latest -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\amd64\MSBuild.exe'
           & $msbuild samples\HelloShader\HelloShader.sln -m -v:m -nologo -p:Configuration=${{ matrix.configuration }}
+
+      # These machines have no graphics card
+      - name: Start the sample in software rendering mode
+        timeout-minutes: 10
+        working-directory: samples/HelloShader/build/run
+        run: |
+          $program = Resolve-Path '..\bin\${{ matrix.configuration }}\HelloShader_${{ matrix.configuration }}.exe'
+          $lavapipe = & '${{ github.workspace }}\graphics\tests\get_software_renderer.ps1' lavapipe $env:RUNNER_TEMP
+          Copy-Item $lavapipe\vulkan-1.dll (Split-Path $program)
+          foreach ($api in 'd3d12', 'd3d11', 'vulkan') {
+            & $program -api $api -software-renderer -unattended -deterministic -screenshot $env:RUNNER_TEMP\$api.png 30 | Out-Host
+            if ($LASTEXITCODE) { throw "$api failed with exit code $LASTEXITCODE" }
+          }
 
   # The pinned commit must be on the main branch of Synesthesia3D. When a change touches both
   # repositories, this waits until the pull request over there is merged.

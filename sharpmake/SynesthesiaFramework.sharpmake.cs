@@ -11,10 +11,11 @@ namespace Synesthesia
         public static readonly string Framework = Path.GetDirectoryName(OfThisScript());
     }
 
+    // FLIP and SDL3
     [Sharpmake.Export]
-    public class SDL3 : VcpkgLibraries
+    public class FrameworkLibraries : VcpkgLibraries
     {
-        public SDL3() : base(Folders.Framework)
+        public FrameworkLibraries() : base(Folders.Framework)
         {
         }
 
@@ -70,7 +71,27 @@ namespace Synesthesia
             conf.IncludePrivatePaths.Add(Path.Combine(Folders.Framework, "src"));
             conf.AddPublicDependency<Synesthesia3D>(target);
             conf.AddPublicDependency<ImGui>(target);
-            conf.AddPrivateDependency<SDL3>(target);
+            conf.AddPrivateDependency<FrameworkLibraries>(target);
+        }
+    }
+
+    // Compares a rendered image with a reference. Applications that have a render test add a dependency on it.
+    [Sharpmake.Generate]
+    public class ImageComparer : CommonProject
+    {
+        public ImageComparer() : base("ImageComparer", Path.Combine(Folders.Framework, "tools"), Target.For(Optimization.Release))
+        {
+            SourceRootPath = Path.Combine(Folders.Framework, @"tools\imagecomparer");
+        }
+
+        public override void ConfigureAll(Configuration conf, Target target)
+        {
+            base.ConfigureAll(conf, target);
+            conf.Output = Configuration.OutputType.Exe;
+            conf.TargetPath = Folders.Tools;
+            conf.SolutionFolder = "Tools";
+            conf.Options.Add(Options.Vc.Linker.SubSystem.Console);
+            conf.AddPrivateDependency<FrameworkLibraries>(target);
         }
     }
 

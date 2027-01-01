@@ -55,13 +55,14 @@ src/platform/sdl/                      entry point, window, input, cursor: every
 src/platform/windows/                  what SDL3 does not have (message loop, loading console, build time), default icon
 shaders/SynesthesiaFramework/          Common.hlsli (for every shader), ImGui.hlsl
 graphics/                              Synesthesia3D (git submodule)
-external/                              imgui
+external/                              imgui, and the vcpkg recipe for FLIP
+tools/                                 for automatic tests: ImageComparer, and the script of the render test
 samples/HelloShader/                   the smallest client, with its own solution
 sharpmake/                             build scripts, included by clients
 docs/                                  this document and the known issues
-vcpkg.json                             external libraries that vcpkg builds: SDL3
+vcpkg.json                             external libraries that vcpkg builds: FLIP and SDL3
 setup.bat                              once, after cloning the framework on its own: submodule and git options, then the sample's generate.bat
-.github/workflows/                     builds the sample for every pull request on GitHub, and merges it
+.github/workflows/                     builds the sample for every pull request on GitHub, starts it in software rendering mode, and merges the pull request
 ```
 
 Headers are included with their full path: `<SynesthesiaFramework/app/App.h>`.
@@ -147,13 +148,16 @@ In Release builds, drawing stops while the window is not in focus; updates conti
 | `-screenshot <file> <frame>` | saves this frame as PNG, counted from 1 after loading, and exits. The exit code is not zero if that fails |
 | `-unattended` | for scripts, when nobody is there to use the application: the window stays hidden and has 960 x 540 pixels, without fullscreen or borderless mode or VSync. Errors and failed asserts go to stderr instead of a dialog, and the loading log to stdout instead of a console |
 | `-deterministic` | two runs draw the same: `Time` advances by 1/60 of a second per frame |
+| `-camera-position <x> <y> <z>` | where `FlyCameraModule` starts, instead of where the client places it |
+| `-camera-look-at <x> <y> <z>` | the point that it looks at |
+| `-camera-rotation <yaw> <pitch> <roll>` | the same as angles in degrees: to the right from the Z axis, up, and clockwise. Ignored together with `-camera-look-at` |
 | `-renderdoc` | loads [RenderDoc](https://renderdoc.org), if it is installed, so that it can attach to the application at any time ("File", "Attach to Running Instance"). RenderDoc does not support Direct3D 9 |
 | `-pix` | the same for [PIX](https://devblogs.microsoft.com/pix/) (tab "Attach", with "For GPU Capture"), which only supports Direct3D 12 |
 | `-gpuvalidation` | turns on GPU-based validation in Debug builds, on Direct3D 12, Vulkan and Direct3D 9On12. It finds mistakes that the debug layers miss, but the first picture can take half a minute |
 
-The client can have options of its own, with `CommandLine::Has("-option")` and `CommandLine::GetValue("-option")`.
+The client can have options of its own, with `CommandLine::Has("-option")`, `CommandLine::GetValue("-option")` and `CommandLine::GetFloat("-option")`.
 
-An automatic test uses all of them, for example `-unattended -deterministic -software-renderer -screenshot picture.png 30`. The client has to do its part for `-deterministic`: use `Time` for everything that moves and fixed seeds for random numbers, and leave out the rest if `CommandLine::IsDeterministic()`. `IsUnattended()` and `IsTakingScreenshot()` tell about the other two.
+A [render test](#render-test) combines them, for example `-unattended -deterministic -software-renderer -screenshot image.png 30`. The client has to do its part for `-deterministic`: use `Time` for everything that moves and fixed seeds for random numbers, and leave out the rest if `CommandLine::IsDeterministic()`. `IsUnattended()` and `IsTakingScreenshot()` tell about the other two.
 
 ### Settings and state
 
@@ -195,6 +199,7 @@ Notes:
 - `ImGuiModule::SetTextureView()` selects the mip level, cube face and depth slice for every image in the frame, and whether to ignore the alpha channel.
 - The profiler needs profile markers, so it shows nothing in Release builds. Pass names must be unique within their parent, because passes are told apart by a hash; `SetRootPass()` checks this in Debug builds.
 - `FlyCameraModule` captures the mouse (`AppWindow::CaptureMouse()`) while the user looks around. SDL then hides the cursor and reports movements that the pointer speed and acceleration set in Windows do not affect. `CaptureMouse()` handles two peculiarities: SDL would leave the cursor where the movement took it, and over Remote Desktop its first movement can be a jump. For a finger, SDL is not involved in the capture: there is no cursor to hold in place, and starting and ending it takes several milliseconds.
+- The [options for the camera](#command-line-options) take effect at the first `Update()`, after the client has placed the camera. A client that moves the camera by itself should not do it if `IsPlacedByCommandLine()`.
 - `FlyCameraModule::GetPosition()` is the translation of the view matrix, which is the **negated** world position.
 
 All modules are in the one library. The linker takes only the object files that an application needs, so an app without `ImGuiModule` contains no ImGui code.
@@ -208,10 +213,11 @@ Each library has **one owner that sets it up**. A wrapper is worth it when it ma
 | Synesthesia3D | `App` | `Renderer::GetInstance()` |
 | SDL3 (window, input) | `AppWindow` | `AppWindow` and `Input` |
 | ImGui 1.52 | `ImGuiModule` | `ImGui::` functions |
+| [FLIP](https://github.com/NVlabs/flip) (difference between images) | `ImageComparer` | only there |
 
 **SDL3 is wrapped**: only `src/platform/sdl/` uses it, so that it can be replaced there without touching anything else. Its include path only reaches the framework's own project. When a client needs something from SDL, add it to `AppWindow` or `Input`.
 
-SDL3 comes from vcpkg, in the version that `vcpkg.json` names. [Synesthesia3D's document](https://github.com/iftodebogdan/Synesthesia3D/blob/main/docs/ARCHITECTURE.md#external-libraries) explains how this works, and how to update a library. In Debug builds, you can step through SDL's code with the debugger.
+SDL3 and FLIP come from vcpkg, SDL3 in the version that `vcpkg.json` names. vcpkg does not have FLIP, so its recipe is in `external/vcpkg-ports/flip`, pinned to a commit. [Synesthesia3D's document](https://github.com/iftodebogdan/Synesthesia3D/blob/main/docs/ARCHITECTURE.md#external-libraries) explains how this works, and how to update a library. In Debug builds, you can step through SDL's code with the debugger.
 
 A library that the framework itself needs belongs to `App`. An optional one belongs to a module.
 
@@ -319,14 +325,15 @@ An `ArtistParameter` gives a variable a name, a description, a category, a step 
 
 ## 11. Build
 
-The projects are generated by [Sharpmake](https://github.com/ubisoft/Sharpmake), as explained in [Synesthesia3D's document](https://github.com/iftodebogdan/Synesthesia3D/blob/main/docs/ARCHITECTURE.md#4-build): a `generate.bat` writes the solution for Visual Studio 2026, and has to run again after files were added, moved or deleted. C++17, 64-bit Windows, with the configurations Debug, Profile and Release.
+The projects are generated by [Sharpmake](https://github.com/ubisoft/Sharpmake), as explained in [Synesthesia3D's document](https://github.com/iftodebogdan/Synesthesia3D/blob/main/docs/ARCHITECTURE.md#4-build): a `generate.bat` writes the solution for Visual Studio 2026, and has to run again after files were added, moved or deleted. C++20, 64-bit Windows, with the configurations Debug, Profile and Release.
 
 `sharpmake/SynesthesiaFramework.sharpmake.cs` describes:
 
 | Class | Role |
 |---|---|
 | `SynesthesiaFramework` | the library |
-| `ImGui`, `SDL3` | its external libraries, both static. ImGui is a project of the solution, SDL3 comes from vcpkg |
+| `ImGui`, `FrameworkLibraries` | its external libraries, all static. ImGui is a project of the solution, the others come from vcpkg |
+| `ImageComparer` | the program that compares a rendered image with a reference, always built in Release. A client that has a [render test](#render-test) adds a dependency on it |
 | `Application` | base class for the project of a client: `src` and `shaders` folders next to its script, a dependency on the library, Synesthesia3D's linker option for programs, the shader rules below, and the run folder as the debugger's working directory |
 
 A client builds everything, the framework included, into its own `build` folder:
@@ -335,6 +342,7 @@ A client builds everything, the framework included, into its own `build` folder:
 |---|---|
 | binaries | `build/bin/<configuration>/` |
 | run folder (working directory) | `build/run/` |
+| tools | `build/tools/` |
 | compiled shader listings | `build/obj/shaders/` |
 | libraries from vcpkg | `build/libraries/` |
 
@@ -346,6 +354,30 @@ Each shader in the client's and the framework's `shaders` folders gets a build s
 - An `.hlsli` file is only copied. Changing one compiles all shaders again.
 
 Visual Studio's shader editor (HLSL Tools) ignores the project. It finds includes through the `shadertoolsconfig.json` in the client's `shaders` folder.
+
+### Render test
+
+`tools/render_test.ps1` tells whether a client still renders what it has to. It needs the client's program, the folder of the reference images, and the client's own options, for example for the camera. [GITechDemo](https://github.com/iftodebogdan/GITechDemo/blob/main/tests/render_test.bat) has an example. Every image is rendered with `-unattended -deterministic -screenshot`.
+
+In software rendering mode, always:
+
+| Rendered by | Compared with | Limit |
+|---|---|---|
+| Direct3D 12 and 11 | the reference of Direct3D 12 with WARP | 0.02 |
+| Vulkan | the reference of Vulkan with lavapipe | 0.02 |
+| Vulkan | the reference of Direct3D 12 with WARP | 0.05 |
+
+On the graphics card, if the PC has one:
+
+| Rendered by | Compared with | Limit |
+|---|---|---|
+| Direct3D 11, Vulkan, Direct3D 9 and 9On12 | what Direct3D 12 has just rendered on the same card | 0.02 |
+| Direct3D 12 | the local reference: what this card rendered before. It is in the subfolder `local` of the references, which git has to ignore, and has the version of the driver in its name. The first run creates it | 0.02 |
+
+- `ImageComparer` measures the difference with FLIP, which estimates how much a person notices when switching between two images. It takes the average of each block of 32 x 32 pixels, and the block that differs most counts: 0 is the same, 1 is black instead of white. So a small mistake does not get lost in the rest of the image.
+- WARP and lavapipe are downloaded in pinned versions into `build/tools/`, because other versions render slightly different images. Their version is in the name of the reference. After an update of one, the test asks for a new reference.
+- The rendered images, the logs and, for an image that differs, a map of the differences are in `build/render_test/`.
+- With `-Update`, the new images replace the references, including the local one.
 
 ### Things to know
 

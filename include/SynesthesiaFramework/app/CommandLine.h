@@ -16,6 +16,7 @@ namespace SynesthesiaFramework
 
         // What follows the option, or an empty string. An option can have several values
         static const std::string GetValue(const std::string& option, const unsigned int index = 0);
+        static const float GetFloat(const std::string& option, const unsigned int index = 0);
 
         // Nobody is there to use the application or to close its dialogs
         static bool IsUnattended();

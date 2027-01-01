@@ -26,6 +26,11 @@ namespace SynesthesiaFramework
         return ms_arrArguments.end() - it > (int)index + 1 ? *(it + 1 + index) : std::string();
     }
 
+    const float CommandLine::GetFloat(const std::string& option, const unsigned int index)
+    {
+        return (float)atof(GetValue(option, index).c_str());
+    }
+
     bool CommandLine::IsUnattended()
     {
         return Has("-unattended");

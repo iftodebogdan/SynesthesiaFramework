@@ -3,6 +3,7 @@
 #include <SynesthesiaFramework/modules/FlyCameraModule.h>
 #include <SynesthesiaFramework/app/AppWindow.h>
 #include <SynesthesiaFramework/app/App.h>
+#include <SynesthesiaFramework/app/CommandLine.h>
 #include <SynesthesiaFramework/app/Input.h>
 #include <SynesthesiaFramework/app/Time.h>
 #include <SynesthesiaFramework/utils/Projection.h>
@@ -24,8 +25,57 @@ FlyCameraModule::FlyCameraModule(App& app)
     , m_bUserInControl(false)
 {}
 
+void FlyCameraModule::LookAt(const Vec3f& target)
+{
+    const Vec3f zAxis = makeNormal(Vec3f(target + m_vPos));
+    const Vec3f up = Math::abs(zAxis[1]) < 0.999f ? Vec3f(0.f, 1.f, 0.f) : Vec3f(0.f, 0.f, 1.f);
+    const Vec3f xAxis = makeNormal(makeCross(up, zAxis));
+    const Vec3f yAxis = makeCross(zAxis, xAxis);
+    m_mRot.set(
+        xAxis[0], xAxis[1], xAxis[2], 0.f,
+        yAxis[0], yAxis[1], yAxis[2], 0.f,
+        zAxis[0], zAxis[1], zAxis[2], 0.f,
+        0.f, 0.f, 0.f, 1.f);
+}
+
+bool FlyCameraModule::IsPlacedByCommandLine()
+{
+    return CommandLine::Has("-camera-position") || CommandLine::Has("-camera-look-at") || CommandLine::Has("-camera-rotation");
+}
+
+void FlyCameraModule::ApplyCommandLine()
+{
+    const auto getVector = [](const char* const option)
+    {
+        return Vec3f(CommandLine::GetFloat(option, 0), CommandLine::GetFloat(option, 1), CommandLine::GetFloat(option, 2));
+    };
+
+    if (CommandLine::Has("-camera-position"))
+        m_vPos = -getVector("-camera-position");
+
+    if (CommandLine::Has("-camera-look-at"))
+    {
+        LookAt(getVector("-camera-look-at"));
+    }
+    else if (CommandLine::Has("-camera-rotation"))
+    {
+        const Vec3f angles = getVector("-camera-rotation");
+        m_mRot =
+            makeRot(EulerAngleXYZf(0.f, 0.f, Math::deg2Rad(angles[2])), Type2Type<Matrix44f>()) *
+            makeRot(EulerAngleXYZf(Math::deg2Rad(angles[1]), 0.f, 0.f), Type2Type<Matrix44f>()) *
+            makeRot(EulerAngleXYZf(0.f, Math::deg2Rad(-angles[0]), 0.f), Type2Type<Matrix44f>());
+    }
+}
+
 void FlyCameraModule::Update(const float /*fDeltaTime*/)
 {
+    // Not earlier, because the client places the camera while it initializes
+    if (!m_bCommandLineApplied)
+    {
+        ApplyCommandLine();
+        m_bCommandLineApplied = true;
+    }
+
     AppWindow* const pWindow = AppWindow::GetInstance();
     if (!pWindow)
         return;

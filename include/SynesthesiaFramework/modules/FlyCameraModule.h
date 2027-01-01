@@ -32,6 +32,10 @@ namespace SynesthesiaFramework
         const gmtl::Matrix44f& GetRotation() const { return m_mRot; }
         void SetPosition(const gmtl::Vec3f& pos) { m_vPos = pos; }
         void SetRotation(const gmtl::Matrix44f& rot) { m_mRot = rot; }
+        void LookAt(const gmtl::Vec3f& target); // in world space
+
+        // With -camera-position, -camera-look-at or -camera-rotation
+        static bool IsPlacedByCommandLine();
 
         const gmtl::Matrix44f GetViewMatrix() const;
         const gmtl::Matrix44f GetProjectionMatrix(const float aspectRatio) const;
@@ -43,11 +47,14 @@ namespace SynesthesiaFramework
         virtual bool AcceptsInput() const { return true; }
 
     private:
+        void ApplyCommandLine();
+
         gmtl::Vec3f m_vPos;
         gmtl::Matrix44f m_mRot;
         gmtl::Vec3f m_vMoveVec;
         float m_fSpeedFactor;
         bool m_bUserInControl;
+        bool m_bCommandLineApplied = false;
 
         enum Command
         {

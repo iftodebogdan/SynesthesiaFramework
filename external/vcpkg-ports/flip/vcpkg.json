@@ -1,0 +1,7 @@
+{
+  "name": "flip",
+  "version-date": "2026-12-09",
+  "description": "NVIDIA's measure for how different two images look to a person who switches between them",
+  "homepage": "https://github.com/NVlabs/flip",
+  "license": "BSD-3-Clause"
+}
