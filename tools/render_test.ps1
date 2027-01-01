@@ -82,7 +82,7 @@ function Save-Overview([string]$File) {
     $first = [Drawing.Image]::FromFile($differences[0].Rendered)
     $width = $first.Width; $height = $first.Height; $first.Dispose()
     $gap = 40 # for the text
-    $overview = New-Object Drawing.Bitmap ($width * $columns.Count), (($height + $gap) * $differences.Count)
+    $overview = New-Object Drawing.Bitmap ($width * $columns.Count), (($height + $gap) * $differences.Count), ([Drawing.Imaging.PixelFormat]::Format24bppRgb) # black, not transparent
     $graphics = [Drawing.Graphics]::FromImage($overview)
     $font = New-Object Drawing.Font 'Segoe UI', 16
     for ($row = 0; $row -lt $differences.Count; $row++) {
